@@ -48,7 +48,7 @@ struct AboutView: View {
                 .interpolation(.high)
                 .frame(width: 96, height: 96)
                 .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
-                .padding(.top, 40)
+                .padding(.top, 32)
 
             Text(verbatim: "Órbita")
                 .font(.system(size: 26, weight: .bold))
@@ -58,16 +58,6 @@ struct AboutView: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
-
-            Text("Native code editor for macOS.")
-                .font(.body)
-                .padding(.top, 18)
-            Text("Made with SwiftUI and AppKit by David Vaz Guijarro.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
 
             HStack(spacing: 10) {
                 AboutLink(url: OrbitaLinks.website, symbol: "globe") { Text("Website") }

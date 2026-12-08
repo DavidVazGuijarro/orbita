@@ -3246,17 +3246,6 @@
         }
       }
     },
-    "Made with SwiftUI and AppKit by David Vaz Guijarro." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hecho con SwiftUI y AppKit por David Vaz Guijarro."
-          }
-        }
-      }
-    },
     "Make It Yours" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3429,17 +3418,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Multicursor y plegado"
-          }
-        }
-      }
-    },
-    "Native code editor for macOS." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editor de código nativo para macOS."
           }
         }
       }
