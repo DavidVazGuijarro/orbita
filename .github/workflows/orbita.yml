@@ -1,0 +1,74 @@
+name: Órbita para Apple Silicon
+on:
+  push:
+    branches: [orbita-es]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrar:
+    if: github.repository == 'DavidVazGuijarro/orbita' && github.ref == 'refs/heads/orbita-es'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.source.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: source
+        name: Verificar e integrar los archivos iniciales
+        run: |
+          if test -f orbita.patch; then
+            echo 'ffc7b77f71e6e06258f84f37ea88e4715aa34dcd2c7acd0a3bd4f0ee9d15cba4  orbita.patch' | sha256sum -c -
+            git apply --index orbita.patch
+            git rm orbita.patch
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Integrar icono, inicio, tema y menús en español de Órbita'
+            git push origin HEAD:refs/heads/orbita-es
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  mac:
+    needs: integrar
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.integrar.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar herramientas
+        run: |
+          test "$(uname -m)" = arm64
+          python3 -m pip install setuptools
+          npm install -g yarn@1.22.22 --force
+      - name: Instalar dependencias
+        run: yarn install --ignore-engines --network-timeout 180000
+      - name: Compilar módulos nativos
+        run: |
+          rm -f node_modules/@parcel/watcher/binding.gyp
+          rm -rf node_modules/@parcel/watcher/build
+          node -e "require('@parcel/watcher')"
+          yarn build
+          yarn build:apm
+      - name: Empaquetar y comprobar la imagen
+        run: |
+          yarn dist
+          hdiutil verify binaries/*.dmg
+          unzip -tq binaries/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Orbita-macOS-arm64
+          path: |
+            binaries/*.dmg
+            binaries/*.zip
+          if-no-files-found: error
