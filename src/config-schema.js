@@ -37,7 +37,7 @@ const configSchema = {
       },
       disabledPackages: {
         type: 'array',
-        default: [],
+        default: ['pulsar-updater'],
 
         items: {
           type: 'string'

@@ -73,7 +73,7 @@ export default class SettingsView {
             <div className='panel-menu-separator' ref='menuSeparator' />
           </ul>
           <div className='button-area'>
-            <button className='btn btn-default icon icon-link-external' ref='openDotAtom'>Open Config Folder</button>
+            <button className='btn btn-default icon icon-link-external' ref='openDotAtom'>Abrir carpeta de configuración</button>
           </div>
         </div>
         {/* The tabindex attr below ensures that clicks in a panel item won't
@@ -214,7 +214,11 @@ export default class SettingsView {
 
     const a = document.createElement('a')
     a.classList.add('icon', `icon-${iconName}`)
-    a.textContent = name
+    a.textContent = {
+      Search: 'Buscar', Core: 'General', Editor: 'Editor', System: 'Sistema',
+      'URI Handling': 'Enlaces', Keybindings: 'Atajos de teclado', Packages: 'Paquetes',
+      Themes: 'Temas', Updates: 'Actualizaciones', Install: 'Instalar'
+    }[name] || name
     panelMenuItem.appendChild(a)
 
     this.refs.menuSeparator.parentElement.insertBefore(panelMenuItem, this.refs.menuSeparator)
@@ -358,7 +362,7 @@ export default class SettingsView {
   }
 
   getTitle () {
-    return 'Settings'
+    return 'Preferencias'
   }
 
   getIconName () {

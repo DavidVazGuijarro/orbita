@@ -194,3 +194,21 @@
     text-align: center;
   }
 }
+
+.orbita-start {
+  display:flex; flex:1; overflow:auto; height:100%; padding:28px;
+  background:radial-gradient(ellipse at 48% 0%, #27234e, #111528 58%, #0c1020);
+  color:#f2f5ff; font-size:14px; line-height:1.55;
+  main { margin:auto; width:440px; max-width:100%; }
+  h1 { font-size:42px; letter-spacing:-1.6px; margin:6px 0; font-weight:600; }
+  p, aside, footer { color:#bfc7e1; margin:14px 0 24px; }
+  button { display:flex; justify-content:space-between; align-items:center;
+    width:100%; padding:14px 16px; margin:9px 0; border-radius:11px;
+    background:#212943; color:inherit; border:1px solid #384467;
+    &:hover, &:focus-visible { background:#303957; border-color:#74e9ff; }
+  }
+  kbd { color:#93e6ff; background:transparent; box-shadow:none; }
+  aside { margin-top:26px; }
+  footer { font-size:12px; }
+  a { color:#87eafa; }
+}

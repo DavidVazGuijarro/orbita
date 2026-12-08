@@ -101,7 +101,7 @@ const ARGS = yargs(hideBin(process.argv))
 // channel and should use a different home directory from the stable release.
 // Same for `ppm-next`; it's identical to `ppm`, but the name of the script
 // tells it where to install packages.
-const displayName = ARGS.next ? 'PulsarNext' : 'Pulsar';
+const displayName = ARGS.next ? 'PulsarNext' : 'Órbita';
 const baseName = ARGS.next ? 'pulsar-next' : 'pulsar';
 const ppmBaseName = ARGS.next ? 'ppm-next' : 'ppm';
 const iconName = ARGS.next ? 'beta-next' : 'beta';
@@ -117,7 +117,7 @@ const WINDOWS_INSTALLER_SIDEBAR = ARGS.next
   : 'resources/win/installerSidebar.bmp';
 
 let options = {
-  appId: `dev.pulsar-edit.${baseName}`,
+  appId: `com.davidvazguijarro.orbita.${baseName}`,
   npmRebuild: false,
   publish: null,
   files: [
@@ -323,7 +323,7 @@ let options = {
   },
 
   mac: {
-    icon: ICONS.icns,
+    icon: 'resources/orbita.png',
     category: "public.app-category.developer-tools",
     // NOTE: Electron 27-32 use a version of Chromium whose minimum supported
     // version of macOS is 10.15.

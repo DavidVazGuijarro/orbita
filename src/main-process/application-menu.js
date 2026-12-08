@@ -30,7 +30,7 @@ module.exports = class ApplicationMenu {
   setActiveTemplate(template) {
     if (!_.isEqual(template, this.activeTemplate)) {
       this.activeTemplate = template;
-      this.menu = Menu.buildFromTemplate(_.deepClone(template));
+      this.menu = Menu.buildFromTemplate(require('./orbita-menu')(_.deepClone(template)));
       Menu.setApplicationMenu(this.menu);
     }
 
@@ -104,7 +104,7 @@ module.exports = class ApplicationMenu {
     let item = this.flattenMenuTemplate(template).find(
       ({ label }) => label === 'VERSION'
     );
-    if (item) item.label = `Version ${this.version}`;
+    if (item) item.label = `Versión ${this.version}`;
   }
 
   // Default list of menu items.

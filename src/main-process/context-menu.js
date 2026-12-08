@@ -4,7 +4,7 @@ module.exports = class ContextMenu {
   constructor(template, atomWindow) {
     this.atomWindow = atomWindow;
     this.createClickHandlers(template);
-    const menu = Menu.buildFromTemplate(template);
+    const menu = Menu.buildFromTemplate(require('./orbita-menu')(template));
     menu.popup(this.atomWindow.browserWindow, { async: true });
   }
 

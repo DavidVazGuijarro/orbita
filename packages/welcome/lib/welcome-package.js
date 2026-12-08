@@ -58,10 +58,7 @@ export default class WelcomePackage {
   }
 
   show() {
-    return Promise.all([
-      atom.workspace.open(WELCOME_URI, { split: 'left' }),
-      atom.workspace.open(GUIDE_URI, { split: 'right' })
-    ]);
+    return atom.workspace.open(WELCOME_URI);
   }
 
   showChangeLog() {
