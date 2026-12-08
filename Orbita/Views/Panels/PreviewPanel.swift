@@ -18,7 +18,7 @@ struct PreviewPanel: View {
             HStack(spacing: 8) {
                 Image(systemName: markdownBody != nil ? "doc.richtext" : "globe")
                     .foregroundStyle(.secondary)
-                Text(markdownBody != nil ? "Markdown · \(document?.displayName ?? "")" : (currentURL?.absoluteString ?? String(localized: "Vista previa")))
+                Text(markdownBody != nil ? "Markdown · \(document?.displayName ?? "")" : (currentURL?.absoluteString ?? String(localized: "Preview")))
                     .font(.caption)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -31,7 +31,7 @@ struct PreviewPanel: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 .buttonStyle(.borderless)
-                .help("Recargar")
+                .help("Reload")
                 Button {
                     if let currentURL { NSWorkspace.shared.open(currentURL) }
                 } label: {
@@ -39,14 +39,14 @@ struct PreviewPanel: View {
                 }
                 .buttonStyle(.borderless)
                 .disabled(currentURL == nil)
-                .help("Abrir en el navegador")
+                .help("Open in Browser")
                 Button {
                     workspace.showPreview = false
                 } label: {
                     Image(systemName: "xmark")
                 }
                 .buttonStyle(.borderless)
-                .help("Cerrar vista previa")
+                .help("Close Preview")
             }
             .padding(.horizontal, 10)
             .frame(height: 30)
@@ -124,7 +124,7 @@ struct PreviewPanel: View {
         }
         guard let url = document?.url else {
             currentURL = nil
-            message = String(localized: "Guarda el archivo para verlo aquí.")
+            message = String(localized: "Save the file to see it here.")
             return
         }
         let ext = url.pathExtension.lowercased()
@@ -136,21 +136,21 @@ struct PreviewPanel: View {
             let root = workspace.rootURL ?? url.deletingLastPathComponent()
             guard Shell.which("php") != nil else {
                 currentURL = nil
-                message = String(localized: "Para ver archivos PHP hace falta tener PHP instalado (por ejemplo, «brew install php»).")
+                message = String(localized: "Previewing PHP files requires PHP to be installed (for example, “brew install php”).")
                 return
             }
             message = nil
             if await PHPServer.shared.start(root: root) != nil {
                 currentURL = PHPServer.shared.url(for: url)
                 if currentURL == nil {
-                    message = String(localized: "El archivo está fuera de la carpeta del proyecto.")
+                    message = String(localized: "The file is outside the project folder.")
                 }
             } else {
-                message = String(localized: "No se ha podido arrancar el servidor PHP.")
+                message = String(localized: "Couldn’t start the PHP server.")
             }
         default:
             currentURL = nil
-            message = ImageFileView.isImage(url) ? nil : String(localized: "La vista previa funciona con archivos HTML, PHP, Markdown e imágenes.")
+            message = ImageFileView.isImage(url) ? nil : String(localized: "Preview works with HTML, PHP, Markdown and image files.")
             if ImageFileView.isImage(url) { currentURL = url }
         }
     }

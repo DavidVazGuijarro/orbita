@@ -26,53 +26,53 @@ struct CommandPaletteView: View {
         let settings = AppSettings.shared
 
         var list: [PaletteCommand] = [
-            PaletteCommand(id: "quickOpen", title: String(localized: "Abrir rápido"), symbol: "magnifyingglass", shortcut: "⌘P", isEnabled: hasFolder) { workspace.showQuickOpen = true },
-            PaletteCommand(id: "newFile", title: String(localized: "Nuevo archivo"), symbol: "doc.badge.plus", shortcut: "⌘N") { workspace.newUntitled() },
-            PaletteCommand(id: "openFolder", title: String(localized: "Abrir carpeta…"), symbol: "folder.badge.plus", shortcut: "⌘O") { workspace.openFolderPanel() },
-            PaletteCommand(id: "openFile", title: String(localized: "Abrir archivo…"), symbol: "doc", shortcut: "⇧⌘O") { workspace.openFilePanel() },
-            PaletteCommand(id: "save", title: String(localized: "Guardar"), symbol: "square.and.arrow.down", shortcut: "⌘S", isEnabled: workspace.selectedDocument != nil) { workspace.saveCurrent() },
-            PaletteCommand(id: "saveAll", title: String(localized: "Guardar todo"), symbol: "square.and.arrow.down.on.square", shortcut: "⌥⌘S") { workspace.saveAll() },
-            PaletteCommand(id: "close", title: String(localized: "Cerrar pestaña"), symbol: "xmark.square", shortcut: "⌘W", isEnabled: workspace.selectedDocument != nil) { workspace.closeCurrent() },
-            PaletteCommand(id: "projectSearch", title: String(localized: "Buscar en el proyecto"), symbol: "text.magnifyingglass", shortcut: "⇧⌘F", isEnabled: hasFolder) { workspace.showProjectSearch() },
-            PaletteCommand(id: "find", title: String(localized: "Buscar en el archivo"), symbol: "magnifyingglass", shortcut: "⌘F", isEnabled: hasEditor) { TextFinderAction.send(.showFindInterface) },
-            PaletteCommand(id: "replace", title: String(localized: "Buscar y reemplazar en el archivo"), symbol: "arrow.left.arrow.right", shortcut: "⌥⌘F", isEnabled: hasEditor) { TextFinderAction.send(.showReplaceInterface) },
-            PaletteCommand(id: "goToLine", title: String(localized: "Ir a la línea…"), symbol: "arrow.down.to.line", shortcut: "⌘L", isEnabled: hasEditor) { workspace.goToLinePrompt() },
-            PaletteCommand(id: "comment", title: String(localized: "Comentar / descomentar"), symbol: "text.bubble", shortcut: "⌘/", isEnabled: hasEditor) { workspace.activeEditor?.toggleComment() },
-            PaletteCommand(id: "duplicate", title: String(localized: "Duplicar línea"), symbol: "plus.square.on.square", shortcut: "⇧⌘D", isEnabled: hasEditor) { workspace.activeEditor?.duplicateLines() },
-            PaletteCommand(id: "complete", title: String(localized: "Autocompletar palabra"), symbol: "text.append", shortcut: "Esc", isEnabled: hasEditor) { EditorActions.complete() },
-            PaletteCommand(id: "format", title: String(localized: "Formatear documento"), symbol: "wand.and.stars", shortcut: "⌥⇧F", isEnabled: hasEditor) { workspace.formatCurrentDocument() },
-            PaletteCommand(id: "wrap", title: settings.wrapsLines ? String(localized: "Desactivar ajuste de líneas") : String(localized: "Activar ajuste de líneas"), symbol: "text.word.spacing", shortcut: "⌥Z") { workspace.toggleWrapsLines() },
-            PaletteCommand(id: "minimap", title: settings.showMinimap ? String(localized: "Ocultar minimapa") : String(localized: "Mostrar minimapa"), symbol: "sidebar.right", shortcut: "") { settings.showMinimap.toggle() },
-            PaletteCommand(id: "breadcrumbs", title: settings.showBreadcrumbs ? String(localized: "Ocultar ruta del archivo") : String(localized: "Mostrar ruta del archivo"), symbol: "chevron.right.2", shortcut: "") { settings.showBreadcrumbs.toggle() },
-            PaletteCommand(id: "terminal", title: workspace.showTerminal ? String(localized: "Ocultar terminal") : String(localized: "Mostrar terminal"), symbol: "terminal", shortcut: "⌃`") { workspace.toggleTerminal() },
-            PaletteCommand(id: "preview", title: workspace.showPreview ? String(localized: "Ocultar vista previa") : String(localized: "Mostrar vista previa"), symbol: "eye", shortcut: "⇧⌘V") { workspace.togglePreview() },
-            PaletteCommand(id: "deploy", title: String(localized: "Subir archivo actual al servidor"), symbol: "icloud.and.arrow.up", shortcut: "⌃⌘U", isEnabled: workspace.selectedDocument?.url != nil && hasFolder) { workspace.deployCurrentFile() },
-            PaletteCommand(id: "deploySettings", title: String(localized: "Configurar despliegue (FTP / SFTP)…"), symbol: "server.rack", shortcut: "", isEnabled: hasFolder) { workspace.showDeploySettings = true },
-            PaletteCommand(id: "refreshTree", title: String(localized: "Actualizar árbol de archivos"), symbol: "arrow.clockwise", shortcut: "⇧⌘R", isEnabled: hasFolder) { workspace.refreshTree() },
-            PaletteCommand(id: "fontUp", title: String(localized: "Aumentar texto"), symbol: "textformat.size.larger", shortcut: "⌘+") { workspace.changeFontSize(by: 1) },
-            PaletteCommand(id: "fontDown", title: String(localized: "Reducir texto"), symbol: "textformat.size.smaller", shortcut: "⌘-") { workspace.changeFontSize(by: -1) },
-            PaletteCommand(id: "nextOccurrence", title: String(localized: "Seleccionar siguiente coincidencia (multicursor)"), symbol: "character.cursor.ibeam", shortcut: "⌘D", isEnabled: hasEditor) { workspace.activeEditor?.editingView.selectNextOccurrence() },
-            PaletteCommand(id: "allOccurrences", title: String(localized: "Seleccionar todas las coincidencias"), symbol: "text.cursor", shortcut: "⇧⌘L", isEnabled: hasEditor) { workspace.activeEditor?.editingView.selectAllOccurrences() },
-            PaletteCommand(id: "foldAll", title: String(localized: "Plegar todo"), symbol: "chevron.right.square", shortcut: "⌥⇧⌘←", isEnabled: hasEditor) { workspace.activeEditor?.editingView.foldAll() },
-            PaletteCommand(id: "unfoldAll", title: String(localized: "Desplegar todo"), symbol: "chevron.down.square", shortcut: "⌥⇧⌘→", isEnabled: hasEditor) { workspace.activeEditor?.editingView.unfoldAll() },
-            PaletteCommand(id: "split", title: String(localized: "Editor dividido"), symbol: "rectangle.split.2x1", shortcut: "⌘\\", isEnabled: hasEditor || workspace.splitDocumentID != nil) { workspace.toggleSplit() },
-            PaletteCommand(id: "compareSaved", title: String(localized: "Comparar con la versión guardada"), symbol: "arrow.left.arrow.right", shortcut: "", isEnabled: hasEditor) { workspace.compareWithSaved() },
-            PaletteCommand(id: "compareGit", title: String(localized: "Comparar con el último commit (git)"), symbol: "arrow.triangle.branch", shortcut: "", isEnabled: hasEditor) { workspace.compareWithGitHead() },
-            PaletteCommand(id: "compareFile", title: String(localized: "Comparar con otro archivo…"), symbol: "doc.on.doc", shortcut: "", isEnabled: hasEditor) { workspace.compareCurrentWithFile() },
-            PaletteCommand(id: "settings", title: String(localized: "Ajustes…"), symbol: "gearshape", shortcut: "⌘,") { openSettings() },
-            PaletteCommand(id: "help", title: String(localized: "Ayuda de Órbita"), symbol: "questionmark.circle", shortcut: "⌘?") {
+            PaletteCommand(id: "quickOpen", title: String(localized: "Quick Open"), symbol: "magnifyingglass", shortcut: "⌘P", isEnabled: hasFolder) { workspace.showQuickOpen = true },
+            PaletteCommand(id: "newFile", title: String(localized: "New File"), symbol: "doc.badge.plus", shortcut: "⌘N") { workspace.newUntitled() },
+            PaletteCommand(id: "openFolder", title: String(localized: "Open Folder…"), symbol: "folder.badge.plus", shortcut: "⌘O") { workspace.openFolderPanel() },
+            PaletteCommand(id: "openFile", title: String(localized: "Open File…"), symbol: "doc", shortcut: "⇧⌘O") { workspace.openFilePanel() },
+            PaletteCommand(id: "save", title: String(localized: "Save"), symbol: "square.and.arrow.down", shortcut: "⌘S", isEnabled: workspace.selectedDocument != nil) { workspace.saveCurrent() },
+            PaletteCommand(id: "saveAll", title: String(localized: "Save All"), symbol: "square.and.arrow.down.on.square", shortcut: "⌥⌘S") { workspace.saveAll() },
+            PaletteCommand(id: "close", title: String(localized: "Close Tab"), symbol: "xmark.square", shortcut: "⌘W", isEnabled: workspace.selectedDocument != nil) { workspace.closeCurrent() },
+            PaletteCommand(id: "projectSearch", title: String(localized: "Search in Project"), symbol: "text.magnifyingglass", shortcut: "⇧⌘F", isEnabled: hasFolder) { workspace.showProjectSearch() },
+            PaletteCommand(id: "find", title: String(localized: "Find in File"), symbol: "magnifyingglass", shortcut: "⌘F", isEnabled: hasEditor) { TextFinderAction.send(.showFindInterface) },
+            PaletteCommand(id: "replace", title: String(localized: "Find and Replace in File"), symbol: "arrow.left.arrow.right", shortcut: "⌥⌘F", isEnabled: hasEditor) { TextFinderAction.send(.showReplaceInterface) },
+            PaletteCommand(id: "goToLine", title: String(localized: "Go to Line…"), symbol: "arrow.down.to.line", shortcut: "⌘L", isEnabled: hasEditor) { workspace.goToLinePrompt() },
+            PaletteCommand(id: "comment", title: String(localized: "Comment / Uncomment"), symbol: "text.bubble", shortcut: "⌘/", isEnabled: hasEditor) { workspace.activeEditor?.toggleComment() },
+            PaletteCommand(id: "duplicate", title: String(localized: "Duplicate Line"), symbol: "plus.square.on.square", shortcut: "⇧⌘D", isEnabled: hasEditor) { workspace.activeEditor?.duplicateLines() },
+            PaletteCommand(id: "complete", title: String(localized: "Complete Word"), symbol: "text.append", shortcut: "Esc", isEnabled: hasEditor) { EditorActions.complete() },
+            PaletteCommand(id: "format", title: String(localized: "Format Document"), symbol: "wand.and.stars", shortcut: "⌥⇧F", isEnabled: hasEditor) { workspace.formatCurrentDocument() },
+            PaletteCommand(id: "wrap", title: settings.wrapsLines ? String(localized: "Turn Off Line Wrapping") : String(localized: "Turn On Line Wrapping"), symbol: "text.word.spacing", shortcut: "⌥Z") { workspace.toggleWrapsLines() },
+            PaletteCommand(id: "minimap", title: settings.showMinimap ? String(localized: "Hide Minimap") : String(localized: "Show Minimap"), symbol: "sidebar.right", shortcut: "") { settings.showMinimap.toggle() },
+            PaletteCommand(id: "breadcrumbs", title: settings.showBreadcrumbs ? String(localized: "Hide File Path") : String(localized: "Show File Path"), symbol: "chevron.right.2", shortcut: "") { settings.showBreadcrumbs.toggle() },
+            PaletteCommand(id: "terminal", title: workspace.showTerminal ? String(localized: "Hide Terminal") : String(localized: "Show Terminal"), symbol: "terminal", shortcut: "⌃`") { workspace.toggleTerminal() },
+            PaletteCommand(id: "preview", title: workspace.showPreview ? String(localized: "Hide Preview") : String(localized: "Show Preview"), symbol: "eye", shortcut: "⇧⌘V") { workspace.togglePreview() },
+            PaletteCommand(id: "deploy", title: String(localized: "Upload Current File to Server"), symbol: "icloud.and.arrow.up", shortcut: "⌃⌘U", isEnabled: workspace.selectedDocument?.url != nil && hasFolder) { workspace.deployCurrentFile() },
+            PaletteCommand(id: "deploySettings", title: String(localized: "Deployment Settings (FTP / SFTP)…"), symbol: "server.rack", shortcut: "", isEnabled: hasFolder) { workspace.showDeploySettings = true },
+            PaletteCommand(id: "refreshTree", title: String(localized: "Refresh File Tree"), symbol: "arrow.clockwise", shortcut: "⇧⌘R", isEnabled: hasFolder) { workspace.refreshTree() },
+            PaletteCommand(id: "fontUp", title: String(localized: "Bigger Text"), symbol: "textformat.size.larger", shortcut: "⌘+") { workspace.changeFontSize(by: 1) },
+            PaletteCommand(id: "fontDown", title: String(localized: "Smaller Text"), symbol: "textformat.size.smaller", shortcut: "⌘-") { workspace.changeFontSize(by: -1) },
+            PaletteCommand(id: "nextOccurrence", title: String(localized: "Select Next Occurrence (Multiple Cursors)"), symbol: "character.cursor.ibeam", shortcut: "⌘D", isEnabled: hasEditor) { workspace.activeEditor?.editingView.selectNextOccurrence() },
+            PaletteCommand(id: "allOccurrences", title: String(localized: "Select All Occurrences"), symbol: "text.cursor", shortcut: "⇧⌘L", isEnabled: hasEditor) { workspace.activeEditor?.editingView.selectAllOccurrences() },
+            PaletteCommand(id: "foldAll", title: String(localized: "Fold All"), symbol: "chevron.right.square", shortcut: "⌥⇧⌘←", isEnabled: hasEditor) { workspace.activeEditor?.editingView.foldAll() },
+            PaletteCommand(id: "unfoldAll", title: String(localized: "Unfold All"), symbol: "chevron.down.square", shortcut: "⌥⇧⌘→", isEnabled: hasEditor) { workspace.activeEditor?.editingView.unfoldAll() },
+            PaletteCommand(id: "split", title: String(localized: "Split Editor"), symbol: "rectangle.split.2x1", shortcut: "⌘\\", isEnabled: hasEditor || workspace.splitDocumentID != nil) { workspace.toggleSplit() },
+            PaletteCommand(id: "compareSaved", title: String(localized: "Compare with Saved Version"), symbol: "arrow.left.arrow.right", shortcut: "", isEnabled: hasEditor) { workspace.compareWithSaved() },
+            PaletteCommand(id: "compareGit", title: String(localized: "Compare with Last Commit (git)"), symbol: "arrow.triangle.branch", shortcut: "", isEnabled: hasEditor) { workspace.compareWithGitHead() },
+            PaletteCommand(id: "compareFile", title: String(localized: "Compare with Another File…"), symbol: "doc.on.doc", shortcut: "", isEnabled: hasEditor) { workspace.compareCurrentWithFile() },
+            PaletteCommand(id: "settings", title: String(localized: "Settings…"), symbol: "gearshape", shortcut: "⌘,") { openSettings() },
+            PaletteCommand(id: "help", title: String(localized: "Órbita Help"), symbol: "questionmark.circle", shortcut: "⌘?") {
                 HelpCenter.shared.selectedTopic = .gettingStarted
                 openWindow(id: "help")
             },
-            PaletteCommand(id: "cli", title: String(localized: "Instalar el comando «orbita» en la Terminal"), symbol: "apple.terminal", shortcut: "") { workspace.installCLI() }
+            PaletteCommand(id: "cli", title: String(localized: "Install the “orbita” Command in Terminal"), symbol: "apple.terminal", shortcut: "") { workspace.installCLI() }
         ]
         for palette in EditorPalette.all {
-            list.append(PaletteCommand(id: "theme-\(palette.id)", title: String(localized: "Tema: \(palette.name)"), symbol: "paintpalette", shortcut: "") {
+            list.append(PaletteCommand(id: "theme-\(palette.id)", title: String(localized: "Theme: \(palette.name)"), symbol: "paintpalette", shortcut: "") {
                 settings.themeID = palette.id
             })
         }
         for language in Language.allCases {
-            list.append(PaletteCommand(id: "lang-\(language.rawValue)", title: String(localized: "Lenguaje: \(language.displayName)"), symbol: "chevron.left.forwardslash.chevron.right", shortcut: "", isEnabled: hasEditor) {
+            list.append(PaletteCommand(id: "lang-\(language.rawValue)", title: String(localized: "Language: \(language.displayName)"), symbol: "chevron.left.forwardslash.chevron.right", shortcut: "", isEnabled: hasEditor) {
                 workspace.selectedDocument?.setLanguage(language)
             })
         }
@@ -103,7 +103,7 @@ struct CommandPaletteView: View {
             HStack(spacing: 8) {
                 Image(systemName: "command")
                     .foregroundStyle(.secondary)
-                TextField("Escribe un comando…", text: $query)
+                TextField("Type a command…", text: $query)
                     .textFieldStyle(.plain)
                     .font(.system(size: 15))
                     .focused($isSearchFocused)
@@ -122,7 +122,7 @@ struct CommandPaletteView: View {
             Divider()
 
             if currentResults.isEmpty {
-                Text("Ningún comando coincide")
+                Text("No matching commands")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -145,7 +145,7 @@ struct CommandPaletteView: View {
                 }
             }
 
-            Button("Cancelar") { dismiss() }
+            Button("Cancel") { dismiss() }
                 .keyboardShortcut(.cancelAction)
                 .opacity(0)
                 .frame(width: 0, height: 0)

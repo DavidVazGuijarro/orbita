@@ -88,7 +88,7 @@ final class LineNumberRulerView: NSRulerView {
     }
 
     required init(coder: NSCoder) {
-        fatalError("init(coder:) no está soportado")
+        fatalError("init(coder:) has not been implemented")
     }
 
     deinit {

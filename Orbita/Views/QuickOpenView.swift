@@ -25,7 +25,7 @@ struct QuickOpenView: View {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                TextField("Buscar archivo por nombre…", text: $query)
+                TextField("Find file by name…", text: $query)
                     .textFieldStyle(.plain)
                     .font(.system(size: 15))
                     .focused($isSearchFocused)
@@ -44,7 +44,7 @@ struct QuickOpenView: View {
             Divider()
 
             if currentResults.isEmpty {
-                Text(query.isEmpty ? String(localized: "No hay archivos en la carpeta") : String(localized: "Sin resultados"))
+                Text(query.isEmpty ? String(localized: "There are no files in the folder") : String(localized: "No Results"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -67,7 +67,7 @@ struct QuickOpenView: View {
                 }
             }
 
-            Button("Cancelar") { dismiss() }
+            Button("Cancel") { dismiss() }
                 .keyboardShortcut(.cancelAction)
                 .opacity(0)
                 .frame(width: 0, height: 0)

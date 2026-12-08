@@ -93,7 +93,7 @@ final class SQLiteDatabase {
         self.url = url
         let flags = readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE
         if sqlite3_open_v2(url.path(percentEncoded: false), &handle, flags, nil) != SQLITE_OK {
-            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? String(localized: "No se puede abrir la base de datos.")
+            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? String(localized: "The database can’t be opened.")
             sqlite3_close(handle)
             handle = nil
             throw DatabaseError(message: message)

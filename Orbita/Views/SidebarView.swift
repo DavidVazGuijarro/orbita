@@ -7,12 +7,12 @@ struct SidebarView: View {
     var body: some View {
         VStack(spacing: 0) {
             if workspace.rootNode != nil {
-                Picker("Vista", selection: $workspace.sidebarMode) {
+                Picker("Sidebar Content", selection: $workspace.sidebarMode) {
                     Image(systemName: "folder")
-                        .help("Archivos")
+                        .help("Files")
                         .tag(Workspace.SidebarMode.files)
                     Image(systemName: "magnifyingglass")
-                        .help("Buscar en el proyecto (⇧⌘F)")
+                        .help("Search in Project (⇧⌘F)")
                         .tag(Workspace.SidebarMode.search)
                 }
                 .pickerStyle(.segmented)
@@ -52,19 +52,19 @@ struct FileTreeView: View {
                         } label: {
                             Image(systemName: "doc.badge.plus")
                         }
-                        .help("Nuevo archivo en la raíz")
+                        .help("New File at Root")
                         Button {
                             workspace.createFolder(in: root.url)
                         } label: {
                             Image(systemName: "folder.badge.plus")
                         }
-                        .help("Nueva carpeta en la raíz")
+                        .help("New Folder at Root")
                         Button {
                             workspace.refreshTree()
                         } label: {
                             Image(systemName: "arrow.clockwise")
                         }
-                        .help("Actualizar (⇧⌘R)")
+                        .help("Refresh (⇧⌘R)")
                     }
                     .buttonStyle(.borderless)
                 }
@@ -78,10 +78,10 @@ struct FileTreeView: View {
                 Image(systemName: "folder")
                     .font(.system(size: 34, weight: .light))
                     .foregroundStyle(.tertiary)
-                Text("Ninguna carpeta abierta")
+                Text("No Folder Open")
                     .font(.headline)
                     .foregroundStyle(.secondary)
-                Button("Abrir carpeta…") {
+                Button("Open Folder…") {
                     workspace.openFolderPanel()
                 }
             }
@@ -115,7 +115,7 @@ struct FileRowView: View {
                     Circle()
                         .fill(Color.orange.opacity(0.8))
                         .frame(width: 5, height: 5)
-                        .help("Contiene cambios")
+                        .help("Contains changes")
                 }
             }
         } icon: {
@@ -126,12 +126,12 @@ struct FileRowView: View {
             Button {
                 workspace.createFile(in: workspace.directoryForNewItem(near: node))
             } label: {
-                Label("Nuevo archivo…", systemImage: "doc.badge.plus")
+                Label("New File…", systemImage: "doc.badge.plus")
             }
             Button {
                 workspace.createFolder(in: workspace.directoryForNewItem(near: node))
             } label: {
-                Label("Nueva carpeta…", systemImage: "folder.badge.plus")
+                Label("New Folder…", systemImage: "folder.badge.plus")
             }
 
             Divider()
@@ -139,12 +139,12 @@ struct FileRowView: View {
             Button {
                 workspace.rename(node.url)
             } label: {
-                Label("Renombrar…", systemImage: "pencil")
+                Label("Rename…", systemImage: "pencil")
             }
             Button(role: .destructive) {
                 workspace.moveToTrash(node.url)
             } label: {
-                Label("Mover a la papelera", systemImage: "trash")
+                Label("Move to Trash", systemImage: "trash")
             }
 
             Divider()
@@ -152,46 +152,46 @@ struct FileRowView: View {
             Button {
                 NSWorkspace.shared.activateFileViewerSelecting([node.url])
             } label: {
-                Label("Mostrar en Finder", systemImage: "folder")
+                Label("Show in Finder", systemImage: "folder")
             }
             Button {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(node.url.path(percentEncoded: false), forType: .string)
             } label: {
-                Label("Copiar ruta", systemImage: "doc.on.doc")
+                Label("Copy Path", systemImage: "doc.on.doc")
             }
             if !node.isDirectory {
                 Button {
                     NSWorkspace.shared.open(node.url)
                 } label: {
-                    Label("Abrir con la app predeterminada", systemImage: "arrow.up.forward.app")
+                    Label("Open with Default App", systemImage: "arrow.up.forward.app")
                 }
                 Divider()
                 if let current = workspace.selectedDocument?.url, current != node.url {
                     Button {
                         workspace.compare(current, with: node.url)
                     } label: {
-                        Label("Comparar con «\(current.lastPathComponent)»", systemImage: "arrow.left.arrow.right")
+                        Label("Compare with “\(current.lastPathComponent)”", systemImage: "arrow.left.arrow.right")
                     }
                 }
                 if let mark = workspace.compareMark, mark != node.url {
                     Button {
                         workspace.markOrCompare(node.url)
                     } label: {
-                        Label("Comparar con el marcado «\(mark.lastPathComponent)»", systemImage: "arrow.left.arrow.right.square")
+                        Label("Compare with Marked “\(mark.lastPathComponent)”", systemImage: "arrow.left.arrow.right.square")
                     }
                 } else {
                     Button {
                         workspace.markOrCompare(node.url)
                     } label: {
-                        Label("Marcar para comparar", systemImage: "bookmark")
+                        Label("Mark for Comparison", systemImage: "bookmark")
                     }
                 }
                 Divider()
                 Button {
                     workspace.deploy(node.url)
                 } label: {
-                    Label("Subir al servidor", systemImage: "icloud.and.arrow.up")
+                    Label("Upload to Server", systemImage: "icloud.and.arrow.up")
                 }
             }
         }

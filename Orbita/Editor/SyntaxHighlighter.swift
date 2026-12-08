@@ -57,7 +57,7 @@ private struct CompiledLanguage {
             if rule.caseInsensitive { options.insert(.caseInsensitive) }
             guard let regex = try? NSRegularExpression(pattern: rule.pattern, options: options) else {
                 #if DEBUG
-                print("Órbita: patrón inválido \(rule.pattern)")
+                print("Órbita: invalid pattern \(rule.pattern)")
                 #endif
                 return nil
             }

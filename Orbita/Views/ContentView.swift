@@ -24,16 +24,16 @@ struct ContentView: View {
                 Button {
                     workspace.togglePreview()
                 } label: {
-                    Label("Vista previa", systemImage: workspace.showPreview ? "eye.fill" : "eye")
+                    Label("Preview", systemImage: workspace.showPreview ? "eye.fill" : "eye")
                 }
-                .help("Vista previa (⇧⌘V)")
+                .help("Preview (⇧⌘V)")
 
                 Button {
                     workspace.toggleSplit()
                 } label: {
-                    Label("Editor dividido", systemImage: workspace.splitDocumentID != nil ? "rectangle.split.2x1.fill" : "rectangle.split.2x1")
+                    Label("Split Editor", systemImage: workspace.splitDocumentID != nil ? "rectangle.split.2x1.fill" : "rectangle.split.2x1")
                 }
-                .help("Editor dividido (⌘\\)")
+                .help("Split Editor (⌘\\)")
                 .disabled(workspace.splitDocumentID == nil && (workspace.selectedDocument == nil || workspace.selectedDocument?.unsupportedReason != nil))
 
                 Button {
@@ -46,24 +46,24 @@ struct ContentView: View {
                 Button {
                     workspace.showQuickOpen = true
                 } label: {
-                    Label("Abrir rápido", systemImage: "magnifyingglass")
+                    Label("Quick Open", systemImage: "magnifyingglass")
                 }
-                .help("Abrir rápido (⌘P)")
+                .help("Quick Open (⌘P)")
                 .disabled(workspace.rootURL == nil)
 
                 Button {
                     workspace.newUntitled()
                 } label: {
-                    Label("Nuevo archivo", systemImage: "doc.badge.plus")
+                    Label("New File", systemImage: "doc.badge.plus")
                 }
-                .help("Nuevo archivo (⌘N)")
+                .help("New File (⌘N)")
 
                 Button {
                     workspace.openFolderPanel()
                 } label: {
-                    Label("Abrir carpeta", systemImage: "folder.badge.plus")
+                    Label("Open Folder", systemImage: "folder.badge.plus")
                 }
-                .help("Abrir carpeta (⌘O)")
+                .help("Open Folder (⌘O)")
             }
         }
         .sheet(isPresented: $workspace.showQuickOpen) {
@@ -194,7 +194,7 @@ struct SplitPane: View {
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
-                .help("Elegir el archivo del panel derecho")
+                .help("Choose the file for the right pane")
                 Spacer()
                 Button {
                     workspace.splitDocumentID = nil
@@ -202,7 +202,7 @@ struct SplitPane: View {
                     Image(systemName: "xmark")
                 }
                 .buttonStyle(.borderless)
-                .help("Cerrar el panel dividido (⌘\\)")
+                .help("Close the split pane (⌘\\)")
             }
             .font(.callout)
             .padding(.horizontal, 10)

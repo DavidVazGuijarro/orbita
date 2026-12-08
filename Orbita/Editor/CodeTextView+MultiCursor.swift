@@ -172,11 +172,11 @@ extension CodeTextView {
     }
 
     func multiInsert(_ insertion: String) {
-        multiEdit(actionName: String(localized: "Escribir")) { range, _ in (range, insertion) }
+        multiEdit(actionName: String(localized: "Typing")) { range, _ in (range, insertion) }
     }
 
     func multiDelete(forward: Bool) {
-        multiEdit(actionName: String(localized: "Borrado")) { range, text in
+        multiEdit(actionName: String(localized: "Deletion")) { range, text in
             if range.length > 0 { return (range, "") }
             if forward {
                 guard range.location < text.length else { return (range, "") }
@@ -188,7 +188,7 @@ extension CodeTextView {
     }
 
     func multiInsertNewline() {
-        multiEdit(actionName: String(localized: "Escribir")) { range, text in
+        multiEdit(actionName: String(localized: "Typing")) { range, text in
             let lineRange = text.lineRange(for: NSRange(location: range.location, length: 0))
             let line = text.substring(with: NSRange(location: lineRange.location, length: range.location - lineRange.location))
             let indent = String(line.prefix { $0 == " " || $0 == "\t" })

@@ -9,7 +9,7 @@ struct DeployProfile: Codable, Equatable {
         var title: String {
             switch self {
             case .ftp: return "FTP"
-            case .ftps: return String(localized: "FTPS (FTP con TLS)")
+            case .ftps: return String(localized: "FTPS (FTP with TLS)")
             case .sftp: return "SFTP"
             }
         }
@@ -140,21 +140,21 @@ enum Deploy {
 
     /// Sube un archivo. Devuelve nil si ha ido bien, o el mensaje de error.
     static func upload(file: URL, root: URL, profile: DeployProfile) async -> String? {
-        guard profile.isComplete else { return String(localized: "Configura primero el servidor (Archivo › Configurar despliegue…).") }
+        guard profile.isComplete else { return String(localized: "Set up the server first (File › Deployment Settings…).") }
         guard let curl = curlPath(for: profile.kind) else {
             return profile.kind == .sftp
-                ? String(localized: "El curl de macOS no admite SFTP. Instala el de Homebrew con «brew install curl».")
-                : String(localized: "No se encuentra curl.")
+                ? String(localized: "The macOS curl doesn’t support SFTP. Install Homebrew’s with “brew install curl”.")
+                : String(localized: "curl can’t be found.")
         }
         let rootPath = root.standardizedFileURL.path(percentEncoded: false)
         let filePath = file.standardizedFileURL.path(percentEncoded: false)
-        guard filePath.hasPrefix(rootPath + "/") else { return String(localized: "El archivo está fuera de la carpeta del proyecto.") }
+        guard filePath.hasPrefix(rootPath + "/") else { return String(localized: "The file is outside the project folder.") }
         let relative = String(filePath.dropFirst(rootPath.count + 1))
 
         let password = self.password(for: profile) ?? ""
         let config = baseConfig(profile, password: password, url: remoteURL(profile, relativePath: relative))
         guard let result = await Shell.run(curl, ["-K", "-", "--ftp-create-dirs", "-T", filePath], input: Data(config.utf8)) else {
-            return String(localized: "No se ha podido ejecutar curl.")
+            return String(localized: "Couldn’t run curl.")
         }
         return result.succeeded ? nil : cleanError(result.error)
     }
@@ -163,12 +163,12 @@ enum Deploy {
     static func testConnection(profile: DeployProfile, password: String) async -> String? {
         guard let curl = curlPath(for: profile.kind) else {
             return profile.kind == .sftp
-                ? String(localized: "El curl de macOS no admite SFTP. Instala el de Homebrew con «brew install curl».")
-                : String(localized: "No se encuentra curl.")
+                ? String(localized: "The macOS curl doesn’t support SFTP. Install Homebrew’s with “brew install curl”.")
+                : String(localized: "curl can’t be found.")
         }
         let config = baseConfig(profile, password: password, url: remoteURL(profile, relativePath: ""))
         guard let result = await Shell.run(curl, ["-K", "-", "--list-only"], input: Data(config.utf8)) else {
-            return String(localized: "No se ha podido ejecutar curl.")
+            return String(localized: "Couldn’t run curl.")
         }
         return result.succeeded ? nil : cleanError(result.error)
     }
@@ -177,7 +177,7 @@ enum Deploy {
         let message = error
             .split(separator: "\n")
             .map { $0.replacingOccurrences(of: "curl: ", with: "") }
-            .first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? String(localized: "Error desconocido.")
+            .first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? String(localized: "Unknown error.")
         return String(message.prefix(200))
     }
 }

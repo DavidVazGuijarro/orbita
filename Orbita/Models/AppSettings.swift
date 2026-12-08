@@ -14,9 +14,9 @@ final class AppSettings {
 
         var title: String {
             switch self {
-            case .system: return String(localized: "Automático")
-            case .light: return String(localized: "Claro")
-            case .dark: return String(localized: "Oscuro")
+            case .system: return String(localized: "Automatic")
+            case .light: return String(localized: "Light")
+            case .dark: return String(localized: "Dark")
             }
         }
 

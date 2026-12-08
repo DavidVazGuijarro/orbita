@@ -22,8 +22,8 @@ struct ProjectSearchView: View {
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
-                .help(showReplace ? String(localized: "Ocultar reemplazar") : String(localized: "Mostrar reemplazar"))
-                TextField("Buscar en el proyecto", text: $search.query)
+                .help(showReplace ? String(localized: "Hide Replace") : String(localized: "Show Replace"))
+                TextField("Search in Project", text: $search.query)
                     .textFieldStyle(.plain)
                     .focused($isFieldFocused)
                     .onSubmit { workspace.runProjectSearch() }
@@ -36,18 +36,18 @@ struct ProjectSearchView: View {
                     }
                     .buttonStyle(.borderless)
                     .foregroundStyle(.tertiary)
-                    .help("Borrar")
+                    .help("Clear")
                 }
                 Toggle(isOn: $search.caseSensitive) {
                     Image(systemName: "textformat")
                 }
                 .toggleStyle(.button)
-                .help("Distinguir mayúsculas y minúsculas")
+                .help("Match case")
                 Toggle(isOn: $search.useRegex) {
                     Image(systemName: "asterisk")
                 }
                 .toggleStyle(.button)
-                .help("Expresión regular")
+                .help("Regular expression")
             }
             .controlSize(.small)
             .padding(.horizontal, 10)
@@ -63,13 +63,13 @@ struct ProjectSearchView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.left.arrow.right")
                         .foregroundStyle(.secondary)
-                    TextField(search.useRegex ? String(localized: "Reemplazar por ($1, $2…)") : String(localized: "Reemplazar por"), text: $search.replacement)
+                    TextField(search.useRegex ? String(localized: "Replace with ($1, $2…)") : String(localized: "Replace with"), text: $search.replacement)
                         .textFieldStyle(.plain)
-                    Button("Reemplazar todo") {
+                    Button("Replace All") {
                         workspace.replaceInProject()
                     }
                     .disabled(search.results.isEmpty || search.isSearching)
-                    .help("Reemplazar en todos los archivos encontrados")
+                    .help("Replace in all files found")
                 }
                 .controlSize(.small)
                 .padding(.horizontal, 10)
@@ -137,11 +137,11 @@ struct ProjectSearchView: View {
 
     private var resultSummary: String {
         let total = search.totalMatches
-        guard total > 0 else { return String(localized: "Sin resultados") }
+        guard total > 0 else { return String(localized: "No Results") }
         let files = search.results.count
-        var summary = total == 1 ? String(localized: "1 resultado") : String(localized: "\(total) resultados")
-        summary += files == 1 ? String(localized: " en 1 archivo") : String(localized: " en \(files) archivos")
-        if search.isTruncated { summary += String(localized: " (limitado)") }
+        var summary = total == 1 ? String(localized: "1 result") : String(localized: "\(total) results")
+        summary += files == 1 ? String(localized: " in 1 file") : String(localized: " in \(files) files")
+        if search.isTruncated { summary += String(localized: " (limited)") }
         return summary
     }
 
@@ -151,14 +151,14 @@ struct ProjectSearchView: View {
             if search.isSearching {
                 ProgressView()
                     .controlSize(.mini)
-                Text("Buscando…")
+                Text("Searching…")
             } else if let error = search.errorMessage {
                 Image(systemName: "exclamationmark.triangle")
                 Text(error)
             } else if search.hasSearched {
                 Text(resultSummary)
             } else {
-                Text("Escribe para buscar en todos los archivos")
+                Text("Type to search all files")
             }
             Spacer()
         }

@@ -80,7 +80,7 @@ extension Workspace {
         }
         let text = editor.textView.string
         let settings = AppSettings.shared
-        showStatus(String(localized: "Formateando…"), seconds: 30)
+        showStatus(String(localized: "Formatting…"), seconds: 30)
         Task { @MainActor in
             let outcome = await CodeFormatter.format(
                 text: text,
@@ -93,16 +93,16 @@ extension Workspace {
             case .formatted(let formatted):
                 // Solo si el texto no ha cambiado mientras se formateaba.
                 guard editor.textView.string == text else {
-                    showStatus(String(localized: "El texto ha cambiado mientras se formateaba; vuelve a intentarlo."))
+                    showStatus(String(localized: "The text changed while formatting; please try again."))
                     return
                 }
-                editor.replaceDocumentText(formatted, actionName: String(localized: "Formatear documento"))
-                showStatus(String(localized: "Documento formateado"))
+                editor.replaceDocumentText(formatted, actionName: String(localized: "Format Document"))
+                showStatus(String(localized: "Document formatted"))
             case .unchanged:
-                showStatus(String(localized: "El documento ya estaba formateado"))
+                showStatus(String(localized: "The document was already formatted"))
             case .failed(let message):
                 statusMessage = nil
-                showMessage(String(localized: "No se ha podido formatear"), detail: message)
+                showMessage(String(localized: "Couldn’t format"), detail: message)
             }
         }
     }
@@ -130,16 +130,16 @@ extension Workspace {
         }
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isDir), !isDir.boolValue else {
-            showMessage(String(localized: "Solo se pueden subir archivos sueltos."), detail: String(localized: "Selecciona un archivo, no una carpeta."))
+            showMessage(String(localized: "Only individual files can be uploaded."), detail: String(localized: "Select a file, not a folder."))
             return
         }
-        showStatus(String(localized: "Subiendo «\(url.lastPathComponent)» a \(profile.host)…"), seconds: 120)
+        showStatus(String(localized: "Uploading “\(url.lastPathComponent)” to \(profile.host)…"), seconds: 120)
         Task { @MainActor in
             if let error = await Deploy.upload(file: url, root: rootURL, profile: profile) {
                 statusMessage = nil
-                showMessage(String(localized: "No se ha podido subir «\(url.lastPathComponent)»"), detail: error)
+                showMessage(String(localized: "Couldn’t upload “\(url.lastPathComponent)”"), detail: error)
             } else {
-                showStatus(String(localized: "«\(url.lastPathComponent)» subido a \(profile.host)"))
+                showStatus(String(localized: "“\(url.lastPathComponent)” uploaded to \(profile.host)"))
             }
         }
     }
@@ -170,10 +170,10 @@ extension Workspace {
 
         let files = search.results.map(\.url)
         let alert = NSAlert()
-        alert.messageText = String(localized: "¿Reemplazar \(search.totalMatches) coincidencias en \(files.count) archivos?")
-        alert.informativeText = String(localized: "Se cambiará «\(search.query)» por «\(search.replacement)». Los archivos abiertos con cambios sin guardar se saltarán. Puedes deshacerlo en cada archivo abierto con ⌘Z.") + (search.isTruncated ? String(localized: "\n\nLa búsqueda se cortó por tener demasiados resultados: solo se tocarán los archivos de la lista.") : "")
-        alert.addButton(withTitle: String(localized: "Reemplazar todo"))
-        alert.addButton(withTitle: String(localized: "Cancelar"))
+        alert.messageText = String(localized: "Replace \(search.totalMatches) matches in \(files.count) files?")
+        alert.informativeText = String(localized: "“\(search.query)” will be replaced with “\(search.replacement)”. Open files with unsaved changes will be skipped. You can undo it in each open file with ⌘Z.") + (search.isTruncated ? String(localized: "\n\nThe search was cut short because there were too many results: only the files in the list will be changed.") : "")
+        alert.addButton(withTitle: String(localized: "Replace All"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
 
         let skippedDirty = Set(documents.filter(\.isDirty).compactMap { $0.url?.standardizedFileURL.path(percentEncoded: false) })
@@ -183,7 +183,7 @@ extension Workspace {
             pattern: pattern,
             options: search.caseSensitive ? [] : [.caseInsensitive]
         ) else {
-            showMessage(String(localized: "La expresión regular no es válida."))
+            showMessage(String(localized: "The regular expression isn’t valid."))
             return
         }
 
@@ -207,7 +207,7 @@ extension Workspace {
                 let count = regex.numberOfMatches(in: text, range: range)
                 guard count > 0 else { continue }
                 let newText = regex.stringByReplacingMatches(in: text, range: range, withTemplate: template)
-                editor.replaceDocumentText(newText, actionName: String(localized: "Reemplazar en el proyecto"))
+                editor.replaceDocumentText(newText, actionName: String(localized: "Replace in Project"))
                 if save(document) {
                     changedFiles += 1
                     replacedCount += count
@@ -254,12 +254,12 @@ extension Workspace {
         runProjectSearch()
 
         var detail = ""
-        if !skipped.isEmpty { detail += String(localized: "Saltados por tener cambios sin guardar: \(skipped.joined(separator: ", ")).\n") }
-        if !failures.isEmpty { detail += String(localized: "No se han podido modificar: \(failures.joined(separator: ", ")).") }
+        if !skipped.isEmpty { detail += String(localized: "Skipped because of unsaved changes: \(skipped.joined(separator: ", ")).\n") }
+        if !failures.isEmpty { detail += String(localized: "Couldn’t modify: \(failures.joined(separator: ", ")).") }
         if detail.isEmpty {
-            showStatus(String(localized: "\(replacedCount) reemplazos en \(changedFiles) archivos"))
+            showStatus(String(localized: "\(replacedCount) replacements in \(changedFiles) files"))
         } else {
-            showMessage(String(localized: "\(replacedCount) reemplazos en \(changedFiles) archivos"), detail: detail)
+            showMessage(String(localized: "\(replacedCount) replacements in \(changedFiles) files"), detail: detail)
         }
     }
 
@@ -284,7 +284,7 @@ extension Workspace {
         do {
             try script.write(to: temp, atomically: true, encoding: .utf8)
         } catch {
-            showMessage(String(localized: "No se ha podido preparar el comando."), detail: error.localizedDescription)
+            showMessage(String(localized: "Couldn’t prepare the command."), detail: error.localizedDescription)
             return
         }
         let source = temp.path(percentEncoded: false)
@@ -293,9 +293,9 @@ extension Workspace {
         var errorInfo: NSDictionary?
         NSAppleScript(source: appleScript)?.executeAndReturnError(&errorInfo)
         if let errorInfo, (errorInfo[NSAppleScript.errorNumber] as? Int) != -128 {
-            showMessage(String(localized: "No se ha podido instalar el comando «orbita»."), detail: (errorInfo[NSAppleScript.errorMessage] as? String) ?? "")
+            showMessage(String(localized: "Couldn’t install the “orbita” command."), detail: (errorInfo[NSAppleScript.errorMessage] as? String) ?? "")
         } else if isCLIInstalled {
-            showMessage(String(localized: "Comando «orbita» instalado"), detail: String(localized: "Ahora puedes escribir «orbita .» en la Terminal para abrir la carpeta actual, o «orbita archivo.php» para abrir un archivo."))
+            showMessage(String(localized: "“orbita” command installed"), detail: String(localized: "You can now type “orbita .” in Terminal to open the current folder, or “orbita file.php” to open a file."))
         }
     }
 }

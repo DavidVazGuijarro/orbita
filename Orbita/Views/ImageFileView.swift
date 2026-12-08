@@ -37,7 +37,7 @@ struct ImageFileView: View {
                             Image(systemName: "photo")
                                 .font(.system(size: 40, weight: .light))
                                 .foregroundStyle(.tertiary)
-                            Text("No se puede mostrar esta imagen")
+                            Text("This image can’t be displayed")
                                 .foregroundStyle(.secondary)
                         }
                         .frame(width: geometry.size.width, height: geometry.size.height)
@@ -59,20 +59,20 @@ struct ImageFileView: View {
                     Image(systemName: "checkerboard.rectangle")
                 }
                 .toggleStyle(.button)
-                .help("Fondo de cuadros para ver la transparencia")
+                .help("Checkerboard background to see transparency")
                 Button {
                     fitToWindow = true
                 } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                 }
-                .help("Ajustar a la ventana")
+                .help("Fit to Window")
                 Button {
                     fitToWindow = false
                     zoom = 1
                 } label: {
                     Text("1:1")
                 }
-                .help("Tamaño real")
+                .help("Actual Size")
                 Button {
                     setZoom(zoom / 1.5)
                 } label: {
@@ -88,7 +88,7 @@ struct ImageFileView: View {
                 } label: {
                     Image(systemName: "arrow.up.forward.app")
                 }
-                .help("Abrir con la app predeterminada")
+                .help("Open with Default App")
             }
             .buttonStyle(.borderless)
             .font(.caption)
@@ -101,7 +101,7 @@ struct ImageFileView: View {
     private var info: String {
         guard image != nil else { return url.lastPathComponent }
         let bytes = ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
-        let scale = fitToWindow ? String(localized: "ajustada") : "\(Int((zoom * 100).rounded())) %"
+        let scale = fitToWindow ? String(localized: "fit") : "\(Int((zoom * 100).rounded())) %"
         return "\(Int(pixelSize.width)) × \(Int(pixelSize.height)) px · \(bytes) · \(scale)"
     }
 

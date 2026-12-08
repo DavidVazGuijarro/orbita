@@ -129,8 +129,8 @@ final class Workspace {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = String(localized: "Abrir")
-        panel.message = String(localized: "Elige la carpeta del proyecto")
+        panel.prompt = String(localized: "Open")
+        panel.message = String(localized: "Choose the project folder")
         if panel.runModal() == .OK, let url = panel.url {
             openFolder(url)
         }
@@ -170,7 +170,7 @@ final class Workspace {
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
-        panel.prompt = String(localized: "Abrir")
+        panel.prompt = String(localized: "Open")
         if let rootURL { panel.directoryURL = rootURL }
         if panel.runModal() == .OK {
             for url in panel.urls { openFile(url) }
@@ -251,7 +251,7 @@ final class Workspace {
         var target = document.url
         if target == nil {
             let panel = NSSavePanel()
-            panel.nameFieldStringValue = String(localized: "Sin título.txt")
+            panel.nameFieldStringValue = String(localized: "Untitled.txt")
             panel.canCreateDirectories = true
             if let rootURL { panel.directoryURL = rootURL }
             guard panel.runModal() == .OK, let url = panel.url else { return false }
@@ -281,7 +281,7 @@ final class Workspace {
         } catch {
             let alert = NSAlert()
             alert.alertStyle = .warning
-            alert.messageText = String(localized: "No se ha podido guardar «\(document.displayName)»")
+            alert.messageText = String(localized: "Couldn’t save “\(document.displayName)”")
             alert.informativeText = error.localizedDescription
             alert.runModal()
             return false
@@ -294,11 +294,11 @@ final class Workspace {
 
     private func askToSave(_ document: EditorDocument) -> SaveChoice {
         let alert = NSAlert()
-        alert.messageText = String(localized: "¿Quieres guardar los cambios de «\(document.displayName)»?")
-        alert.informativeText = String(localized: "Si no los guardas, se perderán.")
-        alert.addButton(withTitle: String(localized: "Guardar"))
-        alert.addButton(withTitle: String(localized: "No guardar"))
-        alert.addButton(withTitle: String(localized: "Cancelar"))
+        alert.messageText = String(localized: "Do you want to save the changes to “\(document.displayName)”?")
+        alert.informativeText = String(localized: "Your changes will be lost if you don’t save them.")
+        alert.addButton(withTitle: String(localized: "Save"))
+        alert.addButton(withTitle: String(localized: "Don’t Save"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         switch alert.runModal() {
         case .alertFirstButtonReturn: return .save
         case .alertSecondButtonReturn: return .discard
@@ -466,10 +466,10 @@ final class Workspace {
         guard let editor = activeEditor else { NSSound.beep(); return }
         let total = editor.lineCount
         guard let answer = promptForText(
-            title: String(localized: "Ir a la línea"),
-            message: String(localized: "Escribe un número entre 1 y \(total)."),
+            title: String(localized: "Go to Line"),
+            message: String(localized: "Enter a number between 1 and \(total)."),
             defaultValue: "",
-            confirm: String(localized: "Ir")
+            confirm: String(localized: "Go")
         ), let line = Int(answer) else { return }
         editor.goToLine(min(max(line, 1), total))
     }
@@ -484,14 +484,14 @@ final class Workspace {
     func createFile(in directory: URL?) {
         guard let directory = directory ?? rootURL else { return }
         guard let name = promptForText(
-            title: String(localized: "Nuevo archivo"),
-            message: String(localized: "En «\(directory.lastPathComponent)»"),
+            title: String(localized: "New File"),
+            message: String(localized: "In “\(directory.lastPathComponent)”"),
             defaultValue: "nuevo.txt",
-            confirm: String(localized: "Crear")
+            confirm: String(localized: "Create")
         ) else { return }
         let url = directory.appendingPathComponent(name)
         guard !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
-            showMessage(String(localized: "Ya existe un elemento llamado «\(name)»."))
+            showMessage(String(localized: "An item named “\(name)” already exists."))
             return
         }
         do {
@@ -500,52 +500,52 @@ final class Workspace {
             refreshTree()
             openFile(url)
         } catch {
-            showMessage(String(localized: "No se ha podido crear el archivo."), detail: error.localizedDescription)
+            showMessage(String(localized: "Couldn’t create the file."), detail: error.localizedDescription)
         }
     }
 
     func createFolder(in directory: URL?) {
         guard let directory = directory ?? rootURL else { return }
         guard let name = promptForText(
-            title: String(localized: "Nueva carpeta"),
-            message: String(localized: "En «\(directory.lastPathComponent)»"),
-            defaultValue: String(localized: "nueva carpeta"),
-            confirm: String(localized: "Crear")
+            title: String(localized: "New Folder"),
+            message: String(localized: "In “\(directory.lastPathComponent)”"),
+            defaultValue: String(localized: "new folder"),
+            confirm: String(localized: "Create")
         ) else { return }
         let url = directory.appendingPathComponent(name, isDirectory: true)
         guard !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
-            showMessage(String(localized: "Ya existe un elemento llamado «\(name)»."))
+            showMessage(String(localized: "An item named “\(name)” already exists."))
             return
         }
         do {
             try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
             refreshTree()
         } catch {
-            showMessage(String(localized: "No se ha podido crear la carpeta."), detail: error.localizedDescription)
+            showMessage(String(localized: "Couldn’t create the folder."), detail: error.localizedDescription)
         }
     }
 
     func rename(_ url: URL) {
         let oldName = url.lastPathComponent
         guard let newName = promptForText(
-            title: String(localized: "Renombrar"),
-            message: String(localized: "Nuevo nombre para «\(oldName)»"),
+            title: String(localized: "Rename"),
+            message: String(localized: "New name for “\(oldName)”"),
             defaultValue: oldName,
-            confirm: String(localized: "Renombrar")
+            confirm: String(localized: "Rename")
         ), newName != oldName else { return }
         guard !newName.contains("/") else {
-            showMessage(String(localized: "El nombre no puede contener «/»."))
+            showMessage(String(localized: "The name can’t contain “/”."))
             return
         }
         let destination = url.deletingLastPathComponent().appendingPathComponent(newName)
         guard !FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)) else {
-            showMessage(String(localized: "Ya existe un elemento llamado «\(newName)»."))
+            showMessage(String(localized: "An item named “\(newName)” already exists."))
             return
         }
         do {
             try FileManager.default.moveItem(at: url, to: destination)
         } catch {
-            showMessage(String(localized: "No se ha podido renombrar."), detail: error.localizedDescription)
+            showMessage(String(localized: "Couldn’t rename."), detail: error.localizedDescription)
             return
         }
 
@@ -570,16 +570,16 @@ final class Workspace {
 
     func moveToTrash(_ url: URL) {
         let alert = NSAlert()
-        alert.messageText = String(localized: "¿Mover «\(url.lastPathComponent)» a la papelera?")
-        alert.informativeText = String(localized: "Podrás recuperarlo desde la papelera del Finder.")
-        alert.addButton(withTitle: String(localized: "Mover a la papelera"))
-        alert.addButton(withTitle: String(localized: "Cancelar"))
+        alert.messageText = String(localized: "Move “\(url.lastPathComponent)” to the Trash?")
+        alert.informativeText = String(localized: "You can recover it from the Trash in the Finder.")
+        alert.addButton(withTitle: String(localized: "Move to Trash"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
 
         do {
             try FileManager.default.trashItem(at: url, resultingItemURL: nil)
         } catch {
-            showMessage(String(localized: "No se ha podido mover a la papelera."), detail: error.localizedDescription)
+            showMessage(String(localized: "Couldn’t move to the Trash."), detail: error.localizedDescription)
             return
         }
 
@@ -604,7 +604,7 @@ final class Workspace {
         alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: confirm)
-        alert.addButton(withTitle: String(localized: "Cancelar"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
 
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
         field.stringValue = defaultValue

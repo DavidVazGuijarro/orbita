@@ -7,131 +7,131 @@ struct OrbitaCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
-            Button("Acerca de Órbita") { AboutPanel.show() }
+            Button("About Órbita") { AboutPanel.show() }
         }
 
         CommandGroup(after: .appSettings) {
-            Button(workspace.isCLIInstalled ? String(localized: "Reinstalar el comando «orbita»…") : String(localized: "Instalar el comando «orbita»…")) {
+            Button(workspace.isCLIInstalled ? String(localized: "Reinstall the “orbita” Command…") : String(localized: "Install the “orbita” Command…")) {
                 workspace.installCLI()
             }
         }
 
         CommandGroup(replacing: .help) {
-            Button("Ayuda de Órbita") { openHelp(.gettingStarted) }
+            Button("Órbita Help") { openHelp(.gettingStarted) }
                 .keyboardShortcut("?", modifiers: .command)
-            Button("Atajos de teclado") { openHelp(.shortcuts) }
+            Button("Keyboard Shortcuts") { openHelp(.shortcuts) }
             Divider()
-            Button("Bienvenida a Órbita…") {
+            Button("Welcome to Órbita…") {
                 AppSettings.shared.showOnboarding = true
                 openWindow(id: "main")
             }
         }
 
         CommandGroup(replacing: .newItem) {
-            Button("Nuevo archivo") { workspace.newUntitled() }
+            Button("New File") { workspace.newUntitled() }
                 .keyboardShortcut("n")
             Divider()
-            Button("Abrir carpeta…") { workspace.openFolderPanel() }
+            Button("Open Folder…") { workspace.openFolderPanel() }
                 .keyboardShortcut("o")
-            Button("Abrir archivo…") { workspace.openFilePanel() }
+            Button("Open File…") { workspace.openFilePanel() }
                 .keyboardShortcut("o", modifiers: [.command, .shift])
-            Menu("Abrir reciente") {
+            Menu("Open Recent") {
                 let recents = AppSettings.shared.existingRecentFolders
                 ForEach(recents, id: \.self) { url in
                     Button(url.lastPathComponent) { workspace.openFolder(url) }
                 }
                 if !recents.isEmpty { Divider() }
-                Button("Borrar menú") { AppSettings.shared.clearRecentFolders() }
+                Button("Clear Menu") { AppSettings.shared.clearRecentFolders() }
                     .disabled(recents.isEmpty)
             }
-            Button("Abrir rápido…") { workspace.showQuickOpen = true }
+            Button("Quick Open…") { workspace.showQuickOpen = true }
                 .keyboardShortcut("p")
-            Button("Paleta de comandos…") { workspace.showCommandPalette = true }
+            Button("Command Palette…") { workspace.showCommandPalette = true }
                 .keyboardShortcut("p", modifiers: [.command, .shift])
         }
 
         CommandGroup(replacing: .saveItem) {
-            Button("Guardar") { workspace.saveCurrent() }
+            Button("Save") { workspace.saveCurrent() }
                 .keyboardShortcut("s")
-            Button("Guardar todo") { workspace.saveAll() }
+            Button("Save All") { workspace.saveAll() }
                 .keyboardShortcut("s", modifiers: [.command, .option])
             Divider()
-            Button("Subir al servidor") { workspace.deployCurrentFile() }
+            Button("Upload to Server") { workspace.deployCurrentFile() }
                 .keyboardShortcut("u", modifiers: [.command, .control])
                 .disabled(workspace.rootURL == nil)
-            Button("Configurar despliegue…") { workspace.showDeploySettings = true }
+            Button("Deployment Settings…") { workspace.showDeploySettings = true }
                 .disabled(workspace.rootURL == nil)
             Divider()
-            Button("Cerrar pestaña") { workspace.closeCurrent() }
+            Button("Close Tab") { workspace.closeCurrent() }
                 .keyboardShortcut("w")
         }
 
         CommandGroup(after: .pasteboard) {
             Divider()
-            Button("Buscar…") { TextFinderAction.send(.showFindInterface) }
+            Button("Find…") { TextFinderAction.send(.showFindInterface) }
                 .keyboardShortcut("f")
-            Button("Buscar y reemplazar…") { TextFinderAction.send(.showReplaceInterface) }
+            Button("Find and Replace…") { TextFinderAction.send(.showReplaceInterface) }
                 .keyboardShortcut("f", modifiers: [.command, .option])
-            Button("Buscar siguiente") { TextFinderAction.send(.nextMatch) }
+            Button("Find Next") { TextFinderAction.send(.nextMatch) }
                 .keyboardShortcut("g")
-            Button("Buscar anterior") { TextFinderAction.send(.previousMatch) }
+            Button("Find Previous") { TextFinderAction.send(.previousMatch) }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
-            Button("Usar selección para buscar") { TextFinderAction.send(.setSearchString) }
+            Button("Use Selection for Find") { TextFinderAction.send(.setSearchString) }
                 .keyboardShortcut("e")
-            Button("Buscar en el proyecto…") { workspace.showProjectSearch() }
+            Button("Search in Project…") { workspace.showProjectSearch() }
                 .keyboardShortcut("f", modifiers: [.command, .shift])
         }
 
         CommandMenu("Editor") {
-            Button("Comentar / descomentar") { workspace.activeEditor?.toggleComment() }
+            Button("Comment / Uncomment") { workspace.activeEditor?.toggleComment() }
                 .keyboardShortcut("/")
             Divider()
-            Button("Aumentar sangría") { workspace.activeEditor?.shiftIndent(right: true) }
+            Button("Increase Indent") { workspace.activeEditor?.shiftIndent(right: true) }
                 .keyboardShortcut("]")
-            Button("Reducir sangría") { workspace.activeEditor?.shiftIndent(right: false) }
+            Button("Decrease Indent") { workspace.activeEditor?.shiftIndent(right: false) }
                 .keyboardShortcut("[")
             Divider()
-            Button("Duplicar línea") { workspace.activeEditor?.duplicateLines() }
+            Button("Duplicate Line") { workspace.activeEditor?.duplicateLines() }
                 .keyboardShortcut("d", modifiers: [.command, .shift])
-            Button("Mover línea arriba") { workspace.activeEditor?.moveLines(up: true) }
+            Button("Move Line Up") { workspace.activeEditor?.moveLines(up: true) }
                 .keyboardShortcut(.upArrow, modifiers: [.command, .option])
-            Button("Mover línea abajo") { workspace.activeEditor?.moveLines(up: false) }
+            Button("Move Line Down") { workspace.activeEditor?.moveLines(up: false) }
                 .keyboardShortcut(.downArrow, modifiers: [.command, .option])
             Divider()
-            Button("Seleccionar siguiente coincidencia") { workspace.activeEditor?.editingView.selectNextOccurrence() }
+            Button("Select Next Occurrence") { workspace.activeEditor?.editingView.selectNextOccurrence() }
                 .keyboardShortcut("d")
-            Button("Seleccionar todas las coincidencias") { workspace.activeEditor?.editingView.selectAllOccurrences() }
+            Button("Select All Occurrences") { workspace.activeEditor?.editingView.selectAllOccurrences() }
                 .keyboardShortcut("l", modifiers: [.command, .shift])
-            Button("Añadir cursor arriba") { workspace.activeEditor?.editingView.addCursorVertically(up: true) }
+            Button("Add Cursor Above") { workspace.activeEditor?.editingView.addCursorVertically(up: true) }
                 .keyboardShortcut(.upArrow, modifiers: [.control, .shift])
-            Button("Añadir cursor abajo") { workspace.activeEditor?.editingView.addCursorVertically(up: false) }
+            Button("Add Cursor Below") { workspace.activeEditor?.editingView.addCursorVertically(up: false) }
                 .keyboardShortcut(.downArrow, modifiers: [.control, .shift])
             Divider()
-            Button("Plegar bloque") { workspace.activeEditor?.editingView.foldAtCursor() }
+            Button("Fold Block") { workspace.activeEditor?.editingView.foldAtCursor() }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
-            Button("Desplegar bloque") { workspace.activeEditor?.editingView.unfoldAtCursor() }
+            Button("Unfold Block") { workspace.activeEditor?.editingView.unfoldAtCursor() }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
-            Button("Plegar todo") { workspace.activeEditor?.editingView.foldAll() }
+            Button("Fold All") { workspace.activeEditor?.editingView.foldAll() }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option, .shift])
-            Button("Desplegar todo") { workspace.activeEditor?.editingView.unfoldAll() }
+            Button("Unfold All") { workspace.activeEditor?.editingView.unfoldAll() }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option, .shift])
             Divider()
-            Button("Ir a la línea…") { workspace.goToLinePrompt() }
+            Button("Go to Line…") { workspace.goToLinePrompt() }
                 .keyboardShortcut("l")
             Divider()
-            Button("Autocompletar") { EditorActions.complete() }
+            Button("Autocomplete") { EditorActions.complete() }
                 .keyboardShortcut(.escape, modifiers: .option)
-            Button("Formatear documento") { workspace.formatCurrentDocument() }
+            Button("Format Document") { workspace.formatCurrentDocument() }
                 .keyboardShortcut("f", modifiers: [.option, .shift])
             Divider()
-            Menu("Comparar") {
-                Button("Con la versión guardada") { workspace.compareWithSaved() }
-                Button("Con el último commit (git)") { workspace.compareWithGitHead() }
-                Button("Con otro archivo…") { workspace.compareCurrentWithFile() }
+            Menu("Compare") {
+                Button("With Saved Version") { workspace.compareWithSaved() }
+                Button("With Last Commit (git)") { workspace.compareWithGitHead() }
+                Button("With Another File…") { workspace.compareCurrentWithFile() }
             }
             .disabled(workspace.selectedDocument == nil)
             Divider()
-            Toggle("Ajustar líneas", isOn: Binding(
+            Toggle("Wrap Lines", isOn: Binding(
                 get: { workspace.wrapsLines },
                 set: { _ in workspace.toggleWrapsLines() }
             ))
@@ -140,11 +140,11 @@ struct OrbitaCommands: Commands {
 
         CommandGroup(after: .sidebar) {
             Divider()
-            Button("Aumentar texto") { workspace.changeFontSize(by: 1) }
+            Button("Bigger Text") { workspace.changeFontSize(by: 1) }
                 .keyboardShortcut("+")
-            Button("Reducir texto") { workspace.changeFontSize(by: -1) }
+            Button("Smaller Text") { workspace.changeFontSize(by: -1) }
                 .keyboardShortcut("-")
-            Button("Tamaño de texto por defecto") { workspace.resetFontSize() }
+            Button("Default Text Size") { workspace.resetFontSize() }
                 .keyboardShortcut("0")
             Divider()
             Toggle("Terminal", isOn: Binding(
@@ -152,31 +152,31 @@ struct OrbitaCommands: Commands {
                 set: { workspace.showTerminal = $0 }
             ))
             .keyboardShortcut("`", modifiers: .control)
-            Toggle("Vista previa", isOn: Binding(
+            Toggle("Preview", isOn: Binding(
                 get: { workspace.showPreview },
                 set: { workspace.showPreview = $0 }
             ))
             .keyboardShortcut("v", modifiers: [.command, .shift])
-            Toggle("Editor dividido", isOn: Binding(
+            Toggle("Split Editor", isOn: Binding(
                 get: { workspace.splitDocumentID != nil },
                 set: { _ in workspace.toggleSplit() }
             ))
             .keyboardShortcut("\\", modifiers: .command)
-            Toggle("Minimapa", isOn: Binding(
+            Toggle("Minimap", isOn: Binding(
                 get: { AppSettings.shared.showMinimap },
                 set: { AppSettings.shared.showMinimap = $0 }
             ))
-            Toggle("Ruta del archivo", isOn: Binding(
+            Toggle("File Path", isOn: Binding(
                 get: { AppSettings.shared.showBreadcrumbs },
                 set: { AppSettings.shared.showBreadcrumbs = $0 }
             ))
             Divider()
-            Button("Pestaña siguiente") { workspace.selectAdjacentTab(1) }
+            Button("Next Tab") { workspace.selectAdjacentTab(1) }
                 .keyboardShortcut(.tab, modifiers: .control)
-            Button("Pestaña anterior") { workspace.selectAdjacentTab(-1) }
+            Button("Previous Tab") { workspace.selectAdjacentTab(-1) }
                 .keyboardShortcut(.tab, modifiers: [.control, .shift])
             Divider()
-            Button("Actualizar árbol de archivos") { workspace.refreshTree() }
+            Button("Refresh File Tree") { workspace.refreshTree() }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
         }
     }
@@ -195,7 +195,7 @@ extension OrbitaCommands {
 enum AboutPanel {
     static func show() {
         let credits = NSAttributedString(
-            string: String(localized: "Editor de código nativo para macOS.\nHecho con SwiftUI y AppKit por David Vaz Guijarro."),
+            string: String(localized: "Native code editor for macOS.\nMade with SwiftUI and AppKit by David Vaz Guijarro."),
             attributes: [
                 .font: NSFont.systemFont(ofSize: 11),
                 .foregroundColor: NSColor.secondaryLabelColor

@@ -20,16 +20,16 @@ struct CompareView: View {
                     Image(systemName: "arrow.left.arrow.right.square")
                         .font(.system(size: 36, weight: .light))
                         .foregroundStyle(.tertiary)
-                    Text("Nada que comparar")
+                    Text("Nothing to Compare")
                         .font(.headline)
-                    Text("Usa Editor › Comparar, o «Comparar con…» en el menú contextual del árbol.")
+                    Text("Use Editor › Compare, or “Compare with…” in the tree’s context menu.")
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(minWidth: 700, minHeight: 400)
-        .navigationTitle("Comparar")
+        .navigationTitle("Compare")
     }
 
     private func content(_ session: CompareSession) -> some View {
@@ -40,27 +40,27 @@ struct CompareView: View {
             HStack(spacing: 12) {
                 summary
                 Spacer()
-                Toggle("Solo cambios", isOn: $onlyChanges)
+                Toggle("Changes Only", isOn: $onlyChanges)
                     .toggleStyle(.checkbox)
                 Button {
                     swapped.toggle()
                 } label: {
-                    Label("Intercambiar", systemImage: "arrow.left.arrow.right")
+                    Label("Swap", systemImage: "arrow.left.arrow.right")
                 }
-                .help("Intercambiar izquierda y derecha")
+                .help("Swap left and right")
                 ControlGroup {
                     Button {
                         jump(-1)
                     } label: {
                         Image(systemName: "chevron.up")
                     }
-                    .help("Cambio anterior")
+                    .help("Previous change")
                     Button {
                         jump(1)
                     } label: {
                         Image(systemName: "chevron.down")
                     }
-                    .help("Cambio siguiente")
+                    .help("Next change")
                 }
                 .disabled(result.changeStarts.isEmpty)
                 .fixedSize()
@@ -81,14 +81,14 @@ struct CompareView: View {
             Divider()
 
             if isComputing {
-                ProgressView("Comparando…")
+                ProgressView("Comparing…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if result.isIdentical {
                 VStack(spacing: 8) {
                     Image(systemName: "checkmark.circle")
                         .font(.system(size: 32, weight: .light))
                         .foregroundStyle(.green)
-                    Text("Los dos textos son idénticos")
+                    Text("Both texts are identical")
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -111,12 +111,12 @@ struct CompareView: View {
             Label("\(result.changed)", systemImage: "pencil")
                 .foregroundStyle(.orange)
             if !result.changeStarts.isEmpty {
-                Text("Cambio \(min(currentChange + 1, result.changeStarts.count)) de \(result.changeStarts.count)")
+                Text("Change \(min(currentChange + 1, result.changeStarts.count)) of \(result.changeStarts.count)")
                     .foregroundStyle(.secondary)
             }
         }
         .font(.callout.monospacedDigit())
-        .help("Líneas añadidas, eliminadas y modificadas")
+        .help("Lines added, removed and modified")
     }
 
     private func titleCell(_ title: String, symbol: String) -> some View {

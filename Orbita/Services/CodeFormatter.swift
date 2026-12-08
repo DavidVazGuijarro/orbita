@@ -15,15 +15,15 @@ enum CodeFormatter {
                 let result = try JSONPrettyPrinter(text: text, indent: useTabs ? "\t" : String(repeating: " ", count: tabWidth)).format()
                 return result == text ? .unchanged : .formatted(result)
             } catch {
-                return .failed(String(localized: "El JSON no es válido: no se puede formatear."))
+                return .failed(String(localized: "The JSON isn’t valid, so it can’t be formatted."))
             }
         }
 
         guard let parser = prettierParser(for: language, url: url) else {
-            return .failed(String(localized: "No hay formateador para \(language.displayName)."))
+            return .failed(String(localized: "There’s no formatter for \(language.displayName)."))
         }
         guard let prettier = Shell.which("prettier") else {
-            return .failed(String(localized: "Para formatear \(language.displayName) hace falta Prettier. Instálalo con «npm install -g prettier» (o «brew install prettier») y vuelve a probar."))
+            return .failed(String(localized: "Formatting \(language.displayName) requires Prettier. Install it with “npm install -g prettier” (or “brew install prettier”) and try again."))
         }
 
         var arguments = ["--parser", parser, "--tab-width", "\(tabWidth)"]
@@ -31,10 +31,10 @@ enum CodeFormatter {
         if let url { arguments += ["--stdin-filepath", url.path(percentEncoded: false)] }
         let cwd = url?.deletingLastPathComponent()
         guard let result = await Shell.run(prettier, arguments, cwd: cwd, input: Data(text.utf8)) else {
-            return .failed(String(localized: "No se ha podido ejecutar Prettier."))
+            return .failed(String(localized: "Couldn’t run Prettier."))
         }
         guard result.succeeded else {
-            let message = result.error.split(separator: "\n").first.map(String.init) ?? String(localized: "Prettier ha fallado.")
+            let message = result.error.split(separator: "\n").first.map(String.init) ?? String(localized: "Prettier failed.")
             return .failed(message)
         }
         return result.output == text ? .unchanged : .formatted(result.output)

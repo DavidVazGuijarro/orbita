@@ -7,8 +7,8 @@ struct SQLiteBrowserView: View {
     let url: URL
 
     enum Mode: String, CaseIterable, Identifiable {
-        case data = "Datos"
-        case structure = "Estructura"
+        case data = "Data"
+        case structure = "Structure"
         var id: String { rawValue }
     }
 
@@ -28,7 +28,7 @@ struct SQLiteBrowserView: View {
     var body: some View {
         HSplitView {
             List(selection: $selectedTable) {
-                Section("Tablas") {
+                Section("Tables") {
                     ForEach(tables, id: \.self) { table in
                         Label(table, systemImage: "tablecells")
                             .tag(table)
@@ -49,15 +49,15 @@ struct SQLiteBrowserView: View {
                             mode = .data
                             run(sql)
                         } label: {
-                            Label("Ejecutar", systemImage: "play.fill")
+                            Label("Run", systemImage: "play.fill")
                                 .frame(maxWidth: .infinity)
                         }
                         .keyboardShortcut(.return, modifiers: .command)
-                        .help("Ejecutar la consulta (⌘↩)")
+                        .help("Run the query (⌘↩)")
                         Button {
                             reload()
                         } label: {
-                            Label("Recargar", systemImage: "arrow.clockwise")
+                            Label("Reload", systemImage: "arrow.clockwise")
                                 .frame(maxWidth: .infinity)
                         }
                     }
@@ -142,22 +142,22 @@ struct SQLiteBrowserView: View {
                 Button {
                     addRow()
                 } label: {
-                    Label("Añadir fila", systemImage: "plus")
+                    Label("Add Row", systemImage: "plus")
                 }
-                .help("Añade una fila con los valores por defecto")
+                .help("Adds a row with the default values")
                 Button {
                     deleteRows()
                 } label: {
-                    Label(String(localized: "Eliminar"), systemImage: "trash")
+                    Label(String(localized: "Delete"), systemImage: "trash")
                 }
                 .disabled(selectedRows.isEmpty)
-                .help("Elimina las filas seleccionadas")
-                Text("Doble clic en una celda para editarla · «NULL» guarda un nulo")
+                .help("Deletes the selected rows")
+                Text("Double-click a cell to edit it · “NULL” stores a null")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .lineLimit(1)
             } else if mode == .data, !result.columns.isEmpty, !isBrowsingTable {
-                Text("Resultado de consulta (solo lectura)")
+                Text("Query result (read-only)")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
@@ -167,10 +167,10 @@ struct SQLiteBrowserView: View {
             Button {
                 exportCSV()
             } label: {
-                Label("Exportar CSV", systemImage: "square.and.arrow.up")
+                Label("Export CSV", systemImage: "square.and.arrow.up")
             }
             .disabled(result.columns.isEmpty && selectedTable == nil)
-            .help(isBrowsingTable ? String(localized: "Exporta la tabla completa a CSV") : String(localized: "Exporta el resultado de la consulta a CSV"))
+            .help(isBrowsingTable ? String(localized: "Exports the whole table to CSV") : String(localized: "Exports the query result to CSV"))
         }
         .controlSize(.small)
         .padding(.horizontal, 10)
@@ -186,7 +186,7 @@ struct SQLiteBrowserView: View {
             tables = try opened.tables()
             errorMessage = nil
             if selectedTable == nil { selectedTable = tables.first }
-            statusText = String(localized: "\(tables.count) tablas")
+            statusText = String(localized: "\(tables.count) tables")
         } catch {
             database = nil
             tables = []
@@ -211,7 +211,7 @@ struct SQLiteBrowserView: View {
             isBrowsingTable = true
             selectedRows = []
             errorMessage = nil
-            statusText = String(localized: "\(output.rows.count) filas") + (output.isTruncated ? String(localized: " (se muestran las primeras 1000)") : "")
+            statusText = String(localized: "\(output.rows.count) rows") + (output.isTruncated ? String(localized: " (showing the first 1000)") : "")
             if mode == .structure { loadStructure() }
         } catch {
             errorMessage = error.localizedDescription
@@ -224,12 +224,12 @@ struct SQLiteBrowserView: View {
             let output = try database.query(query)
             errorMessage = nil
             if output.columns.isEmpty {
-                statusText = String(localized: "\(output.changes) filas afectadas")
+                statusText = String(localized: "\(output.changes) rows affected")
                 // Puede haber cambiado la estructura o los datos.
                 tables = (try? database.tables()) ?? tables
                 if let selectedTable, tables.contains(selectedTable) {
                     browse(selectedTable)
-                    statusText = String(localized: "\(output.changes) filas afectadas")
+                    statusText = String(localized: "\(output.changes) rows affected")
                 } else {
                     result = output
                     isBrowsingTable = false
@@ -238,7 +238,7 @@ struct SQLiteBrowserView: View {
                 result = output
                 isBrowsingTable = false
                 selectedRows = []
-                statusText = String(localized: "\(output.rows.count) filas") + (output.isTruncated ? String(localized: " (se muestran las primeras 1000)") : "")
+                statusText = String(localized: "\(output.rows.count) rows") + (output.isTruncated ? String(localized: " (showing the first 1000)") : "")
             }
         } catch {
             errorMessage = error.localizedDescription
@@ -274,7 +274,7 @@ struct SQLiteBrowserView: View {
                 result.rows[row] = freshRow
             }
             errorMessage = nil
-            statusText = String(localized: "Celda actualizada")
+            statusText = String(localized: "Cell updated")
         } catch {
             errorMessage = error.localizedDescription
             // Fuerza a la tabla a mostrar de nuevo el valor anterior.
@@ -287,7 +287,7 @@ struct SQLiteBrowserView: View {
         do {
             try database.insertEmptyRow(table: table)
             browse(table)
-            statusText = String(localized: "Fila añadida al final")
+            statusText = String(localized: "Row added at the end")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -297,16 +297,16 @@ struct SQLiteBrowserView: View {
         guard let database, let table = result.table, !selectedRows.isEmpty else { return }
         let ids = selectedRows.compactMap { result.rowIDs.indices.contains($0) ? result.rowIDs[$0] : nil }
         let alert = NSAlert()
-        alert.messageText = ids.count == 1 ? String(localized: "¿Eliminar la fila seleccionada?") : String(localized: "¿Eliminar las \(ids.count) filas seleccionadas?")
-        alert.informativeText = String(localized: "Se borran de la base de datos y no se puede deshacer.")
+        alert.messageText = ids.count == 1 ? String(localized: "Delete the selected row?") : String(localized: "Delete the \(ids.count) selected rows?")
+        alert.informativeText = String(localized: "They’re deleted from the database and this can’t be undone.")
         alert.alertStyle = .warning
-        alert.addButton(withTitle: String(localized: "Eliminar"))
-        alert.addButton(withTitle: String(localized: "Cancelar"))
+        alert.addButton(withTitle: String(localized: "Delete"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try database.delete(table: table, rowIDs: ids)
             browse(table)
-            statusText = ids.count == 1 ? String(localized: "1 fila eliminada") : String(localized: "\(ids.count) filas eliminadas")
+            statusText = ids.count == 1 ? String(localized: "1 row deleted") : String(localized: "\(ids.count) rows deleted")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -345,7 +345,7 @@ struct SQLiteBrowserView: View {
         do {
             let csv = SQLiteDatabase.csv(columns: export.columns, rows: export.rows)
             try Data(csv.utf8).write(to: destination, options: .atomic)
-            statusText = String(localized: "Exportadas \(export.rows.count) filas a \(destination.lastPathComponent)")
+            statusText = String(localized: "Exported \(export.rows.count) rows to \(destination.lastPathComponent)")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -360,17 +360,17 @@ private struct StructureView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Table(structure.columns) {
-                TableColumn("Columna") { column in
+                TableColumn("Column") { column in
                     HStack(spacing: 4) {
                         if column.primaryKey {
                             Image(systemName: "key.fill")
                                 .foregroundStyle(.yellow)
-                                .help("Clave primaria")
+                                .help("Primary key")
                         }
                         Text(column.name)
                     }
                 }
-                TableColumn("Tipo") { column in
+                TableColumn("Type") { column in
                     Text(column.type)
                         .foregroundStyle(.secondary)
                 }
@@ -380,7 +380,7 @@ private struct StructureView: View {
                     }
                 }
                 .width(70)
-                TableColumn("Por defecto") { column in
+                TableColumn("Default") { column in
                     Text(column.defaultValue ?? "")
                         .foregroundStyle(.secondary)
                 }
@@ -392,14 +392,14 @@ private struct StructureView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(structure.isView ? String(localized: "Vista · \(structure.rowCount) filas") : String(localized: "Tabla · \(structure.rowCount) filas"))
+                    Text(structure.isView ? String(localized: "View · \(structure.rowCount) rows") : String(localized: "Table · \(structure.rowCount) rows"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(structure.createSQL.isEmpty ? "—" : structure.createSQL)
                         .font(.system(size: 12, design: .monospaced))
                         .textSelection(.enabled)
                     if !structure.indexes.isEmpty {
-                        Text("Índices")
+                        Text("Indexes")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                             .padding(.top, 4)

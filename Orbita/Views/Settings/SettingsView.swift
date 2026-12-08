@@ -11,14 +11,14 @@ struct SettingsView: View {
             EditorSettingsView(settings: settings)
                 .tabItem { Label("Editor", systemImage: "chevron.left.forwardslash.chevron.right") }
             AppearanceSettingsView(settings: settings)
-                .tabItem { Label("Apariencia", systemImage: "paintpalette") }
+                .tabItem { Label("Appearance", systemImage: "paintpalette") }
             IntegrationsSettingsView(settings: settings)
-                .tabItem { Label("Integraciones", systemImage: "puzzlepiece.extension") }
+                .tabItem { Label("Integrations", systemImage: "puzzlepiece.extension") }
             ScrollView {
                 ShortcutTableView()
                     .padding(20)
             }
-            .tabItem { Label("Atajos", systemImage: "command") }
+            .tabItem { Label("Shortcuts", systemImage: "command") }
         }
         .frame(width: 600, height: 560)
     }
@@ -32,8 +32,8 @@ struct GeneralSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Idioma") {
-                Picker("Idioma de la interfaz", selection: $language) {
+            Section("Language") {
+                Picker("Interface language", selection: $language) {
                     ForEach(AppLanguage.allCases) { option in
                         Text(option.title).tag(option)
                     }
@@ -44,24 +44,24 @@ struct GeneralSettingsView: View {
                 }
             }
 
-            Section("Al iniciar") {
-                Toggle("Reabrir la última carpeta", isOn: $settings.reopenLastFolder)
-                Toggle("Restaurar las pestañas abiertas", isOn: $settings.restoreTabs)
+            Section("At Launch") {
+                Toggle("Reopen the last folder", isOn: $settings.reopenLastFolder)
+                Toggle("Restore open tabs", isOn: $settings.restoreTabs)
                     .disabled(!settings.reopenLastFolder)
             }
 
-            Section("Archivos") {
-                Toggle("Recargar archivos modificados fuera de Órbita", isOn: $settings.reloadExternalChanges)
-                Toggle("Mostrar archivos ocultos", isOn: $settings.showHiddenFiles)
-                Text(".git, node_modules y .DS_Store se ocultan siempre.")
+            Section("Files") {
+                Toggle("Reload files changed outside Órbita", isOn: $settings.reloadExternalChanges)
+                Toggle("Show hidden files", isOn: $settings.showHiddenFiles)
+                Text(".git, node_modules and .DS_Store are always hidden.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Carpetas recientes") {
+            Section("Recent Folders") {
                 let recents = settings.existingRecentFolders
                 if recents.isEmpty {
-                    Text("Todavía no has abierto ninguna carpeta.")
+                    Text("You haven’t opened any folders yet.")
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(recents, id: \.self) { url in
@@ -78,18 +78,18 @@ struct GeneralSettingsView: View {
                             }
                         }
                     }
-                    Button("Borrar la lista de recientes", role: .destructive) {
+                    Button("Clear Recent Folders", role: .destructive) {
                         settings.clearRecentFolders()
                     }
                 }
             }
 
-            Section("Bienvenida") {
+            Section("Welcome") {
                 Button {
                     settings.showOnboarding = true
                     NSApp.keyWindow?.performClose(nil)
                 } label: {
-                    Label("Volver a mostrar la bienvenida", systemImage: "sparkles")
+                    Label("Show the Welcome Again", systemImage: "sparkles")
                 }
             }
         }
@@ -112,16 +112,16 @@ struct EditorSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Texto") {
-                Picker("Fuente", selection: $settings.fontName) {
-                    Text("Monoespaciada del sistema").tag("")
+            Section("Text") {
+                Picker("Font", selection: $settings.fontName) {
+                    Text("System monospaced").tag("")
                     if !fonts.isEmpty { Divider() }
                     ForEach(fonts) { font in
                         Text(font.familyName).tag(font.postScriptName)
                     }
                 }
 
-                LabeledContent("Tamaño") {
+                LabeledContent("Size") {
                     HStack(spacing: 8) {
                         Slider(value: $settings.fontSize, in: AppSettings.fontSizeRange, step: 1)
                             .frame(width: 160)
@@ -145,32 +145,32 @@ struct EditorSettingsView: View {
                     )
             }
 
-            Section("Sangría") {
-                Picker("Ancho de tabulación", selection: $settings.tabWidth) {
+            Section("Indentation") {
+                Picker("Tab width", selection: $settings.tabWidth) {
                     Text("2").tag(2)
                     Text("3").tag(3)
                     Text("4").tag(4)
                     Text("8").tag(8)
                 }
                 .pickerStyle(.segmented)
-                Toggle("Usar tabuladores por defecto", isOn: $settings.indentWithTabs)
-                Text("Se aplica a archivos nuevos o sin sangría. En el resto, Órbita detecta si usan tabuladores o espacios.")
+                Toggle("Use tabs by default", isOn: $settings.indentWithTabs)
+                Text("Applies to new or unindented files. For the rest, Órbita detects whether they use tabs or spaces.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Comportamiento") {
-                Toggle("Ajustar líneas largas", isOn: $settings.wrapsLines)
-                Toggle("Mostrar números de línea", isOn: $settings.showLineNumbers)
-                Toggle("Resaltar la línea actual", isOn: $settings.highlightCurrentLine)
-                Toggle("Cerrar paréntesis, corchetes y llaves automáticamente", isOn: $settings.autoCloseBrackets)
-                Toggle("Mostrar minimapa", isOn: $settings.showMinimap)
-                Toggle("Mostrar la ruta del archivo encima del editor", isOn: $settings.showBreadcrumbs)
-                Toggle("Comprobar la sintaxis al guardar (PHP, JavaScript, JSON)", isOn: $settings.lintOnSave)
+            Section("Behavior") {
+                Toggle("Wrap long lines", isOn: $settings.wrapsLines)
+                Toggle("Show line numbers", isOn: $settings.showLineNumbers)
+                Toggle("Highlight the current line", isOn: $settings.highlightCurrentLine)
+                Toggle("Close parentheses, brackets and braces automatically", isOn: $settings.autoCloseBrackets)
+                Toggle("Show Minimap", isOn: $settings.showMinimap)
+                Toggle("Show the file path above the editor", isOn: $settings.showBreadcrumbs)
+                Toggle("Check syntax on save (PHP, JavaScript, JSON)", isOn: $settings.lintOnSave)
             }
 
             Section {
-                Button("Restablecer los valores del editor") {
+                Button("Reset Editor Settings") {
                     settings.resetEditorSettings()
                 }
             }
@@ -189,7 +189,7 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Modo") {
+            Section("Mode") {
                 HStack(spacing: 14) {
                     ForEach(AppSettings.Appearance.allCases) { appearance in
                         AppearanceOptionView(
@@ -204,7 +204,7 @@ struct AppearanceSettingsView: View {
                 .padding(.vertical, 6)
             }
 
-            Section("Tema del editor") {
+            Section("Editor Theme") {
                 ForEach(EditorPalette.all) { palette in
                     ThemeRow(palette: palette, isSelected: settings.themeID == palette.id) {
                         settings.themeID = palette.id
@@ -213,7 +213,7 @@ struct AppearanceSettingsView: View {
             }
 
             Section {
-                Text("«Órbita (automático)» se adapta al modo claro y al oscuro. Los demás temas usan siempre sus propios colores. El color de acento es el que tengas elegido en los Ajustes del Sistema.")
+                Text("“Órbita (automatic)” adapts to light and dark mode. The other themes always use their own colors. The accent color is the one chosen in System Settings.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -342,11 +342,11 @@ struct IntegrationsSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Herramientas detectadas") {
+            Section("Detected Tools") {
                 if tools.isEmpty {
                     HStack {
                         ProgressView().controlSize(.small)
-                        Text("Buscando…").foregroundStyle(.secondary)
+                        Text("Searching…").foregroundStyle(.secondary)
                     }
                 }
                 ForEach(tools) { tool in
@@ -356,27 +356,27 @@ struct IntegrationsSettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(tool.name).font(.body.weight(.medium))
                             Text(tool.purpose).font(.caption).foregroundStyle(.secondary)
-                            Text(tool.path ?? String(localized: "No instalado · \(tool.install)"))
+                            Text(tool.path ?? String(localized: "Not installed · \(tool.install)"))
                                 .font(.caption.monospaced())
                                 .foregroundStyle(.tertiary)
                                 .textSelection(.enabled)
                         }
                     }
                 }
-                Button("Volver a comprobar") { detect() }
+                Button("Check Again") { detect() }
             }
 
-            Section("Comando de terminal") {
+            Section("Terminal Command") {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("orbita")
                             .font(.body.monospaced())
-                        Text("Abre archivos o carpetas desde la Terminal: «orbita .» o «orbita index.php».")
+                        Text("Open files or folders from Terminal: “orbita .” or “orbita index.php”.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button(cliInstalled ? String(localized: "Reinstalar…") : String(localized: "Instalar…")) {
+                    Button(cliInstalled ? String(localized: "Reinstall…") : String(localized: "Install…")) {
                         Workspace.shared.installCLI()
                         cliInstalled = Workspace.shared.isCLIInstalled
                     }
@@ -395,11 +395,11 @@ struct IntegrationsSettingsView: View {
         Task {
             let found = await Task.detached(priority: .userInitiated) { () -> [ToolStatus] in
                 [
-                    ToolStatus(id: "git", name: "Git", purpose: String(localized: "Rama, cambios en el árbol y marcas del margen"), path: Shell.which("git"), install: "xcode-select --install"),
-                    ToolStatus(id: "php", name: "PHP", purpose: String(localized: "Comprobar sintaxis y vista previa de archivos PHP"), path: Shell.which("php"), install: "brew install php"),
-                    ToolStatus(id: "node", name: "Node.js", purpose: String(localized: "Comprobar sintaxis de JavaScript"), path: Shell.which("node"), install: "brew install node"),
-                    ToolStatus(id: "prettier", name: "Prettier", purpose: String(localized: "Formatear HTML, CSS, JavaScript, Markdown…"), path: Shell.which("prettier"), install: "npm install -g prettier"),
-                    ToolStatus(id: "curl", name: String(localized: "curl con SFTP"), purpose: String(localized: "Subir archivos por SFTP (FTP funciona con el de macOS)"), path: Deploy.curlPath(for: .sftp), install: "brew install curl")
+                    ToolStatus(id: "git", name: "Git", purpose: String(localized: "Branch, changes in the tree and gutter marks"), path: Shell.which("git"), install: "xcode-select --install"),
+                    ToolStatus(id: "php", name: "PHP", purpose: String(localized: "Syntax checking and preview of PHP files"), path: Shell.which("php"), install: "brew install php"),
+                    ToolStatus(id: "node", name: "Node.js", purpose: String(localized: "JavaScript syntax checking"), path: Shell.which("node"), install: "brew install node"),
+                    ToolStatus(id: "prettier", name: "Prettier", purpose: String(localized: "Formatting HTML, CSS, JavaScript, Markdown…"), path: Shell.which("prettier"), install: "npm install -g prettier"),
+                    ToolStatus(id: "curl", name: String(localized: "curl with SFTP"), purpose: String(localized: "Uploading files via SFTP (FTP works with the macOS one)"), path: Deploy.curlPath(for: .sftp), install: "brew install curl")
                 ]
             }.value
             tools = found

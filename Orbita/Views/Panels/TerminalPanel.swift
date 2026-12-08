@@ -102,14 +102,14 @@ struct TerminalPanel: View {
                     Image(systemName: "arrow.counterclockwise")
                 }
                 .buttonStyle(.borderless)
-                .help("Reiniciar la terminal")
+                .help("Restart the terminal")
                 Button {
                     workspace.showTerminal = false
                 } label: {
                     Image(systemName: "xmark")
                 }
                 .buttonStyle(.borderless)
-                .help("Ocultar la terminal (⌃`)")
+                .help("Hide the terminal (⌃`)")
             }
             .padding(.horizontal, 10)
             .frame(height: 28)

@@ -18,7 +18,7 @@ enum Linter {
             if result.succeeded { return nil }
             return parse(output: result.output + "\n" + result.error,
                          pattern: #"(?:Parse error|Fatal error|syntax error)[^\n]*?on line (\d+)"#,
-                         fallback: String(localized: "Error de sintaxis PHP"))
+                         fallback: String(localized: "PHP syntax error"))
         case .javascript:
             guard let node = Shell.which("node") else { return nil }
             // node --check necesita un archivo: se usa uno temporal con el contenido actual.
@@ -31,7 +31,7 @@ enum Linter {
             if result.succeeded { return nil }
             return parse(output: result.error,
                          pattern: #":(\d+)\n"#,
-                         fallback: String(localized: "Error de sintaxis JavaScript"),
+                         fallback: String(localized: "JavaScript syntax error"),
                          messagePattern: #"(SyntaxError:[^\n]*)"#)
         default:
             return nil
@@ -56,7 +56,7 @@ enum Linter {
                 let prefix = text.utf8.prefix(index)
                 line = prefix.reduce(1) { $1 == UInt8(ascii: "\n") ? $0 + 1 : $0 }
             }
-            return Issue(line: line, message: String(localized: "JSON no válido"))
+            return Issue(line: line, message: String(localized: "Invalid JSON"))
         }
     }
 

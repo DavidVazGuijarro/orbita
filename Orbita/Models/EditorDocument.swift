@@ -24,7 +24,7 @@ final class EditorDocument: Identifiable {
     @ObservationIgnored private var initialText: String
     @ObservationIgnored private var controller: EditorController?
 
-    var displayName: String { url?.lastPathComponent ?? String(localized: "Sin título") }
+    var displayName: String { url?.lastPathComponent ?? String(localized: "Untitled") }
 
     var encodingName: String {
         switch encoding {
@@ -61,14 +61,14 @@ final class EditorDocument: Identifiable {
         do {
             data = try Data(contentsOf: url)
         } catch {
-            return EditorDocument(url: url, text: "", unsupportedReason: String(localized: "No se ha podido leer el archivo: \(error.localizedDescription)"))
+            return EditorDocument(url: url, text: "", unsupportedReason: String(localized: "Couldn’t read the file: \(error.localizedDescription)"))
         }
 
         if data.count > maxFileSize {
-            return EditorDocument(url: url, text: "", unsupportedReason: String(localized: "El archivo es demasiado grande para abrirlo en el editor (más de 20 MB)."))
+            return EditorDocument(url: url, text: "", unsupportedReason: String(localized: "The file is too large to open in the editor (over 20 MB)."))
         }
         if data.prefix(8000).contains(0) {
-            return EditorDocument(url: url, text: "", unsupportedReason: String(localized: "Parece un archivo binario y no se puede editar como texto."))
+            return EditorDocument(url: url, text: "", unsupportedReason: String(localized: "It looks like a binary file and can’t be edited as text."))
         }
 
         if let text = String(data: data, encoding: .utf8) {

@@ -18,9 +18,9 @@ struct DeploySettingsView: View {
                     .font(.system(size: 22))
                     .foregroundStyle(Color.accentColor)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Despliegue")
+                    Text("Deployment")
                         .font(.headline)
-                    Text(workspace.rootURL.map { String(localized: "Servidor para «\($0.lastPathComponent)»") } ?? String(localized: "Abre una carpeta primero"))
+                    Text(workspace.rootURL.map { String(localized: "Server for “\($0.lastPathComponent)”") } ?? String(localized: "Open a folder first"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -28,7 +28,7 @@ struct DeploySettingsView: View {
             .padding(20)
 
             Form {
-                Picker("Protocolo", selection: $profile.kind) {
+                Picker("Protocol", selection: $profile.kind) {
                     ForEach(DeployProfile.Kind.allCases) { kind in
                         Text(kind.title).tag(kind)
                     }
@@ -36,20 +36,20 @@ struct DeploySettingsView: View {
                 .onChange(of: profile.kind) { oldValue, newValue in
                     if profile.port == oldValue.defaultPort { profile.port = newValue.defaultPort }
                 }
-                TextField("Servidor", text: $profile.host, prompt: Text("ftp.midominio.com"))
-                TextField("Puerto", value: $profile.port, format: .number.grouping(.never))
-                TextField("Usuario", text: $profile.user)
-                SecureField("Contraseña", text: $password)
-                TextField("Carpeta remota", text: $profile.remotePath, prompt: Text("/public_html"))
-                Toggle("Aceptar certificados o claves no verificados", isOn: $profile.allowInsecure)
+                TextField("Server", text: $profile.host, prompt: Text("ftp.mydomain.com"))
+                TextField("Port", value: $profile.port, format: .number.grouping(.never))
+                TextField("User", text: $profile.user)
+                SecureField("Password", text: $password)
+                TextField("Remote folder", text: $profile.remotePath, prompt: Text("/public_html"))
+                Toggle("Accept unverified certificates or keys", isOn: $profile.allowInsecure)
             }
             .formStyle(.grouped)
             .disabled(workspace.rootURL == nil)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("La carpeta del proyecto se corresponde con la carpeta remota: «css/estilo.css» se sube a «\(remoteExample)». La contraseña se guarda en el Llavero de macOS.")
+                Text("The project folder maps to the remote folder: “css/estilo.css” is uploaded to “\(remoteExample)”. The password is stored in the macOS Keychain.")
                 if profile.kind == .sftp {
-                    Text("SFTP necesita el curl de Homebrew («brew install curl»); el de macOS no lo incluye.")
+                    Text("SFTP needs Homebrew’s curl (“brew install curl”); the macOS one doesn’t include it.")
                 }
                 if let testResult {
                     Label(testResult.message, systemImage: testResult.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
@@ -68,13 +68,13 @@ struct DeploySettingsView: View {
                     if isTesting {
                         ProgressView().controlSize(.small)
                     } else {
-                        Text("Probar conexión")
+                        Text("Test Connection")
                     }
                 }
                 .disabled(!profile.isComplete || isTesting)
 
                 if hasExistingProfile {
-                    Button("Eliminar", role: .destructive) {
+                    Button("Delete", role: .destructive) {
                         if let root = workspace.rootURL {
                             Deploy.setPassword("", for: profile)
                             Deploy.save(nil, for: root)
@@ -84,9 +84,9 @@ struct DeploySettingsView: View {
                 }
 
                 Spacer()
-                Button("Cancelar") { dismiss() }
+                Button("Cancel") { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Guardar") {
+                Button("Save") {
                     save()
                     dismiss()
                 }
@@ -133,7 +133,7 @@ struct DeploySettingsView: View {
         Task {
             let error = await Deploy.testConnection(profile: current, password: secret)
             isTesting = false
-            testResult = error == nil ? (true, String(localized: "Conexión correcta")) : (false, error ?? "")
+            testResult = error == nil ? (true, String(localized: "Connection OK")) : (false, error ?? "")
         }
     }
 }

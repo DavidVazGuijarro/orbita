@@ -61,7 +61,7 @@ struct TabItemView: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
                     .opacity(isHovering || isSelected ? 1 : 0)
-                    .help("Cerrar (⌘W)")
+                    .help("Close (⌘W)")
                 }
             }
             .frame(width: 16, height: 16)
@@ -86,19 +86,19 @@ struct TabItemView: View {
             Button {
                 workspace.close(document)
             } label: {
-                Label("Cerrar", systemImage: "xmark")
+                Label("Close", systemImage: "xmark")
             }
             Button {
                 workspace.closeOthers(than: document)
             } label: {
-                Label("Cerrar las demás", systemImage: "xmark.square")
+                Label("Close Others", systemImage: "xmark.square")
             }
             if let url = document.url {
                 Divider()
                 Button {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
                 } label: {
-                    Label("Mostrar en Finder", systemImage: "folder")
+                    Label("Show in Finder", systemImage: "folder")
                 }
             }
         }

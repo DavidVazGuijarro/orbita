@@ -1,10 +1,10 @@
 import Foundation
 import AppKit
 
-/// Traduce un texto ya escrito en español (la clave del catálogo es el propio texto).
+/// Traduce un texto ya construido (la clave del catálogo es el propio texto en inglés).
 /// Para textos con valores variables se usa String(localized:) en el sitio donde se escriben.
-func tr(_ spanish: String) -> String {
-    Bundle.main.localizedString(forKey: spanish, value: spanish, table: nil)
+func tr(_ english: String) -> String {
+    Bundle.main.localizedString(forKey: english, value: english, table: nil)
 }
 
 /// Idioma de la interfaz. «Sistema» sigue el idioma del Mac.
@@ -19,7 +19,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: return String(localized: "Igual que el sistema")
+        case .system: return String(localized: "Same as system")
         case .spanish: return "Español"
         case .english: return "English"
         }
@@ -47,10 +47,10 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     @MainActor
     static func offerRelaunch() {
         let alert = NSAlert()
-        alert.messageText = String(localized: "El idioma cambiará al volver a abrir Órbita")
-        alert.informativeText = String(localized: "¿Quieres reiniciar Órbita ahora? Se te pedirá guardar los cambios pendientes.")
-        alert.addButton(withTitle: String(localized: "Reiniciar"))
-        alert.addButton(withTitle: String(localized: "Más tarde"))
+        alert.messageText = String(localized: "The language will change when you reopen Órbita")
+        alert.informativeText = String(localized: "Do you want to restart Órbita now? You’ll be asked to save any pending changes.")
+        alert.addButton(withTitle: String(localized: "Restart"))
+        alert.addButton(withTitle: String(localized: "Later"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         let path = Bundle.main.bundleURL.path(percentEncoded: false)
         let task = Process()

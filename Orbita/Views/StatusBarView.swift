@@ -10,7 +10,7 @@ struct StatusBarView: View {
         HStack(spacing: 14) {
             if git.isRepository, let branch = git.branch {
                 Label(branch, systemImage: "arrow.triangle.branch")
-                    .help(git.changeCount == 0 ? String(localized: "Rama actual, sin cambios") : String(localized: "Rama actual · \(git.changeCount) archivos con cambios"))
+                    .help(git.changeCount == 0 ? String(localized: "Current branch, no changes") : String(localized: "Current branch · \(git.changeCount) changed files"))
                 if git.changeCount > 0 {
                     Text("\(git.changeCount)")
                         .monospacedDigit()
@@ -21,14 +21,14 @@ struct StatusBarView: View {
             }
 
             if let document, document.unsupportedReason == nil {
-                Label("Lín \(document.cursorLine), Col \(document.cursorColumn)", systemImage: "text.cursor")
-                Label(document.usesTabs ? String(localized: "Tabuladores") : String(localized: "Espacios: \(AppSettings.shared.tabWidth)"), systemImage: "increase.indent")
+                Label("Ln \(document.cursorLine), Col \(document.cursorColumn)", systemImage: "text.cursor")
+                Label(document.usesTabs ? String(localized: "Tabs") : String(localized: "Spaces: \(AppSettings.shared.tabWidth)"), systemImage: "increase.indent")
                 Text(document.encodingName)
                 if let issue = document.lintIssue {
                     Button {
                         if let line = issue.line { document.existingController?.goToLine(line) }
                     } label: {
-                        Label(issue.line.map { String(localized: "Línea \($0): \(issue.message)") } ?? issue.message,
+                        Label(issue.line.map { String(localized: "Line \($0): \(issue.message)") } ?? issue.message,
                               systemImage: "exclamationmark.octagon.fill")
                             .lineLimit(1)
                             .foregroundStyle(.red)
@@ -106,12 +106,12 @@ struct UnsupportedFileView: View {
                     Button {
                         NSWorkspace.shared.open(url)
                     } label: {
-                        Label("Abrir con la app predeterminada", systemImage: "arrow.up.forward.app")
+                        Label("Open with Default App", systemImage: "arrow.up.forward.app")
                     }
                     Button {
                         NSWorkspace.shared.activateFileViewerSelecting([url])
                     } label: {
-                        Label("Mostrar en Finder", systemImage: "folder")
+                        Label("Show in Finder", systemImage: "folder")
                     }
                 }
             }

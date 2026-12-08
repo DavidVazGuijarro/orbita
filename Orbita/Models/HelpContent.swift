@@ -9,7 +9,7 @@ struct ShortcutItem: Identifiable, Hashable {
     let icon: String
     var id: String { title }
 
-    /// El título se escribe en español y se traduce con el catálogo de textos.
+    /// El título se escribe en inglés y se traduce con el catálogo de textos.
     init(keys: String, title: String, icon: String) {
         self.keys = keys
         self.title = tr(title)
@@ -32,73 +32,73 @@ struct ShortcutGroup: Identifiable {
 
 enum ShortcutCatalog {
     static let groups: [ShortcutGroup] = [
-        ShortcutGroup(title: "Archivos y carpetas", icon: "folder", items: [
-            ShortcutItem(keys: "⌘O", title: "Abrir carpeta", icon: "folder"),
-            ShortcutItem(keys: "⇧⌘O", title: "Abrir archivo", icon: "doc"),
-            ShortcutItem(keys: "⌘P", title: "Abrir rápido", icon: "magnifyingglass"),
-            ShortcutItem(keys: "⌘N", title: "Nuevo archivo", icon: "doc.badge.plus"),
-            ShortcutItem(keys: "⌘S", title: "Guardar", icon: "square.and.arrow.down"),
-            ShortcutItem(keys: "⌥⌘S", title: "Guardar todo", icon: "square.and.arrow.down.on.square"),
-            ShortcutItem(keys: "⌘W", title: "Cerrar pestaña", icon: "xmark.square"),
-            ShortcutItem(keys: "⌃Tab", title: "Pestaña siguiente", icon: "arrow.right.square"),
-            ShortcutItem(keys: "⌃⇧Tab", title: "Pestaña anterior", icon: "arrow.left.square"),
-            ShortcutItem(keys: "⇧⌘R", title: "Actualizar árbol de archivos", icon: "arrow.clockwise")
+        ShortcutGroup(title: "Files and Folders", icon: "folder", items: [
+            ShortcutItem(keys: "⌘O", title: "Open Folder", icon: "folder"),
+            ShortcutItem(keys: "⇧⌘O", title: "Open File", icon: "doc"),
+            ShortcutItem(keys: "⌘P", title: "Quick Open", icon: "magnifyingglass"),
+            ShortcutItem(keys: "⌘N", title: "New File", icon: "doc.badge.plus"),
+            ShortcutItem(keys: "⌘S", title: "Save", icon: "square.and.arrow.down"),
+            ShortcutItem(keys: "⌥⌘S", title: "Save All", icon: "square.and.arrow.down.on.square"),
+            ShortcutItem(keys: "⌘W", title: "Close Tab", icon: "xmark.square"),
+            ShortcutItem(keys: "⌃Tab", title: "Next Tab", icon: "arrow.right.square"),
+            ShortcutItem(keys: "⌃⇧Tab", title: "Previous Tab", icon: "arrow.left.square"),
+            ShortcutItem(keys: "⇧⌘R", title: "Refresh File Tree", icon: "arrow.clockwise")
         ]),
-        ShortcutGroup(title: "Buscar", icon: "magnifyingglass", items: [
-            ShortcutItem(keys: "⌘F", title: "Buscar en el archivo", icon: "text.magnifyingglass"),
-            ShortcutItem(keys: "⌥⌘F", title: "Buscar y reemplazar", icon: "arrow.left.arrow.right"),
-            ShortcutItem(keys: "⌘G", title: "Siguiente coincidencia", icon: "chevron.down"),
-            ShortcutItem(keys: "⇧⌘G", title: "Coincidencia anterior", icon: "chevron.up"),
-            ShortcutItem(keys: "⌘E", title: "Usar selección para buscar", icon: "text.cursor"),
-            ShortcutItem(keys: "⇧⌘F", title: "Buscar en todo el proyecto", icon: "doc.text.magnifyingglass")
+        ShortcutGroup(title: "Search", icon: "magnifyingglass", items: [
+            ShortcutItem(keys: "⌘F", title: "Find in File", icon: "text.magnifyingglass"),
+            ShortcutItem(keys: "⌥⌘F", title: "Find and Replace", icon: "arrow.left.arrow.right"),
+            ShortcutItem(keys: "⌘G", title: "Next Match", icon: "chevron.down"),
+            ShortcutItem(keys: "⇧⌘G", title: "Previous Match", icon: "chevron.up"),
+            ShortcutItem(keys: "⌘E", title: "Use Selection for Find", icon: "text.cursor"),
+            ShortcutItem(keys: "⇧⌘F", title: "Search the Whole Project", icon: "doc.text.magnifyingglass")
         ]),
-        ShortcutGroup(title: "Edición", icon: "pencil", items: [
-            ShortcutItem(keys: "⌘/", title: "Comentar o descomentar", icon: "text.bubble"),
-            ShortcutItem(keys: "⌘]", title: "Aumentar sangría", icon: "increase.indent"),
-            ShortcutItem(keys: "⌘[", title: "Reducir sangría", icon: "decrease.indent"),
-            ShortcutItem(keys: "⇧⌘D", title: "Duplicar línea", icon: "plus.square.on.square"),
-            ShortcutItem(keys: "⌥⌘↑", title: "Mover línea arriba", icon: "arrow.up"),
-            ShortcutItem(keys: "⌥⌘↓", title: "Mover línea abajo", icon: "arrow.down"),
-            ShortcutItem(keys: "⌘L", title: "Ir a la línea", icon: "arrow.right.to.line"),
-            ShortcutItem(keys: "⌘Z / ⇧⌘Z", title: "Deshacer / rehacer", icon: "arrow.uturn.backward"),
-            ShortcutItem(keys: "Esc / ⌥Esc", title: "Autocompletar palabra", icon: "text.append"),
-            ShortcutItem(keys: "⌥⇧F", title: "Formatear documento", icon: "wand.and.stars")
+        ShortcutGroup(title: "Editing", icon: "pencil", items: [
+            ShortcutItem(keys: "⌘/", title: "Comment or Uncomment", icon: "text.bubble"),
+            ShortcutItem(keys: "⌘]", title: "Increase Indent", icon: "increase.indent"),
+            ShortcutItem(keys: "⌘[", title: "Decrease Indent", icon: "decrease.indent"),
+            ShortcutItem(keys: "⇧⌘D", title: "Duplicate Line", icon: "plus.square.on.square"),
+            ShortcutItem(keys: "⌥⌘↑", title: "Move Line Up", icon: "arrow.up"),
+            ShortcutItem(keys: "⌥⌘↓", title: "Move Line Down", icon: "arrow.down"),
+            ShortcutItem(keys: "⌘L", title: "Go to Line", icon: "arrow.right.to.line"),
+            ShortcutItem(keys: "⌘Z / ⇧⌘Z", title: "Undo / Redo", icon: "arrow.uturn.backward"),
+            ShortcutItem(keys: "Esc / ⌥Esc", title: "Complete Word", icon: "text.append"),
+            ShortcutItem(keys: "⌥⇧F", title: "Format Document", icon: "wand.and.stars")
         ]),
-        ShortcutGroup(title: "Multicursor y plegado", icon: "character.cursor.ibeam", items: [
-            ShortcutItem(keys: "⌘D", title: "Seleccionar la siguiente coincidencia", icon: "plus.rectangle.on.rectangle"),
-            ShortcutItem(keys: "⇧⌘L", title: "Seleccionar todas las coincidencias", icon: "text.cursor"),
-            ShortcutItem(keys: "⌃⇧↑ / ⌃⇧↓", title: "Añadir cursor arriba o abajo", icon: "arrow.up.and.down"),
-            ShortcutItem(keys: "⌥⌘clic", title: "Añadir o quitar un cursor", icon: "cursorarrow.click"),
-            ShortcutItem(keys: "⌥ arrastrar", title: "Selección en columna", icon: "rectangle.dashed"),
-            ShortcutItem(keys: "Esc", title: "Volver a un solo cursor", icon: "escape"),
-            ShortcutItem(keys: "⌥⌘← / ⌥⌘→", title: "Plegar o desplegar el bloque", icon: "chevron.right.square"),
-            ShortcutItem(keys: "⌥⇧⌘← / ⌥⇧⌘→", title: "Plegar o desplegar todo", icon: "rectangle.compress.vertical")
+        ShortcutGroup(title: "Multiple Cursors and Folding", icon: "character.cursor.ibeam", items: [
+            ShortcutItem(keys: "⌘D", title: "Select the Next Occurrence", icon: "plus.rectangle.on.rectangle"),
+            ShortcutItem(keys: "⇧⌘L", title: "Select All Occurrences", icon: "text.cursor"),
+            ShortcutItem(keys: "⌃⇧↑ / ⌃⇧↓", title: "Add Cursor Above or Below", icon: "arrow.up.and.down"),
+            ShortcutItem(keys: "⌥⌘clic", title: "Add or Remove a Cursor", icon: "cursorarrow.click"),
+            ShortcutItem(keys: "⌥ arrastrar", title: "Column Selection", icon: "rectangle.dashed"),
+            ShortcutItem(keys: "Esc", title: "Back to a Single Cursor", icon: "escape"),
+            ShortcutItem(keys: "⌥⌘← / ⌥⌘→", title: "Fold or Unfold Block", icon: "chevron.right.square"),
+            ShortcutItem(keys: "⌥⇧⌘← / ⌥⇧⌘→", title: "Fold or Unfold All", icon: "rectangle.compress.vertical")
         ]),
-        ShortcutGroup(title: "Herramientas", icon: "hammer", items: [
-            ShortcutItem(keys: "⇧⌘P", title: "Paleta de comandos", icon: "command"),
-            ShortcutItem(keys: "⌃`", title: "Mostrar u ocultar la terminal", icon: "terminal"),
-            ShortcutItem(keys: "⇧⌘V", title: "Mostrar u ocultar la vista previa", icon: "eye"),
-            ShortcutItem(keys: "⌘\\", title: "Editor dividido", icon: "rectangle.split.2x1"),
-            ShortcutItem(keys: "⌃⌘U", title: "Subir el archivo al servidor", icon: "icloud.and.arrow.up")
+        ShortcutGroup(title: "Tools", icon: "hammer", items: [
+            ShortcutItem(keys: "⇧⌘P", title: "Command Palette", icon: "command"),
+            ShortcutItem(keys: "⌃`", title: "Show or Hide Terminal", icon: "terminal"),
+            ShortcutItem(keys: "⇧⌘V", title: "Show or Hide Preview", icon: "eye"),
+            ShortcutItem(keys: "⌘\\", title: "Split Editor", icon: "rectangle.split.2x1"),
+            ShortcutItem(keys: "⌃⌘U", title: "Upload File to Server", icon: "icloud.and.arrow.up")
         ]),
-        ShortcutGroup(title: "Visualización", icon: "eye", items: [
-            ShortcutItem(keys: "⌘+", title: "Aumentar texto", icon: "textformat.size.larger"),
-            ShortcutItem(keys: "⌘-", title: "Reducir texto", icon: "textformat.size.smaller"),
-            ShortcutItem(keys: "⌘0", title: "Tamaño de texto por defecto", icon: "textformat.size"),
-            ShortcutItem(keys: "⌥Z", title: "Ajustar líneas", icon: "text.alignleft"),
-            ShortcutItem(keys: "⌘,", title: "Ajustes", icon: "gearshape"),
-            ShortcutItem(keys: "⌘?", title: "Ayuda", icon: "questionmark.circle")
+        ShortcutGroup(title: "View", icon: "eye", items: [
+            ShortcutItem(keys: "⌘+", title: "Bigger Text", icon: "textformat.size.larger"),
+            ShortcutItem(keys: "⌘-", title: "Smaller Text", icon: "textformat.size.smaller"),
+            ShortcutItem(keys: "⌘0", title: "Default Text Size", icon: "textformat.size"),
+            ShortcutItem(keys: "⌥Z", title: "Wrap Lines", icon: "text.alignleft"),
+            ShortcutItem(keys: "⌘,", title: "Settings", icon: "gearshape"),
+            ShortcutItem(keys: "⌘?", title: "Help", icon: "questionmark.circle")
         ])
     ]
 
     /// Los imprescindibles, para la pantalla de inicio.
     static let essentials: [ShortcutItem] = [
-        ShortcutItem(keys: "⌘O", title: "Abrir carpeta", icon: "folder"),
-        ShortcutItem(keys: "⌘P", title: "Abrir rápido", icon: "magnifyingglass"),
-        ShortcutItem(keys: "⇧⌘F", title: "Buscar en el proyecto", icon: "doc.text.magnifyingglass"),
-        ShortcutItem(keys: "⇧⌘P", title: "Paleta de comandos", icon: "command"),
-        ShortcutItem(keys: "⌘,", title: "Ajustes", icon: "gearshape"),
-        ShortcutItem(keys: "⌘?", title: "Ayuda", icon: "questionmark.circle")
+        ShortcutItem(keys: "⌘O", title: "Open Folder", icon: "folder"),
+        ShortcutItem(keys: "⌘P", title: "Quick Open", icon: "magnifyingglass"),
+        ShortcutItem(keys: "⇧⌘F", title: "Search in Project", icon: "doc.text.magnifyingglass"),
+        ShortcutItem(keys: "⇧⌘P", title: "Command Palette", icon: "command"),
+        ShortcutItem(keys: "⌘,", title: "Settings", icon: "gearshape"),
+        ShortcutItem(keys: "⌘?", title: "Help", icon: "questionmark.circle")
     ]
 }
 
@@ -110,7 +110,7 @@ struct HelpSection: Identifiable {
     var bullets: [String] = []
     var id: String { (heading ?? "") + (paragraphs.first ?? "") }
 
-    /// Los textos se escriben en español y se traducen con el catálogo de textos.
+    /// Los textos se escriben en inglés y se traducen con el catálogo de textos.
     init(heading: String?, paragraphs: [String], bullets: [String] = []) {
         self.heading = heading.map(tr)
         self.paragraphs = paragraphs.map(tr)
@@ -125,15 +125,15 @@ enum HelpTopic: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .gettingStarted: return tr("Primeros pasos")
-        case .files: return tr("Archivos y carpetas")
-        case .editing: return tr("Editar código")
-        case .search: return tr("Buscar y reemplazar")
-        case .tools: return tr("Herramientas")
-        case .shortcuts: return tr("Atajos de teclado")
-        case .settings: return tr("Ajustes")
-        case .languages: return tr("Lenguajes compatibles")
-        case .troubleshooting: return tr("Solución de problemas")
+        case .gettingStarted: return tr("Getting Started")
+        case .files: return tr("Files and Folders")
+        case .editing: return tr("Editing Code")
+        case .search: return tr("Find and Replace")
+        case .tools: return tr("Tools")
+        case .shortcuts: return tr("Keyboard Shortcuts")
+        case .settings: return tr("Settings")
+        case .languages: return tr("Supported Languages")
+        case .troubleshooting: return tr("Troubleshooting")
         }
     }
 
@@ -153,15 +153,15 @@ enum HelpTopic: String, CaseIterable, Identifiable {
 
     var summary: String {
         switch self {
-        case .gettingStarted: return tr("Qué es Órbita y cómo empezar a trabajar en un proyecto.")
-        case .files: return tr("Abrir carpetas, navegar por el árbol y gestionar archivos.")
-        case .editing: return tr("Pestañas, sangría, comentarios y otras ayudas al escribir.")
-        case .search: return tr("Buscar en un archivo o en todo el proyecto.")
-        case .tools: return tr("Terminal, git, vista previa, SQLite, despliegue, formateo y más.")
-        case .shortcuts: return tr("Todas las combinaciones de teclas de Órbita.")
-        case .settings: return tr("Personaliza el editor, la apariencia y el comportamiento.")
-        case .languages: return tr("Lenguajes con resaltado de sintaxis y sus extensiones.")
-        case .troubleshooting: return tr("Qué hacer si algo no funciona como esperas.")
+        case .gettingStarted: return tr("What Órbita is and how to start working on a project.")
+        case .files: return tr("Open folders, browse the tree and manage files.")
+        case .editing: return tr("Tabs, indentation, comments and other typing aids.")
+        case .search: return tr("Search in a file or across the whole project.")
+        case .tools: return tr("Terminal, git, preview, SQLite, deployment, formatting and more.")
+        case .shortcuts: return tr("Every key combination in Órbita.")
+        case .settings: return tr("Customize the editor, appearance and behavior.")
+        case .languages: return tr("Languages with syntax highlighting and their extensions.")
+        case .troubleshooting: return tr("What to do if something doesn’t work as expected.")
         }
     }
 
@@ -170,193 +170,193 @@ enum HelpTopic: String, CaseIterable, Identifiable {
         case .gettingStarted:
             return [
                 HelpSection(heading: nil, paragraphs: [
-                    "Órbita es un editor de código nativo para macOS, ligero y rápido, pensado para trabajar con carpetas de proyecto: webs en PHP, JavaScript, HTML y CSS, scripts, apps en Swift o Kotlin y archivos de configuración."
+                    "Órbita is a lightweight, fast, native code editor for macOS, built for working with project folders: PHP, JavaScript, HTML and CSS websites, scripts, Swift or Kotlin apps and configuration files."
                 ]),
-                HelpSection(heading: "Abrir un proyecto", paragraphs: [
-                    "Pulsa **⌘O** o el botón **Abrir carpeta** y elige la carpeta raíz de tu proyecto. Aparecerá en la barra lateral con todos sus archivos."
+                HelpSection(heading: "Opening a Project", paragraphs: [
+                    "Press **⌘O** or the **Open Folder** button and choose your project’s root folder. It appears in the sidebar with all its files."
                 ], bullets: [
-                    "Haz clic en un archivo para abrirlo en una pestaña.",
-                    "Con **⌘P** puedes abrir cualquier archivo escribiendo parte de su nombre.",
-                    "Las carpetas recientes aparecen en la pantalla de inicio y en **Archivo › Abrir reciente**."
+                    "Click a file to open it in a tab.",
+                    "With **⌘P** you can open any file by typing part of its name.",
+                    "Recent folders appear on the start screen and in **File › Open Recent**."
                 ]),
-                HelpSection(heading: "Guardar", paragraphs: [
-                    "Un punto en la pestaña indica que hay cambios sin guardar. Guarda con **⌘S** o todas las pestañas a la vez con **⌥⌘S**. Si cierras una pestaña o la app con cambios pendientes, Órbita te preguntará antes."
+                HelpSection(heading: "Save", paragraphs: [
+                    "A dot on a tab means it has unsaved changes. Save with **⌘S**, or every tab at once with **⌥⌘S**. If you close a tab or the app with pending changes, Órbita asks first."
                 ]),
-                HelpSection(heading: "Al volver a abrir", paragraphs: [
-                    "Órbita recuerda la última carpeta y las pestañas que tenías abiertas. Puedes desactivarlo en **Ajustes › General**."
+                HelpSection(heading: "When You Reopen", paragraphs: [
+                    "Órbita remembers the last folder and the tabs you had open. You can turn this off in **Settings › General**."
                 ])
             ]
         case .files:
             return [
-                HelpSection(heading: "La barra lateral", paragraphs: [
-                    "Muestra el árbol de la carpeta abierta. Las carpetas se cargan al desplegarlas, así que incluso los proyectos grandes abren al instante."
+                HelpSection(heading: "The Sidebar", paragraphs: [
+                    "Shows the tree of the open folder. Folders load when you expand them, so even large projects open instantly."
                 ], bullets: [
-                    "Se ocultan automáticamente **.git**, **node_modules**, **.DS_Store** y otras carpetas de herramientas.",
-                    "Los archivos ocultos (los que empiezan por punto) se pueden mostrar en **Ajustes › General**. **.htaccess**, **.env** y **.gitignore** se muestran siempre."
+                    "**.git**, **node_modules**, **.DS_Store** and other tool folders are hidden automatically.",
+                    "Hidden files (the ones starting with a dot) can be shown in **Settings › General**. **.htaccess**, **.env** and **.gitignore** are always shown."
                 ]),
-                HelpSection(heading: "Crear, renombrar y borrar", paragraphs: [
-                    "Haz clic con el botón derecho sobre cualquier elemento del árbol:"
+                HelpSection(heading: "Create, Rename and Delete", paragraphs: [
+                    "Right-click any item in the tree:"
                 ], bullets: [
-                    "**Nuevo archivo** y **Nueva carpeta** se crean junto al elemento (o dentro, si es una carpeta). También tienes botones en la cabecera para crear en la raíz.",
-                    "**Renombrar** actualiza las pestañas abiertas de ese archivo o carpeta.",
-                    "**Mover a la papelera** pide confirmación y se puede recuperar desde el Finder."
+                    "**New File** and **New Folder** are created next to the item (or inside it, if it’s a folder). There are also buttons in the header to create them at the root.",
+                    "**Rename** updates any open tabs for that file or folder.",
+                    "**Move to Trash** asks for confirmation and can be recovered from the Finder."
                 ]),
-                HelpSection(heading: "Cambios hechos fuera de Órbita", paragraphs: [
-                    "Si modificas un archivo abierto desde otro programa (por ejemplo con git), Órbita lo recarga al volver a la app, siempre que no tengas cambios sin guardar en esa pestaña.",
-                    "Los archivos nuevos creados desde fuera aparecen en el árbol al pulsar **⇧⌘R** o el botón de actualizar."
+                HelpSection(heading: "Changes Made Outside Órbita", paragraphs: [
+                    "If you change an open file from another program (for example with git), Órbita reloads it when you return to the app, as long as that tab has no unsaved changes.",
+                    "New files created outside appear in the tree when you press **⇧⌘R** or the refresh button."
                 ])
             ]
         case .editing:
             return [
-                HelpSection(heading: "Pestañas", paragraphs: [
-                    "Cada archivo abierto tiene su propia pestaña, con su historial de deshacer, su selección y su posición de scroll. Cambia entre pestañas con **⌃Tab** y **⌃⇧Tab**, o haz clic derecho sobre una para cerrar las demás."
+                HelpSection(heading: "Editor Tabs", paragraphs: [
+                    "Each open file has its own tab, with its own undo history, selection and scroll position. Switch tabs with **⌃Tab** and **⌃⇧Tab**, or right-click one to close the others."
                 ]),
-                HelpSection(heading: "Ayudas al escribir", paragraphs: [], bullets: [
-                    "**Sangría automática**: al pulsar Enter se mantiene la sangría de la línea, y se añade un nivel después de **{**, **[** o **(**.",
-                    "**Cierre de paréntesis**: al escribir **(**, **[** o **{** se añade el cierre. Con texto seleccionado, lo envuelve.",
-                    "**Tab** inserta la sangría del archivo: Órbita detecta si usa tabuladores o espacios.",
-                    "La línea del cursor se resalta y su número aparece más marcado."
+                HelpSection(heading: "Typing Aids", paragraphs: [], bullets: [
+                    "**Auto-indent**: pressing Return keeps the line’s indentation, and adds a level after **{**, **[** or **(**.",
+                    "**Bracket closing**: typing **(**, **[** or **{** adds the closing one. With text selected, it wraps it.",
+                    "**Tab** inserts the file’s indentation: Órbita detects whether it uses tabs or spaces.",
+                    "The cursor’s line is highlighted and its number stands out."
                 ]),
-                HelpSection(heading: "Menú Editor", paragraphs: [], bullets: [
-                    "**⌘/** comenta o descomenta las líneas seleccionadas con la sintaxis de cada lenguaje.",
-                    "**⌘]** y **⌘[** aumentan o reducen la sangría.",
-                    "**⇧⌘D** duplica la línea y **⌥⌘↑ / ⌥⌘↓** la mueven.",
-                    "**⌘L** salta a un número de línea.",
-                    "**⌥Z** activa o desactiva el ajuste de líneas largas."
+                HelpSection(heading: "Editor Menu", paragraphs: [], bullets: [
+                    "**⌘/** comments or uncomments the selected lines using each language’s syntax.",
+                    "**⌘]** and **⌘[** increase or decrease indentation.",
+                    "**⇧⌘D** duplicates the line and **⌥⌘↑ / ⌥⌘↓** move it.",
+                    "**⌘L** jumps to a line number.",
+                    "**⌥Z** turns wrapping of long lines on or off."
                 ]),
-                HelpSection(heading: "Varios cursores", paragraphs: [
-                    "Escribe en varios sitios a la vez. Todo lo que tecleas, borras o pegas se aplica en cada cursor, y se deshace de una sola vez con **⌘Z**."
+                HelpSection(heading: "Multiple Cursors", paragraphs: [
+                    "Type in several places at once. Everything you type, delete or paste is applied at every cursor, and undone in one go with **⌘Z**."
                 ], bullets: [
-                    "**⌘D** selecciona la palabra del cursor y, cada vez que lo pulsas, añade la siguiente coincidencia.",
-                    "**⇧⌘L** selecciona todas las coincidencias del archivo.",
-                    "**⌥⌘clic** añade un cursor donde pinchas (o lo quita si ya había uno).",
-                    "**⌃⇧↑** y **⌃⇧↓** añaden un cursor en la línea de arriba o de abajo.",
-                    "Arrastrar con **⌥** hace una selección en columna, y cada fila se convierte en un cursor.",
-                    "**Esc** o un clic normal vuelven a dejar un solo cursor."
+                    "**⌘D** selects the word at the cursor and, each time you press it, adds the next occurrence.",
+                    "**⇧⌘L** selects every occurrence in the file.",
+                    "**⌥⌘-click** adds a cursor where you click (or removes it if there was one).",
+                    "**⌃⇧↑** and **⌃⇧↓** add a cursor on the line above or below.",
+                    "Dragging with **⌥** makes a column selection, and each row becomes a cursor.",
+                    "**Esc** or a normal click goes back to a single cursor."
                 ]),
-                HelpSection(heading: "Plegar código", paragraphs: [
-                    "Junto a los números de línea aparece una flecha en las líneas que abren un bloque (**{**, **[** o **(**). Haz clic para plegarlo; en su lugar verás **⋯**, y al pulsarlo se despliega. También se despliega solo si el cursor entra en el bloque."
+                HelpSection(heading: "Code Folding", paragraphs: [
+                    "Next to the line numbers, an arrow appears on lines that open a block (**{**, **[** or **(**). Click it to fold the block; you’ll see **⋯** in its place, and clicking that unfolds it. It also unfolds on its own if the cursor moves into the block."
                 ], bullets: [
-                    "**⌥⌘←** pliega el bloque del cursor y **⌥⌘→** lo despliega.",
-                    "**⌥⇧⌘←** pliega todos los bloques del archivo y **⌥⇧⌘→** los despliega todos."
+                    "**⌥⌘←** folds the block at the cursor and **⌥⌘→** unfolds it.",
+                    "**⌥⇧⌘←** folds every block in the file and **⌥⇧⌘→** unfolds them all."
                 ]),
-                HelpSection(heading: "Editor dividido", paragraphs: [
-                    "`⌘\\` (o **Visualización › Editor dividido**) abre un segundo panel a la derecha. Puedes ver dos partes del mismo archivo a la vez, o elegir otro archivo abierto en el menú de la cabecera del panel. Los dos paneles comparten el texto y el deshacer, y los comandos del menú Editor actúan sobre el panel donde está el cursor."
+                HelpSection(heading: "Split Editor", paragraphs: [
+                    "`⌘\\` (or **View › Split Editor**) opens a second pane on the right. You can see two parts of the same file at once, or pick another open file from the menu in the pane’s header. Both panes share the text and undo, and Editor menu commands act on the pane with the cursor."
                 ]),
-                HelpSection(heading: "Comparar archivos", paragraphs: [
-                    "En **Editor › Comparar** puedes ver las diferencias del archivo actual con la versión guardada en disco, con la del último commit de git o con otro archivo. Desde el árbol, el menú contextual ofrece **Comparar con** el archivo abierto, o **Marcar para comparar** y después elegir el segundo archivo."
+                HelpSection(heading: "Comparing Files", paragraphs: [
+                    "In **Editor › Compare** you can see the differences between the current file and the version saved on disk, the one in the last git commit, or another file. In the tree, the context menu offers **Compare with** the open file, or **Mark for Comparison** and then pick the second file."
                 ], bullets: [
-                    "La ventana **Comparar** muestra las dos versiones lado a lado: en verde lo añadido, en rojo lo quitado y en naranja las líneas modificadas, con la parte exacta que cambia resaltada.",
-                    "Las flechas saltan de un cambio a otro, y **Solo cambios** oculta lo que es igual (deja tres líneas de contexto)."
+                    "The **Compare** window shows both versions side by side: additions in green, removals in red and modified lines in orange, with the exact part that changed highlighted.",
+                    "The arrows jump from one change to the next, and **Changes Only** hides what’s unchanged (keeping three lines of context)."
                 ]),
-                HelpSection(heading: "Lenguaje y codificación", paragraphs: [
-                    "La barra de estado muestra la línea y columna, la sangría, la codificación y el lenguaje. Haz clic en el lenguaje para cambiar el resaltado a mano. Órbita conserva la codificación original al guardar (UTF-8 o Windows-1252)."
+                HelpSection(heading: "Language and Encoding", paragraphs: [
+                    "The status bar shows the line and column, indentation, encoding and language. Click the language to change the highlighting manually. Órbita keeps the original encoding when saving (UTF-8 or Windows-1252)."
                 ])
             ]
         case .search:
             return [
-                HelpSection(heading: "En el archivo actual", paragraphs: [
-                    "**⌘F** abre la barra de búsqueda de macOS encima del editor, y **⌥⌘F** la de buscar y reemplazar. Usa **⌘G** y **⇧⌘G** para saltar entre coincidencias."
+                HelpSection(heading: "In the Current File", paragraphs: [
+                    "**⌘F** opens the macOS find bar above the editor, and **⌥⌘F** the find and replace bar. Use **⌘G** and **⇧⌘G** to jump between matches."
                 ]),
-                HelpSection(heading: "En todo el proyecto", paragraphs: [
-                    "**⇧⌘F** abre la pestaña **Buscar** de la barra lateral. Si tienes texto seleccionado, se usa como búsqueda."
+                HelpSection(heading: "Across the Whole Project", paragraphs: [
+                    "**⇧⌘F** opens the **Search** tab in the sidebar. If you have text selected, it’s used as the search."
                 ], bullets: [
-                    "Busca mientras escribes, a partir de dos caracteres.",
-                    "Activa **Aa** para distinguir mayúsculas y minúsculas, y **✱** para usar expresiones regulares.",
-                    "Haz clic en un resultado para abrir el archivo en esa línea.",
-                    "Se omiten los archivos binarios y los de más de 2 MB. Como máximo se muestran 5.000 resultados."
+                    "It searches as you type, from two characters on.",
+                    "Turn on **Aa** to match case, and **✱** to use regular expressions.",
+                    "Click a result to open the file at that line.",
+                    "Binary files and files over 2 MB are skipped. At most 5,000 results are shown."
                 ]),
-                HelpSection(heading: "Reemplazar en el proyecto", paragraphs: [
-                    "Pulsa la flecha a la izquierda del campo de búsqueda para mostrar **Reemplazar por** y luego **Reemplazar todo**. Órbita pide confirmación, se salta los archivos abiertos con cambios sin guardar y respeta la codificación de cada archivo. En modo expresión regular puedes usar **$1**, **$2**… En los archivos abiertos se puede deshacer con **⌘Z**."
+                HelpSection(heading: "Replace in Project", paragraphs: [
+                    "Click the arrow to the left of the search field to show **Replace with**, then **Replace All**. Órbita asks for confirmation, skips open files with unsaved changes and keeps each file’s encoding. In regular expression mode you can use **$1**, **$2**… In open files you can undo it with **⌘Z**."
                 ]),
-                HelpSection(heading: "Abrir rápido", paragraphs: [
-                    "**⌘P** busca archivos por nombre. No hace falta escribirlo entero: «wsp» encuentra «Workspace.swift». Muévete con las flechas y abre con Enter."
+                HelpSection(heading: "Quick Open", paragraphs: [
+                    "**⌘P** finds files by name. You don’t have to type it all: “wsp” finds “Workspace.swift”. Move with the arrow keys and open with Return."
                 ])
             ]
         case .tools:
             return [
-                HelpSection(heading: "Paleta de comandos", paragraphs: [
-                    "**⇧⌘P** abre una lista con todas las acciones de Órbita. Escribe parte del nombre («term», «tema», «format»…) y pulsa Enter. También sirve para cambiar de tema o de lenguaje."
+                HelpSection(heading: "Command Palette", paragraphs: [
+                    "**⇧⌘P** opens a list of every action in Órbita. Type part of the name (“term”, “theme”, “format”…) and press Return. You can also use it to change the theme or language."
                 ]),
-                HelpSection(heading: "Terminal integrada", paragraphs: [
-                    "**⌃`** muestra u oculta una terminal en la parte de abajo, ya situada en la carpeta del proyecto. La sesión sigue viva aunque la ocultes. Usa tu shell y tu PATH de siempre (Homebrew, nvm…)."
+                HelpSection(heading: "Built-in Terminal", paragraphs: [
+                    "**⌃`** shows or hides a terminal at the bottom, already in the project folder. The session stays alive even when hidden. It uses your usual shell and PATH (Homebrew, nvm…)."
                 ]),
                 HelpSection(heading: "Git", paragraphs: [
-                    "Si la carpeta es un repositorio, la barra de estado muestra la rama y el número de archivos con cambios. En el árbol verás una letra junto a cada archivo cambiado y un punto en las carpetas que los contienen. En el margen del editor aparecen barras verdes (líneas nuevas), azules (modificadas) y un triángulo rojo (líneas borradas)."
+                    "If the folder is a repository, the status bar shows the branch and the number of changed files. In the tree you’ll see a letter next to each changed file and a dot on the folders that contain them. The editor gutter shows green bars (new lines), blue bars (modified lines) and a red triangle (deleted lines)."
                 ], bullets: [
-                    "**M** modificado · **A** añadido · **U** nuevo sin seguimiento · **D** eliminado · **R** renombrado · **!** en conflicto"
+                    "**M** modified · **A** added · **U** new, untracked · **D** deleted · **R** renamed · **!** conflicted"
                 ]),
-                HelpSection(heading: "Vista previa", paragraphs: [
-                    "**⇧⌘V** abre a la derecha una vista previa del archivo actual. Los HTML se cargan directamente; los PHP se sirven con el servidor integrado de PHP (`php -S`), así que necesitas PHP instalado. Se recarga sola cada vez que guardas."
+                HelpSection(heading: "Preview", paragraphs: [
+                    "**⇧⌘V** opens a preview of the current file on the right. HTML files load directly; PHP files are served with PHP’s built-in server (`php -S`), so you need PHP installed. It reloads every time you save."
                 ], bullets: [
-                    "Los archivos **Markdown** se muestran con formato (títulos, listas, tablas, código, imágenes…) y se actualizan mientras escribes, sin guardar.",
-                    "Las **imágenes** también se ven en la vista previa. Además, al abrirlas en una pestaña tienes un visor con zoom, tamaño real y fondo de cuadros para la transparencia."
+                    "**Markdown** files are shown formatted (headings, lists, tables, code, images…) and update as you type, without saving.",
+                    "**Images** show in the preview too. And when you open one in a tab, you get a viewer with zoom, actual size and a checkerboard background for transparency."
                 ]),
-                HelpSection(heading: "Comprobar la sintaxis al guardar", paragraphs: [
-                    "Al guardar, Órbita revisa la sintaxis de PHP (`php -l`), JavaScript (`node --check`) y JSON. Si hay un error, aparece un punto rojo en el margen y el mensaje en la barra de estado; haz clic en él para ir a la línea. Se puede desactivar en Ajustes › Editor."
+                HelpSection(heading: "Checking Syntax on Save", paragraphs: [
+                    "When saving, Órbita checks the syntax of PHP (`php -l`), JavaScript (`node --check`) and JSON. If there’s an error, a red dot appears in the gutter and the message in the status bar; click it to go to the line. You can turn this off in Settings › Editor."
                 ]),
-                HelpSection(heading: "Formatear documento", paragraphs: [
-                    "**⌥⇧F** formatea el archivo. El JSON se formatea sin instalar nada y conservando el orden de las claves. Para HTML, CSS, JavaScript, TypeScript, Markdown y YAML hace falta Prettier (`npm install -g prettier`). Se puede deshacer con **⌘Z**."
+                HelpSection(heading: "Format Document", paragraphs: [
+                    "**⌥⇧F** formats the file. JSON is formatted without installing anything, keeping the key order. HTML, CSS, JavaScript, TypeScript, Markdown and YAML need Prettier (`npm install -g prettier`). You can undo it with **⌘Z**."
                 ]),
-                HelpSection(heading: "Autocompletar", paragraphs: [
-                    "Escribe el principio de una palabra y pulsa **Esc** (o **⌥Esc**). Órbita propone palabras del propio archivo y funciones habituales del lenguaje (PHP, JavaScript, CSS, HTML, SQL…)."
+                HelpSection(heading: "Autocomplete", paragraphs: [
+                    "Type the start of a word and press **Esc** (or **⌥Esc**). Órbita suggests words from the file itself and common functions of the language (PHP, JavaScript, CSS, HTML, SQL…)."
                 ]),
-                HelpSection(heading: "Bases de datos SQLite", paragraphs: [
-                    "Los archivos .sqlite, .sqlite3 y .db se abren en un explorador: lista de tablas a la izquierda, consulta SQL arriba (**⌘↩** para ejecutarla) y resultados debajo. Ojo: los cambios se aplican directamente sobre el archivo."
+                HelpSection(heading: "SQLite Databases", paragraphs: [
+                    ".sqlite, .sqlite3 and .db files open in a browser: the list of tables on the left, an SQL query at the top (**⌘↩** to run it) and the results below. Careful: changes are applied directly to the file."
                 ], bullets: [
-                    "Al elegir una tabla, sus datos se pueden **editar**: doble clic en una celda, escribe y pulsa Enter. Escribe **NULL** para guardar un valor nulo. Los BLOB no se editan.",
-                    "**Añadir fila** crea una fila con los valores por defecto y **Eliminar** borra las seleccionadas (pide confirmación).",
-                    "**Estructura** muestra las columnas con su tipo, la clave primaria, los índices y la sentencia CREATE.",
-                    "**Exportar CSV** guarda la tabla completa, o el resultado de la consulta, en un archivo CSV.",
-                    "Los resultados de una consulta escrita a mano son de solo lectura."
+                    "When you pick a table, its data can be **edited**: double-click a cell, type and press Return. Type **NULL** to store a null value. BLOBs can’t be edited.",
+                    "**Add Row** creates a row with the default values and **Delete** removes the selected ones (it asks for confirmation).",
+                    "**Structure** shows the columns with their type, the primary key, the indexes and the CREATE statement.",
+                    "**Export CSV** saves the whole table, or the query result, to a CSV file.",
+                    "Results of a hand-written query are read-only."
                 ]),
-                HelpSection(heading: "Subir al servidor (FTP / SFTP)", paragraphs: [
-                    "En **Archivo › Configurar despliegue…** indica el servidor, el usuario, la contraseña (se guarda en el Llavero) y la carpeta remota que corresponde a la raíz del proyecto. Después, **⌃⌘U** sube el archivo actual (lo guarda antes si hace falta) y en el árbol tienes **Subir al servidor** en el menú contextual. Cada proyecto tiene su propia configuración."
+                HelpSection(heading: "Uploading to a Server (FTP / SFTP)", paragraphs: [
+                    "In **File › Deployment Settings…** enter the server, the user, the password (stored in the Keychain) and the remote folder that matches the project root. Then **⌃⌘U** uploads the current file (saving it first if needed), and the tree’s context menu has **Upload to Server**. Each project has its own settings."
                 ], bullets: [
-                    "FTP y FTPS funcionan con el curl de macOS.",
-                    "Para SFTP hace falta el curl de Homebrew: `brew install curl`."
+                    "FTP and FTPS work with the macOS curl.",
+                    "SFTP needs Homebrew’s curl: `brew install curl`."
                 ]),
-                HelpSection(heading: "Abrir desde fuera", paragraphs: [
-                    "Arrastra archivos o carpetas a la ventana o al icono del Dock. Con **Abrir con › Órbita** del Finder también funciona. Y si instalas el comando desde **Órbita › Instalar el comando «orbita»…**, puedes escribir `orbita .` en la Terminal para abrir la carpeta actual."
+                HelpSection(heading: "Opening from Outside", paragraphs: [
+                    "Drag files or folders onto the window or the Dock icon. **Open With › Órbita** in the Finder works too. And if you install the command from **Órbita › Install the “orbita” Command…**, you can type `orbita .` in Terminal to open the current folder."
                 ]),
-                HelpSection(heading: "Minimapa y ruta del archivo", paragraphs: [
-                    "A la derecha del editor tienes una miniatura del archivo: haz clic o arrastra para desplazarte. Encima del editor, la ruta del archivo: cada carpeta es un menú para saltar a otros archivos. Los dos se pueden ocultar desde el menú **Visualización**."
+                HelpSection(heading: "Minimap and File Path", paragraphs: [
+                    "To the right of the editor there’s a thumbnail of the file: click or drag to scroll. Above the editor is the file path: each folder is a menu to jump to other files. Both can be hidden from the **View** menu."
                 ])
             ]
         case .shortcuts:
             return [
                 HelpSection(heading: nil, paragraphs: [
-                    "Con el teclado español, algunos atajos que usan símbolos (**⌘/**, **⌘[**, **⌘]**) requieren pulsar Mayúsculas u Opción para obtener el símbolo. Siempre puedes usarlos desde la barra de menús."
+                    "On some keyboard layouts, shortcuts that use symbols (**⌘/**, **⌘[**, **⌘]**) need Shift or Option to type the symbol. You can always use them from the menu bar."
                 ])
             ]
         case .settings:
             return [
                 HelpSection(heading: nil, paragraphs: [
-                    "Abre los ajustes con **⌘,** o desde **Órbita › Ajustes**. Los cambios se aplican al momento en todas las pestañas."
+                    "Open settings with **⌘,** or from **Órbita › Settings**. Changes apply right away to every tab."
                 ]),
                 HelpSection(heading: "General", paragraphs: [], bullets: [
-                    "Idioma de la interfaz: español, inglés o el mismo que el sistema (se aplica al reiniciar Órbita).",
-                    "Reabrir la última carpeta y restaurar las pestañas al iniciar.",
-                    "Recargar los archivos modificados fuera de Órbita.",
-                    "Mostrar archivos ocultos en el árbol.",
-                    "Gestionar la lista de carpetas recientes y volver a ver la bienvenida."
+                    "Interface language: Spanish, English or the same as the system (applied when Órbita restarts).",
+                    "Reopen the last folder and restore tabs at launch.",
+                    "Reload files changed outside Órbita.",
+                    "Show hidden files in the tree.",
+                    "Manage the list of recent folders and see the welcome again."
                 ]),
                 HelpSection(heading: "Editor", paragraphs: [], bullets: [
-                    "Fuente y tamaño del texto (cualquier fuente monoespaciada instalada).",
-                    "Ancho de tabulación y si los archivos nuevos se sangran con tabuladores.",
-                    "Ajuste de líneas, números de línea, resaltado de la línea actual y cierre automático de paréntesis."
+                    "Text font and size (any installed monospaced font).",
+                    "Tab width, and whether new files are indented with tabs.",
+                    "Line wrapping, line numbers, current line highlighting and automatic bracket closing."
                 ]),
-                HelpSection(heading: "Apariencia", paragraphs: [
-                    "Elige entre claro, oscuro o automático (sigue al sistema), y el tema de colores del editor: Órbita (automático), Monokai, Solarized claro, Solarized oscuro o Nocturno."
+                HelpSection(heading: "Appearance", paragraphs: [
+                    "Choose light, dark or automatic (follows the system), and the editor’s color theme: Órbita (automatic), Monokai, Solarized Light, Solarized Dark or Nocturne."
                 ]),
-                HelpSection(heading: "Integraciones", paragraphs: [
-                    "Muestra qué herramientas externas encuentra Órbita (git, PHP, Node.js, Prettier, curl con SFTP) y cómo instalar las que faltan. Desde aquí también se instala el comando `orbita`."
+                HelpSection(heading: "Integrations", paragraphs: [
+                    "Shows which external tools Órbita finds (git, PHP, Node.js, Prettier, curl with SFTP) and how to install the missing ones. The `orbita` command is also installed from here."
                 ])
             ]
         case .languages:
             return [
                 HelpSection(heading: nil, paragraphs: [
-                    "Órbita reconoce el lenguaje por la extensión del archivo. Los archivos de más de 400.000 caracteres se muestran sin resaltado para que el editor siga siendo fluido."
+                    "Órbita recognizes the language from the file extension. Files over 400,000 characters are shown without highlighting so the editor stays smooth."
                 ], bullets: [
                     "**PHP**: .php, .phtml, .inc",
                     "**JavaScript / TypeScript**: .js, .mjs, .cjs, .jsx, .ts, .tsx",
@@ -366,28 +366,28 @@ enum HelpTopic: String, CaseIterable, Identifiable {
                     "**Swift**: .swift — **Kotlin**: .kt, .kts, .gradle",
                     "**Python**: .py — **Shell**: .sh, .bash, .zsh, Makefile, Dockerfile",
                     "**SQL**: .sql — **Markdown**: .md",
-                    "**YAML**: .yml, .yaml — **Configuración**: .env, .ini, .conf, .toml, .htaccess"
+                    "**YAML**: .yml, .yaml — **Configuration**: .env, .ini, .conf, .toml, .htaccess"
                 ])
             ]
         case .troubleshooting:
             return [
-                HelpSection(heading: "No veo un archivo nuevo en el árbol", paragraphs: [
-                    "Pulsa **⇧⌘R** o el botón de actualizar de la cabecera. Si empieza por punto, activa **Mostrar archivos ocultos** en Ajustes."
+                HelpSection(heading: "I Can’t See a New File in the Tree", paragraphs: [
+                    "Press **⇧⌘R** or the refresh button in the header. If its name starts with a dot, turn on **Show hidden files** in Settings."
                 ]),
-                HelpSection(heading: "Un archivo se abre como «binario»", paragraphs: [
-                    "Órbita no edita archivos con bytes nulos (imágenes, ejecutables) ni archivos de más de 20 MB. Puedes abrirlos con su app predeterminada desde el botón que aparece. Las bases de datos SQLite sí se abren, en el explorador de tablas."
+                HelpSection(heading: "A File Opens as “Binary”", paragraphs: [
+                    "Órbita doesn’t edit files containing null bytes (images, executables) or files over 20 MB. You can open them in their default app with the button that appears. SQLite databases do open, in the table browser."
                 ]),
-                HelpSection(heading: "La terminal, git, PHP o Prettier no funcionan", paragraphs: [
-                    "Órbita usa el PATH de tu shell de inicio de sesión. Comprueba en **Ajustes › Integraciones** qué herramientas detecta; si acabas de instalar alguna, pulsa **Volver a comprobar** (o reinicia Órbita)."
+                HelpSection(heading: "The Terminal, git, PHP or Prettier Don’t Work", paragraphs: [
+                    "Órbita uses the PATH from your login shell. Check in **Settings › Integrations** which tools it detects; if you’ve just installed one, click **Check Again** (or restart Órbita)."
                 ]),
-                HelpSection(heading: "Los caracteres se ven raros", paragraphs: [
-                    "Si un archivo no es UTF-8, Órbita lo intenta abrir como Windows-1252. La codificación detectada aparece en la barra de estado."
+                HelpSection(heading: "Characters Look Wrong", paragraphs: [
+                    "If a file isn’t UTF-8, Órbita tries to open it as Windows-1252. The detected encoding appears in the status bar."
                 ]),
-                HelpSection(heading: "Un atajo no funciona", paragraphs: [
-                    "Comprueba que el cursor está en el editor (haz clic en el texto). Con teclado español, algunos símbolos necesitan Mayúsculas u Opción. Todos los comandos están también en la barra de menús."
+                HelpSection(heading: "A Shortcut Doesn’t Work", paragraphs: [
+                    "Make sure the cursor is in the editor (click the text). On some keyboard layouts, certain symbols need Shift or Option. Every command is also in the menu bar."
                 ]),
-                HelpSection(heading: "Volver a la configuración inicial", paragraphs: [
-                    "En **Ajustes › Editor** tienes **Restablecer** para los valores del editor, y en **Ajustes › General** puedes volver a ver la bienvenida."
+                HelpSection(heading: "Going Back to the Initial Settings", paragraphs: [
+                    "In **Settings › Editor** there’s **Reset** for the editor values, and in **Settings › General** you can see the welcome again."
                 ])
             ]
         }

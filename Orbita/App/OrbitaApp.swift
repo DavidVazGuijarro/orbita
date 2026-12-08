@@ -16,12 +16,12 @@ struct OrbitaApp: App {
             OrbitaCommands(workspace: workspace)
         }
 
-        Window("Ayuda de Órbita", id: "help") {
+        Window("Órbita Help", id: "help") {
             HelpView(help: HelpCenter.shared)
         }
         .defaultSize(width: 900, height: 620)
 
-        Window("Comparar", id: "compare") {
+        Window("Compare", id: "compare") {
             CompareView(workspace: workspace)
         }
         .defaultSize(width: 1100, height: 700)

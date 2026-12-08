@@ -92,11 +92,11 @@
 				};
 			};
 			buildConfigurationList = 0A000000000000000000000A /* Build configuration list for PBXProject "Orbita" */;
-			developmentRegion = es;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				es,
 				en,
+				es,
 				Base,
 			);
 			mainGroup = 0A0000000000000000000004;

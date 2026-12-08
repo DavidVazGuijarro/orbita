@@ -14,7 +14,7 @@ struct OnboardingView: View {
             HStack {
                 Spacer()
                 if page < pageCount - 1 {
-                    Button("Saltar") { finish(openFolder: false) }
+                    Button("Skip") { finish(openFolder: false) }
                         .buttonStyle(.borderless)
                         .foregroundStyle(.secondary)
                 }
@@ -52,18 +52,18 @@ struct OnboardingView: View {
                 .frame(width: 112, height: 112)
                 .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
             VStack(spacing: 6) {
-                Text("Te damos la bienvenida a Órbita")
+                Text("Welcome to Órbita")
                     .font(.system(size: 28, weight: .semibold, design: .rounded))
-                Text("Un editor de código nativo para macOS: ligero, rápido y hecho para trabajar con carpetas de proyecto.")
+                Text("A native code editor for macOS: lightweight, fast and made for working with project folders.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 460)
             }
             VStack(alignment: .leading, spacing: 12) {
-                FeatureRow(icon: "bolt", title: String(localized: "Rápido de verdad"), detail: String(localized: "Nativo para Apple Silicon. Sin navegador ni Electron por debajo."))
-                FeatureRow(icon: "paintbrush.pointed", title: String(localized: "Resaltado para tus lenguajes"), detail: String(localized: "PHP, JavaScript, HTML, CSS, Swift, Kotlin, Python, SQL y más."))
-                FeatureRow(icon: "circle.lefthalf.filled", title: String(localized: "Claro u oscuro"), detail: String(localized: "Se adapta al sistema o al modo que prefieras."))
+                FeatureRow(icon: "bolt", title: String(localized: "Truly Fast"), detail: String(localized: "Native on Apple Silicon. No browser or Electron underneath."))
+                FeatureRow(icon: "paintbrush.pointed", title: String(localized: "Highlighting for Your Languages"), detail: String(localized: "PHP, JavaScript, HTML, CSS, Swift, Kotlin, Python, SQL and more."))
+                FeatureRow(icon: "circle.lefthalf.filled", title: String(localized: "Light or Dark"), detail: String(localized: "Follows the system, or the mode you prefer."))
             }
             .padding(.top, 6)
         }
@@ -71,20 +71,20 @@ struct OnboardingView: View {
 
     private var essentialsPage: some View {
         VStack(alignment: .leading, spacing: 22) {
-            PageHeader(icon: "folder", title: String(localized: "Lo esencial"), subtitle: String(localized: "Órbita trabaja con carpetas. Ábrela una vez y tendrás todo el proyecto a mano."))
+            PageHeader(icon: "folder", title: String(localized: "The Essentials"), subtitle: String(localized: "Órbita works with folders. Open one once and the whole project is at hand."))
             VStack(alignment: .leading, spacing: 16) {
-                FeatureRow(icon: "folder.badge.plus", title: String(localized: "Abre una carpeta"), detail: String(localized: "Con ⌘O. El árbol de archivos aparece en la barra lateral."), keys: "⌘O")
-                FeatureRow(icon: "magnifyingglass", title: String(localized: "Salta a cualquier archivo"), detail: String(localized: "Escribe parte del nombre: «wsp» encuentra «Workspace.swift»."), keys: "⌘P")
-                FeatureRow(icon: "doc.text.magnifyingglass", title: String(localized: "Busca en todo el proyecto"), detail: String(localized: "Resultados al momento, agrupados por archivo y con la línea exacta."), keys: "⇧⌘F")
-                FeatureRow(icon: "rectangle.stack", title: String(localized: "Pestañas que se recuerdan"), detail: String(localized: "Al volver a abrir, todo sigue donde lo dejaste."), keys: "⌃Tab")
-                FeatureRow(icon: "hand.point.up.left", title: String(localized: "Clic derecho en el árbol"), detail: String(localized: "Para crear, renombrar o mover archivos a la papelera."))
+                FeatureRow(icon: "folder.badge.plus", title: String(localized: "Open a Folder"), detail: String(localized: "With ⌘O. The file tree appears in the sidebar."), keys: "⌘O")
+                FeatureRow(icon: "magnifyingglass", title: String(localized: "Jump to Any File"), detail: String(localized: "Type part of the name: “wsp” finds “Workspace.swift”."), keys: "⌘P")
+                FeatureRow(icon: "doc.text.magnifyingglass", title: String(localized: "Search Across the Project"), detail: String(localized: "Instant results, grouped by file, with the exact line."), keys: "⇧⌘F")
+                FeatureRow(icon: "rectangle.stack", title: String(localized: "Tabs That Are Remembered"), detail: String(localized: "When you reopen, everything is where you left it."), keys: "⌃Tab")
+                FeatureRow(icon: "hand.point.up.left", title: String(localized: "Right-Click in the Tree"), detail: String(localized: "To create, rename or move files to the Trash."))
             }
         }
     }
 
     private var editingPage: some View {
         VStack(alignment: .leading, spacing: 22) {
-            PageHeader(icon: "keyboard", title: String(localized: "Escribe más rápido"), subtitle: String(localized: "Atajos del menú Editor que te ahorran tiempo cada día."))
+            PageHeader(icon: "keyboard", title: String(localized: "Type Faster"), subtitle: String(localized: "Editor menu shortcuts that save you time every day."))
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 10) {
                 ForEach(ShortcutCatalog.groups.first { $0.icon == "pencil" }?.items ?? []) { item in
                     GridRow {
@@ -97,7 +97,7 @@ struct OnboardingView: View {
                     }
                 }
             }
-            Text("Además: sangría automática, cierre de paréntesis y la línea actual resaltada. Todo se puede ajustar en Ajustes (⌘,).")
+            Text("Plus: auto-indent, bracket closing and current line highlighting. Everything can be adjusted in Settings (⌘,).")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
@@ -105,11 +105,11 @@ struct OnboardingView: View {
 
     private var personalizePage: some View {
         VStack(alignment: .leading, spacing: 18) {
-            PageHeader(icon: "slider.horizontal.3", title: String(localized: "Hazlo tuyo"), subtitle: String(localized: "Elige lo básico ahora. Podrás cambiarlo cuando quieras en Ajustes (⌘,)."))
+            PageHeader(icon: "slider.horizontal.3", title: String(localized: "Make It Yours"), subtitle: String(localized: "Choose the basics now. You can change them anytime in Settings (⌘,)."))
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Apariencia").font(.headline)
-                Picker("Apariencia", selection: $settings.appearance) {
+                Text("Appearance").font(.headline)
+                Picker("Appearance", selection: $settings.appearance) {
                     ForEach(AppSettings.Appearance.allCases) { appearance in
                         Label(appearance.title, systemImage: appearance.symbol).tag(appearance)
                     }
@@ -119,7 +119,7 @@ struct OnboardingView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Tamaño del texto").font(.headline)
+                Text("Text Size").font(.headline)
                 HStack {
                     Image(systemName: "textformat.size.smaller")
                     Slider(value: $settings.fontSize, in: AppSettings.fontSizeRange, step: 1)
@@ -132,18 +132,18 @@ struct OnboardingView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Sangría por defecto").font(.headline)
-                Picker("Sangría", selection: $settings.indentWithTabs) {
-                    Text("Espacios").tag(false)
-                    Text("Tabuladores").tag(true)
+                Text("Default Indentation").font(.headline)
+                Picker("Indentation", selection: $settings.indentWithTabs) {
+                    Text("Spaces").tag(false)
+                    Text("Tabs").tag(true)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
 
-            Toggle("Ajustar líneas largas a la ventana", isOn: $settings.wrapsLines)
+            Toggle("Wrap long lines to the window", isOn: $settings.wrapsLines)
 
-            Text("if (orbita.listo) {\n    empezar()\n}")
+            Text("if (orbita.ready) {\n    start()\n}")
                 .font(Font(settings.editorOptions.makeFont() as CTFont))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
@@ -174,22 +174,22 @@ struct OnboardingView: View {
             Spacer()
 
             if page > 0 {
-                Button("Atrás") { go(to: page - 1) }
+                Button("Back") { go(to: page - 1) }
                     .keyboardShortcut(.leftArrow, modifiers: [])
             }
 
             if page < pageCount - 1 {
-                Button("Siguiente") { go(to: page + 1) }
+                Button("Next") { go(to: page + 1) }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
             } else {
                 if workspace.rootURL == nil {
-                    Button("Empezar") { finish(openFolder: false) }
-                    Button("Abrir una carpeta…") { finish(openFolder: true) }
+                    Button("Get Started") { finish(openFolder: false) }
+                    Button("Open a Folder…") { finish(openFolder: true) }
                         .keyboardShortcut(.defaultAction)
                         .buttonStyle(.borderedProminent)
                 } else {
-                    Button("Empezar") { finish(openFolder: false) }
+                    Button("Get Started") { finish(openFolder: false) }
                         .keyboardShortcut(.defaultAction)
                         .buttonStyle(.borderedProminent)
                 }

@@ -18,11 +18,11 @@ struct HelpView: View {
                 }
             }
             .listStyle(.sidebar)
-            .searchable(text: $help.searchText, placement: .sidebar, prompt: "Buscar en la ayuda")
+            .searchable(text: $help.searchText, placement: .sidebar, prompt: "Search Help")
             .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 300)
             .overlay {
                 if filteredTopics.isEmpty {
-                    Text("Sin resultados")
+                    Text("No Results")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -31,12 +31,12 @@ struct HelpView: View {
                 HelpTopicView(topic: topic)
                     .id(topic)
             } else {
-                Text("Elige un tema")
+                Text("Choose a topic")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle("Ayuda de Órbita")
+        .navigationTitle("Órbita Help")
         .frame(minWidth: 720, minHeight: 460)
     }
 }

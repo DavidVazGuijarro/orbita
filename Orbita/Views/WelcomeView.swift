@@ -23,8 +23,8 @@ struct WelcomeView: View {
                     Text("Órbita")
                         .font(.system(size: 30, weight: .semibold, design: .rounded))
                     Text(workspace.rootURL == nil
-                         ? String(localized: "Abre una carpeta para empezar")
-                         : String(localized: "Elige un archivo en la barra lateral o búscalo con ⌘P"))
+                         ? String(localized: "Open a folder to get started")
+                         : String(localized: "Choose a file in the sidebar or find it with ⌘P"))
                         .foregroundStyle(.secondary)
                 }
 
@@ -32,20 +32,20 @@ struct WelcomeView: View {
                     Button {
                         workspace.openFolderPanel()
                     } label: {
-                        Label("Abrir carpeta", systemImage: "folder")
+                        Label("Open Folder", systemImage: "folder")
                             .frame(minWidth: 120)
                     }
                     Button {
                         workspace.newUntitled()
                     } label: {
-                        Label("Nuevo archivo", systemImage: "doc.badge.plus")
+                        Label("New File", systemImage: "doc.badge.plus")
                             .frame(minWidth: 120)
                     }
                     Button {
                         HelpCenter.shared.selectedTopic = .gettingStarted
                         openWindow(id: "help")
                     } label: {
-                        Label("Ayuda", systemImage: "questionmark.circle")
+                        Label("Help", systemImage: "questionmark.circle")
                             .frame(minWidth: 90)
                     }
                 }
@@ -54,7 +54,7 @@ struct WelcomeView: View {
                 HStack(alignment: .top, spacing: 36) {
                     if !recents.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Recientes")
+                            Text("Recent")
                                 .font(.headline)
                             ForEach(recents, id: \.self) { url in
                                 RecentFolderRow(url: url) {
@@ -66,7 +66,7 @@ struct WelcomeView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Atajos útiles")
+                        Text("Handy Shortcuts")
                             .font(.headline)
                         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                             ForEach(ShortcutCatalog.essentials) { item in
