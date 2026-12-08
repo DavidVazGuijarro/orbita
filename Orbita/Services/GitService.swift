@@ -25,12 +25,12 @@ enum GitFileStatus {
 
     var title: String {
         switch self {
-        case .modified: return "Modificado"
-        case .added: return "Añadido"
-        case .untracked: return "Nuevo (sin seguimiento)"
-        case .deleted: return "Eliminado"
+        case .modified: return String(localized: "Modificado")
+        case .added: return String(localized: "Añadido")
+        case .untracked: return String(localized: "Nuevo (sin seguimiento)")
+        case .deleted: return String(localized: "Eliminado")
         case .renamed: return "Renombrado"
-        case .conflicted: return "En conflicto"
+        case .conflicted: return String(localized: "En conflicto")
         }
     }
 }

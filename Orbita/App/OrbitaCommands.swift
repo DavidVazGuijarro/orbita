@@ -11,7 +11,7 @@ struct OrbitaCommands: Commands {
         }
 
         CommandGroup(after: .appSettings) {
-            Button(workspace.isCLIInstalled ? "Reinstalar el comando «orbita»…" : "Instalar el comando «orbita»…") {
+            Button(workspace.isCLIInstalled ? String(localized: "Reinstalar el comando «orbita»…") : String(localized: "Instalar el comando «orbita»…")) {
                 workspace.installCLI()
             }
         }
@@ -195,7 +195,7 @@ extension OrbitaCommands {
 enum AboutPanel {
     static func show() {
         let credits = NSAttributedString(
-            string: "Editor de código nativo para macOS.\nHecho con SwiftUI y AppKit por David Vaz Guijarro.",
+            string: String(localized: "Editor de código nativo para macOS.\nHecho con SwiftUI y AppKit por David Vaz Guijarro."),
             attributes: [
                 .font: NSFont.systemFont(ofSize: 11),
                 .foregroundColor: NSColor.secondaryLabelColor

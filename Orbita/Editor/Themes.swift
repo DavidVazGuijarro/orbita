@@ -46,7 +46,7 @@ extension EditorPalette {
 
     static let xcode = EditorPalette(
         id: "xcode",
-        name: "Órbita (automático)",
+        name: String(localized: "Órbita (automático)"),
         isDark: nil,
         foreground: .textColor,
         background: .textBackgroundColor,
@@ -91,7 +91,7 @@ extension EditorPalette {
 
     static let solarizedLight = EditorPalette(
         id: "solarized-light",
-        name: "Solarized claro",
+        name: String(localized: "Solarized claro"),
         isDark: false,
         foreground: hex(0x586E75),
         background: hex(0xFDF6E3),
@@ -108,7 +108,7 @@ extension EditorPalette {
 
     static let solarizedDark = EditorPalette(
         id: "solarized-dark",
-        name: "Solarized oscuro",
+        name: String(localized: "Solarized oscuro"),
         isDark: true,
         foreground: hex(0x93A1A1),
         background: hex(0x002B36),
@@ -125,7 +125,7 @@ extension EditorPalette {
 
     static let nocturno = EditorPalette(
         id: "nocturno",
-        name: "Nocturno",
+        name: String(localized: "Nocturno"),
         isDark: true,
         foreground: hex(0xE6E6F0),
         background: hex(0x1B1D2B),

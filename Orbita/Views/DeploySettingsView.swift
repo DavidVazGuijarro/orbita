@@ -20,7 +20,7 @@ struct DeploySettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Despliegue")
                         .font(.headline)
-                    Text(workspace.rootURL.map { "Servidor para «\($0.lastPathComponent)»" } ?? "Abre una carpeta primero")
+                    Text(workspace.rootURL.map { String(localized: "Servidor para «\($0.lastPathComponent)»") } ?? String(localized: "Abre una carpeta primero"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -133,7 +133,7 @@ struct DeploySettingsView: View {
         Task {
             let error = await Deploy.testConnection(profile: current, password: secret)
             isTesting = false
-            testResult = error == nil ? (true, "Conexión correcta") : (false, error ?? "")
+            testResult = error == nil ? (true, String(localized: "Conexión correcta")) : (false, error ?? "")
         }
     }
 }

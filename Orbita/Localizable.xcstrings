@@ -1,0 +1,6221 @@
+{
+  "sourceLanguage" : "es",
+  "strings" : {
+    "\n\nLa búsqueda se cortó por tener demasiados resultados: solo se tocarán los archivos de la lista." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\n\nThe search was cut short because there were too many results: only the files in the list will be changed."
+          }
+        }
+      }
+    },
+    " (limitado)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (limited)"
+          }
+        }
+      }
+    },
+    " (se muestran las primeras 1000)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (showing the first 1000)"
+          }
+        }
+      }
+    },
+    " en %lld archivos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " in %lld files"
+          }
+        }
+      }
+    },
+    " en 1 archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " in 1 file"
+          }
+        }
+      }
+    },
+    "%@ (editor)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (editor)"
+          }
+        }
+      }
+    },
+    "%@ (guardado)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (saved)"
+          }
+        }
+      }
+    },
+    "%lld filas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rows"
+          }
+        }
+      }
+    },
+    "%lld filas afectadas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rows affected"
+          }
+        }
+      }
+    },
+    "%lld filas eliminadas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rows deleted"
+          }
+        }
+      }
+    },
+    "%lld reemplazos en %lld archivos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld replacements in %2$lld files"
+          }
+        }
+      }
+    },
+    "%lld resultados" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld results"
+          }
+        }
+      }
+    },
+    "%lld tablas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tables"
+          }
+        }
+      }
+    },
+    "**Añadir fila** crea una fila con los valores por defecto y **Eliminar** borra las seleccionadas (pide confirmación)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Add Row** creates a row with the default values and **Delete** removes the selected ones (it asks for confirmation)."
+          }
+        }
+      }
+    },
+    "**Cierre de paréntesis**: al escribir **(**, **[** o **{** se añade el cierre. Con texto seleccionado, lo envuelve." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Bracket closing**: typing **(**, **[** or **{** adds the closing one. With text selected, it wraps it."
+          }
+        }
+      }
+    },
+    "**Esc** o un clic normal vuelven a dejar un solo cursor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Esc** or a normal click goes back to a single cursor."
+          }
+        }
+      }
+    },
+    "**Estructura** muestra las columnas con su tipo, la clave primaria, los índices y la sentencia CREATE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Structure** shows the columns with their type, the primary key, the indexes and the CREATE statement."
+          }
+        }
+      }
+    },
+    "**Exportar CSV** guarda la tabla completa, o el resultado de la consulta, en un archivo CSV." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Export CSV** saves the whole table, or the query result, to a CSV file."
+          }
+        }
+      }
+    },
+    "**M** modificado · **A** añadido · **U** nuevo sin seguimiento · **D** eliminado · **R** renombrado · **!** en conflicto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**M** modified · **A** added · **U** new, untracked · **D** deleted · **R** renamed · **!** conflicted"
+          }
+        }
+      }
+    },
+    "**Mover a la papelera** pide confirmación y se puede recuperar desde el Finder." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Move to Trash** asks for confirmation and can be recovered from the Finder."
+          }
+        }
+      }
+    },
+    "**Nuevo archivo** y **Nueva carpeta** se crean junto al elemento (o dentro, si es una carpeta). También tienes botones en la cabecera para crear en la raíz." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**New File** and **New Folder** are created next to the item (or inside it, if it’s a folder). There are also buttons in the header to create them at the root."
+          }
+        }
+      }
+    },
+    "**Renombrar** actualiza las pestañas abiertas de ese archivo o carpeta." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Rename** updates any open tabs for that file or folder."
+          }
+        }
+      }
+    },
+    "**Sangría automática**: al pulsar Enter se mantiene la sangría de la línea, y se añade un nivel después de **{**, **[** o **(**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Auto-indent**: pressing Return keeps the line’s indentation, and adds a level after **{**, **[** or **(**."
+          }
+        }
+      }
+    },
+    "**Tab** inserta la sangría del archivo: Órbita detecta si usa tabuladores o espacios." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Tab** inserts the file’s indentation: Órbita detects whether it uses tabs or spaces."
+          }
+        }
+      }
+    },
+    "**YAML**: .yml, .yaml — **Configuración**: .env, .ini, .conf, .toml, .htaccess" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**YAML**: .yml, .yaml — **Configuration**: .env, .ini, .conf, .toml, .htaccess"
+          }
+        }
+      }
+    },
+    "**⇧⌘D** duplica la línea y **⌥⌘↑ / ⌥⌘↓** la mueven." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⇧⌘D** duplicates the line and **⌥⌘↑ / ⌥⌘↓** move it."
+          }
+        }
+      }
+    },
+    "**⇧⌘F** abre la pestaña **Buscar** de la barra lateral. Si tienes texto seleccionado, se usa como búsqueda." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⇧⌘F** opens the **Search** tab in the sidebar. If you have text selected, it’s used as the search."
+          }
+        }
+      }
+    },
+    "**⇧⌘L** selecciona todas las coincidencias del archivo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⇧⌘L** selects every occurrence in the file."
+          }
+        }
+      }
+    },
+    "**⇧⌘P** abre una lista con todas las acciones de Órbita. Escribe parte del nombre («term», «tema», «format»…) y pulsa Enter. También sirve para cambiar de tema o de lenguaje." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⇧⌘P** opens a list of every action in Órbita. Type part of the name (“term”, “theme”, “format”…) and press Return. You can also use it to change the theme or language."
+          }
+        }
+      }
+    },
+    "**⇧⌘V** abre a la derecha una vista previa del archivo actual. Los HTML se cargan directamente; los PHP se sirven con el servidor integrado de PHP (`php -S`), así que necesitas PHP instalado. Se recarga sola cada vez que guardas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⇧⌘V** opens a preview of the current file on the right. HTML files load directly; PHP files are served with PHP’s built-in server (`php -S`), so you need PHP installed. It reloads every time you save."
+          }
+        }
+      }
+    },
+    "**⌃`** muestra u oculta una terminal en la parte de abajo, ya situada en la carpeta del proyecto. La sesión sigue viva aunque la ocultes. Usa tu shell y tu PATH de siempre (Homebrew, nvm…)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌃`** shows or hides a terminal at the bottom, already in the project folder. The session stays alive even when hidden. It uses your usual shell and PATH (Homebrew, nvm…)."
+          }
+        }
+      }
+    },
+    "**⌃⇧↑** y **⌃⇧↓** añaden un cursor en la línea de arriba o de abajo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌃⇧↑** and **⌃⇧↓** add a cursor on the line above or below."
+          }
+        }
+      }
+    },
+    "**⌘/** comenta o descomenta las líneas seleccionadas con la sintaxis de cada lenguaje." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌘/** comments or uncomments the selected lines using each language’s syntax."
+          }
+        }
+      }
+    },
+    "**⌘D** selecciona la palabra del cursor y, cada vez que lo pulsas, añade la siguiente coincidencia." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌘D** selects the word at the cursor and, each time you press it, adds the next occurrence."
+          }
+        }
+      }
+    },
+    "**⌘F** abre la barra de búsqueda de macOS encima del editor, y **⌥⌘F** la de buscar y reemplazar. Usa **⌘G** y **⇧⌘G** para saltar entre coincidencias." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌘F** opens the macOS find bar above the editor, and **⌥⌘F** the find and replace bar. Use **⌘G** and **⇧⌘G** to jump between matches."
+          }
+        }
+      }
+    },
+    "**⌘L** salta a un número de línea." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌘L** jumps to a line number."
+          }
+        }
+      }
+    },
+    "**⌘P** busca archivos por nombre. No hace falta escribirlo entero: «wsp» encuentra «Workspace.swift». Muévete con las flechas y abre con Enter." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌘P** finds files by name. You don’t have to type it all: “wsp” finds “Workspace.swift”. Move with the arrow keys and open with Return."
+          }
+        }
+      }
+    },
+    "**⌘]** y **⌘[** aumentan o reducen la sangría." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌘]** and **⌘[** increase or decrease indentation."
+          }
+        }
+      }
+    },
+    "**⌥Z** activa o desactiva el ajuste de líneas largas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌥Z** turns wrapping of long lines on or off."
+          }
+        }
+      }
+    },
+    "**⌥⇧F** formatea el archivo. El JSON se formatea sin instalar nada y conservando el orden de las claves. Para HTML, CSS, JavaScript, TypeScript, Markdown y YAML hace falta Prettier (`npm install -g prettier`). Se puede deshacer con **⌘Z**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌥⇧F** formats the file. JSON is formatted without installing anything, keeping the key order. HTML, CSS, JavaScript, TypeScript, Markdown and YAML need Prettier (`npm install -g prettier`). You can undo it with **⌘Z**."
+          }
+        }
+      }
+    },
+    "**⌥⇧⌘←** pliega todos los bloques del archivo y **⌥⇧⌘→** los despliega todos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌥⇧⌘←** folds every block in the file and **⌥⇧⌘→** unfolds them all."
+          }
+        }
+      }
+    },
+    "**⌥⌘clic** añade un cursor donde pinchas (o lo quita si ya había uno)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌥⌘-click** adds a cursor where you click (or removes it if there was one)."
+          }
+        }
+      }
+    },
+    "**⌥⌘←** pliega el bloque del cursor y **⌥⌘→** lo despliega." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**⌥⌘←** folds the block at the cursor and **⌥⌘→** unfolds it."
+          }
+        }
+      }
+    },
+    ".git, node_modules y .DS_Store se ocultan siempre." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ".git, node_modules and .DS_Store are always hidden."
+          }
+        }
+      }
+    },
+    "1 fila eliminada" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 row deleted"
+          }
+        }
+      }
+    },
+    "1 resultado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 result"
+          }
+        }
+      }
+    },
+    "A la derecha del editor tienes una miniatura del archivo: haz clic o arrastra para desplazarte. Encima del editor, la ruta del archivo: cada carpeta es un menú para saltar a otros archivos. Los dos se pueden ocultar desde el menú **Visualización**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To the right of the editor there’s a thumbnail of the file: click or drag to scroll. Above the editor is the file path: each folder is a menu to jump to other files. Both can be hidden from the **View** menu."
+          }
+        }
+      }
+    },
+    "Abre archivos o carpetas desde la Terminal: «orbita .» o «orbita index.php»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open files or folders from Terminal: “orbita .” or “orbita index.php”."
+          }
+        }
+      }
+    },
+    "Abre los ajustes con **⌘,** o desde **Órbita › Ajustes**. Los cambios se aplican al momento en todas las pestañas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open settings with **⌘,** or from **Órbita › Settings**. Changes apply right away to every tab."
+          }
+        }
+      }
+    },
+    "Abre una carpeta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a Folder"
+          }
+        }
+      }
+    },
+    "Abre una carpeta para empezar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a folder to get started"
+          }
+        }
+      }
+    },
+    "Abre una carpeta primero" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a folder first"
+          }
+        }
+      }
+    },
+    "Abrir" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Abrir archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open File"
+          }
+        }
+      }
+    },
+    "Abrir archivo…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open File…"
+          }
+        }
+      }
+    },
+    "Abrir carpeta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Folder"
+          }
+        }
+      }
+    },
+    "Abrir carpeta (⌘O)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Folder (⌘O)"
+          }
+        }
+      }
+    },
+    "Abrir carpetas, navegar por el árbol y gestionar archivos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open folders, browse the tree and manage files."
+          }
+        }
+      }
+    },
+    "Abrir carpeta…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Folder…"
+          }
+        }
+      }
+    },
+    "Abrir con la app predeterminada" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open with Default App"
+          }
+        }
+      }
+    },
+    "Abrir desde fuera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening from Outside"
+          }
+        }
+      }
+    },
+    "Abrir en el navegador" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Browser"
+          }
+        }
+      }
+    },
+    "Abrir reciente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Recent"
+          }
+        }
+      }
+    },
+    "Abrir rápido" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Open"
+          }
+        }
+      }
+    },
+    "Abrir rápido (⌘P)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Open (⌘P)"
+          }
+        }
+      }
+    },
+    "Abrir rápido…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Open…"
+          }
+        }
+      }
+    },
+    "Abrir un proyecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening a Project"
+          }
+        }
+      }
+    },
+    "Abrir una carpeta…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a Folder…"
+          }
+        }
+      }
+    },
+    "Aceptar certificados o claves no verificados" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept unverified certificates or keys"
+          }
+        }
+      }
+    },
+    "Acerca de Órbita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About Órbita"
+          }
+        }
+      }
+    },
+    "Activa **Aa** para distinguir mayúsculas y minúsculas, y **✱** para usar expresiones regulares." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on **Aa** to match case, and **✱** to use regular expressions."
+          }
+        }
+      }
+    },
+    "Activar ajuste de líneas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Line Wrapping"
+          }
+        }
+      }
+    },
+    "Actualizar (⇧⌘R)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh (⇧⌘R)"
+          }
+        }
+      }
+    },
+    "Actualizar árbol de archivos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh File Tree"
+          }
+        }
+      }
+    },
+    "Además: sangría automática, cierre de paréntesis y la línea actual resaltada. Todo se puede ajustar en Ajustes (⌘,)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus: auto-indent, bracket closing and current line highlighting. Everything can be adjusted in Settings (⌘,)."
+          }
+        }
+      }
+    },
+    "Ahora puedes escribir «orbita .» en la Terminal para abrir la carpeta actual, o «orbita archivo.php» para abrir un archivo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can now type “orbita .” in Terminal to open the current folder, or “orbita file.php” to open a file."
+          }
+        }
+      }
+    },
+    "Ajustar a la ventana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit to Window"
+          }
+        }
+      }
+    },
+    "Ajustar líneas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap Lines"
+          }
+        }
+      }
+    },
+    "Ajustar líneas largas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap long lines"
+          }
+        }
+      }
+    },
+    "Ajustar líneas largas a la ventana" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap long lines to the window"
+          }
+        }
+      }
+    },
+    "Ajuste de líneas, números de línea, resaltado de la línea actual y cierre automático de paréntesis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line wrapping, line numbers, current line highlighting and automatic bracket closing."
+          }
+        }
+      }
+    },
+    "Ajustes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Ajustes…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        }
+      }
+    },
+    "Al elegir una tabla, sus datos se pueden **editar**: doble clic en una celda, escribe y pulsa Enter. Escribe **NULL** para guardar un valor nulo. Los BLOB no se editan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you pick a table, its data can be **edited**: double-click a cell, type and press Return. Type **NULL** to store a null value. BLOBs can’t be edited."
+          }
+        }
+      }
+    },
+    "Al guardar, Órbita revisa la sintaxis de PHP (`php -l`), JavaScript (`node --check`) y JSON. Si hay un error, aparece un punto rojo en el margen y el mensaje en la barra de estado; haz clic en él para ir a la línea. Se puede desactivar en Ajustes › Editor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When saving, Órbita checks the syntax of PHP (`php -l`), JavaScript (`node --check`) and JSON. If there’s an error, a red dot appears in the gutter and the message in the status bar; click it to go to the line. You can turn this off in Settings › Editor."
+          }
+        }
+      }
+    },
+    "Al iniciar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At Launch"
+          }
+        }
+      }
+    },
+    "Al volver a abrir" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When You Reopen"
+          }
+        }
+      }
+    },
+    "Al volver a abrir, todo sigue donde lo dejaste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you reopen, everything is where you left it."
+          }
+        }
+      }
+    },
+    "Ancho de tabulación" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab width"
+          }
+        }
+      }
+    },
+    "Ancho de tabulación y si los archivos nuevos se sangran con tabuladores." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab width, and whether new files are indented with tabs."
+          }
+        }
+      }
+    },
+    "Apariencia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "Archivos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        }
+      }
+    },
+    "Archivos y carpetas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files and Folders"
+          }
+        }
+      }
+    },
+    "Arrastra archivos o carpetas a la ventana o al icono del Dock. Con **Abrir con › Órbita** del Finder también funciona. Y si instalas el comando desde **Órbita › Instalar el comando «orbita»…**, puedes escribir `orbita .` en la Terminal para abrir la carpeta actual." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag files or folders onto the window or the Dock icon. **Open With › Órbita** in the Finder works too. And if you install the command from **Órbita › Install the “orbita” Command…**, you can type `orbita .` in Terminal to open the current folder."
+          }
+        }
+      }
+    },
+    "Arrastrar con **⌥** hace una selección en columna, y cada fila se convierte en un cursor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dragging with **⌥** makes a column selection, and each row becomes a cursor."
+          }
+        }
+      }
+    },
+    "Atajos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts"
+          }
+        }
+      }
+    },
+    "Atajos de teclado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard Shortcuts"
+          }
+        }
+      }
+    },
+    "Atajos del menú Editor que te ahorran tiempo cada día." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor menu shortcuts that save you time every day."
+          }
+        }
+      }
+    },
+    "Atajos útiles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handy Shortcuts"
+          }
+        }
+      }
+    },
+    "Atrás" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "Aumentar sangría" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increase Indent"
+          }
+        }
+      }
+    },
+    "Aumentar texto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bigger Text"
+          }
+        }
+      }
+    },
+    "Autocompletar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autocomplete"
+          }
+        }
+      }
+    },
+    "Autocompletar palabra" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete Word"
+          }
+        }
+      }
+    },
+    "Automático" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "Ayuda" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
+          }
+        }
+      }
+    },
+    "Ayuda de Órbita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita Help"
+          }
+        }
+      }
+    },
+    "Ayudas al escribir" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typing Aids"
+          }
+        }
+      }
+    },
+    "Añade una fila con los valores por defecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds a row with the default values"
+          }
+        }
+      }
+    },
+    "Añadido" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        }
+      }
+    },
+    "Añadir cursor abajo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Cursor Below"
+          }
+        }
+      }
+    },
+    "Añadir cursor arriba" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Cursor Above"
+          }
+        }
+      }
+    },
+    "Añadir cursor arriba o abajo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Cursor Above or Below"
+          }
+        }
+      }
+    },
+    "Añadir fila" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Row"
+          }
+        }
+      }
+    },
+    "Añadir o quitar un cursor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add or Remove a Cursor"
+          }
+        }
+      }
+    },
+    "BLOB (%lld bytes)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BLOB (%lld bytes)"
+          }
+        }
+      }
+    },
+    "Bases de datos SQLite" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SQLite Databases"
+          }
+        }
+      }
+    },
+    "Bienvenida" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome"
+          }
+        }
+      }
+    },
+    "Bienvenida a Órbita…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to Órbita…"
+          }
+        }
+      }
+    },
+    "Borrado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Borrar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
+    "Borrar la lista de recientes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Recent Folders"
+          }
+        }
+      }
+    },
+    "Borrar menú" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Menu"
+          }
+        }
+      }
+    },
+    "Busca en todo el proyecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the Whole Project"
+          }
+        }
+      }
+    },
+    "Busca mientras escribes, a partir de dos caracteres." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It searches as you type, from two characters on."
+          }
+        }
+      }
+    },
+    "Buscando…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching…"
+          }
+        }
+      }
+    },
+    "Buscar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "Buscar anterior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Previous"
+          }
+        }
+      }
+    },
+    "Buscar archivo por nombre…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find file by name…"
+          }
+        }
+      }
+    },
+    "Buscar en el archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in File"
+          }
+        }
+      }
+    },
+    "Buscar en el proyecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search in Project"
+          }
+        }
+      }
+    },
+    "Buscar en el proyecto (⇧⌘F)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search in Project (⇧⌘F)"
+          }
+        }
+      }
+    },
+    "Buscar en el proyecto…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search in Project…"
+          }
+        }
+      }
+    },
+    "Buscar en la ayuda" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Help"
+          }
+        }
+      }
+    },
+    "Buscar en todo el proyecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the Whole Project"
+          }
+        }
+      }
+    },
+    "Buscar en un archivo o en todo el proyecto." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search in a file or across the whole project."
+          }
+        }
+      }
+    },
+    "Buscar siguiente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Next"
+          }
+        }
+      }
+    },
+    "Buscar y reemplazar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find and Replace"
+          }
+        }
+      }
+    },
+    "Buscar y reemplazar en el archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find and Replace in File"
+          }
+        }
+      }
+    },
+    "Buscar y reemplazar…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find and Replace…"
+          }
+        }
+      }
+    },
+    "Buscar…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find…"
+          }
+        }
+      }
+    },
+    "Cada archivo abierto tiene su propia pestaña, con su historial de deshacer, su selección y su posición de scroll. Cambia entre pestañas con **⌃Tab** y **⌃⇧Tab**, o haz clic derecho sobre una para cerrar las demás." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each open file has its own tab, with its own undo history, selection and scroll position. Switch tabs with **⌃Tab** and **⌃⇧Tab**, or right-click one to close the others."
+          }
+        }
+      }
+    },
+    "Cambio %lld de %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Cambio anterior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous change"
+          }
+        }
+      }
+    },
+    "Cambio siguiente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next change"
+          }
+        }
+      }
+    },
+    "Cambios hechos fuera de Órbita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes Made Outside Órbita"
+          }
+        }
+      }
+    },
+    "Cancelar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Carpeta remota" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote folder"
+          }
+        }
+      }
+    },
+    "Carpetas recientes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Folders"
+          }
+        }
+      }
+    },
+    "Celda actualizada" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cell updated"
+          }
+        }
+      }
+    },
+    "Cerrar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Cerrar (⌘W)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close (⌘W)"
+          }
+        }
+      }
+    },
+    "Cerrar el panel dividido (⌘\\)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the split pane (⌘\\)"
+          }
+        }
+      }
+    },
+    "Cerrar las demás" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Others"
+          }
+        }
+      }
+    },
+    "Cerrar paréntesis, corchetes y llaves automáticamente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close parentheses, brackets and braces automatically"
+          }
+        }
+      }
+    },
+    "Cerrar pestaña" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Tab"
+          }
+        }
+      }
+    },
+    "Cerrar vista previa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Preview"
+          }
+        }
+      }
+    },
+    "Claro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
+    "Claro u oscuro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light or Dark"
+          }
+        }
+      }
+    },
+    "Clave primaria" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary key"
+          }
+        }
+      }
+    },
+    "Clic derecho en el árbol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-Click in the Tree"
+          }
+        }
+      }
+    },
+    "Coincidencia anterior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Match"
+          }
+        }
+      }
+    },
+    "Columna" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column"
+          }
+        }
+      }
+    },
+    "Comando de terminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal Command"
+          }
+        }
+      }
+    },
+    "Comando «orbita» instalado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“orbita” command installed"
+          }
+        }
+      }
+    },
+    "Comentar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment"
+          }
+        }
+      }
+    },
+    "Comentar / descomentar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment / Uncomment"
+          }
+        }
+      }
+    },
+    "Comentar o descomentar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment or Uncomment"
+          }
+        }
+      }
+    },
+    "Comparando…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparing…"
+          }
+        }
+      }
+    },
+    "Comparar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare"
+          }
+        }
+      }
+    },
+    "Comparar archivos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparing Files"
+          }
+        }
+      }
+    },
+    "Comparar con el marcado «%@»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare with Marked “%@”"
+          }
+        }
+      }
+    },
+    "Comparar con el último commit (git)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare with Last Commit (git)"
+          }
+        }
+      }
+    },
+    "Comparar con la versión guardada" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare with Saved Version"
+          }
+        }
+      }
+    },
+    "Comparar con otro archivo…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare with Another File…"
+          }
+        }
+      }
+    },
+    "Comparar con «%@»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare with “%@”"
+          }
+        }
+      }
+    },
+    "Comportamiento" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behavior"
+          }
+        }
+      }
+    },
+    "Comprobar la sintaxis al guardar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking Syntax on Save"
+          }
+        }
+      }
+    },
+    "Comprobar la sintaxis al guardar (PHP, JavaScript, JSON)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check syntax on save (PHP, JavaScript, JSON)"
+          }
+        }
+      }
+    },
+    "Comprobar sintaxis de JavaScript" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JavaScript syntax checking"
+          }
+        }
+      }
+    },
+    "Comprobar sintaxis y vista previa de archivos PHP" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syntax checking and preview of PHP files"
+          }
+        }
+      }
+    },
+    "Comprueba que el cursor está en el editor (haz clic en el texto). Con teclado español, algunos símbolos necesitan Mayúsculas u Opción. Todos los comandos están también en la barra de menús." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make sure the cursor is in the editor (click the text). On some keyboard layouts, certain symbols need Shift or Option. Every command is also in the menu bar."
+          }
+        }
+      }
+    },
+    "Con **⌘P** puedes abrir cualquier archivo escribiendo parte de su nombre." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With **⌘P** you can open any file by typing part of its name."
+          }
+        }
+      }
+    },
+    "Con el teclado español, algunos atajos que usan símbolos (**⌘/**, **⌘[**, **⌘]**) requieren pulsar Mayúsculas u Opción para obtener el símbolo. Siempre puedes usarlos desde la barra de menús." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On some keyboard layouts, shortcuts that use symbols (**⌘/**, **⌘[**, **⌘]**) need Shift or Option to type the symbol. You can always use them from the menu bar."
+          }
+        }
+      }
+    },
+    "Con el último commit (git)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Last Commit (git)"
+          }
+        }
+      }
+    },
+    "Con la versión guardada" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Saved Version"
+          }
+        }
+      }
+    },
+    "Con otro archivo…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Another File…"
+          }
+        }
+      }
+    },
+    "Con ⌘O. El árbol de archivos aparece en la barra lateral." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With ⌘O. The file tree appears in the sidebar."
+          }
+        }
+      }
+    },
+    "Conexión correcta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection OK"
+          }
+        }
+      }
+    },
+    "Configura primero el servidor (Archivo › Configurar despliegue…)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up the server first (File › Deployment Settings…)."
+          }
+        }
+      }
+    },
+    "Configuración (.env / .ini)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration (.env / .ini)"
+          }
+        }
+      }
+    },
+    "Configurar despliegue (FTP / SFTP)…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deployment Settings (FTP / SFTP)…"
+          }
+        }
+      }
+    },
+    "Configurar despliegue…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deployment Settings…"
+          }
+        }
+      }
+    },
+    "Contiene cambios" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contains changes"
+          }
+        }
+      }
+    },
+    "Contraseña" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        }
+      }
+    },
+    "Copiar ruta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Path"
+          }
+        }
+      }
+    },
+    "Crear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        }
+      }
+    },
+    "Crear, renombrar y borrar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create, Rename and Delete"
+          }
+        }
+      }
+    },
+    "Datos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
+    "Desactivar ajuste de líneas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off Line Wrapping"
+          }
+        }
+      }
+    },
+    "Deshacer / rehacer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo / Redo"
+          }
+        }
+      }
+    },
+    "Desplegar bloque" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold Block"
+          }
+        }
+      }
+    },
+    "Desplegar todo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold All"
+          }
+        }
+      }
+    },
+    "Despliegue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deployment"
+          }
+        }
+      }
+    },
+    "Distinguir mayúsculas y minúsculas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match case"
+          }
+        }
+      }
+    },
+    "Doble clic en una celda para editarla · «NULL» guarda un nulo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-click a cell to edit it · “NULL” stores a null"
+          }
+        }
+      }
+    },
+    "Documento formateado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document formatted"
+          }
+        }
+      }
+    },
+    "Duplicar línea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate Line"
+          }
+        }
+      }
+    },
+    "Edición" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editing"
+          }
+        }
+      }
+    },
+    "Editar código" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editing Code"
+          }
+        }
+      }
+    },
+    "Editor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        }
+      }
+    },
+    "Editor de código nativo para macOS.\nHecho con SwiftUI y AppKit por David Vaz Guijarro." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native code editor for macOS.\nMade with SwiftUI and AppKit by David Vaz Guijarro."
+          }
+        }
+      }
+    },
+    "Editor dividido" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split Editor"
+          }
+        }
+      }
+    },
+    "Editor dividido (⌘\\)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split Editor (⌘\\)"
+          }
+        }
+      }
+    },
+    "Ejecutar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run"
+          }
+        }
+      }
+    },
+    "Ejecutar la consulta (⌘↩)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run the query (⌘↩)"
+          }
+        }
+      }
+    },
+    "El JSON no es válido: no se puede formatear." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The JSON isn’t valid, so it can’t be formatted."
+          }
+        }
+      }
+    },
+    "El archivo es demasiado grande para abrirlo en el editor (más de 20 MB)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is too large to open in the editor (over 20 MB)."
+          }
+        }
+      }
+    },
+    "El archivo está fuera de la carpeta del proyecto." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is outside the project folder."
+          }
+        }
+      }
+    },
+    "El archivo no está en un repositorio o todavía no se ha hecho commit de él." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file isn’t in a repository or hasn’t been committed yet."
+          }
+        }
+      }
+    },
+    "El curl de macOS no admite SFTP. Instala el de Homebrew con «brew install curl»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The macOS curl doesn’t support SFTP. Install Homebrew’s with “brew install curl”."
+          }
+        }
+      }
+    },
+    "El documento ya estaba formateado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The document was already formatted"
+          }
+        }
+      }
+    },
+    "El idioma cambiará al volver a abrir Órbita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The language will change when you reopen Órbita"
+          }
+        }
+      }
+    },
+    "El nombre no puede contener «/»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name can’t contain “/”."
+          }
+        }
+      }
+    },
+    "El texto ha cambiado mientras se formateaba; vuelve a intentarlo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text changed while formatting; please try again."
+          }
+        }
+      }
+    },
+    "Elegir el archivo del panel derecho" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the file for the right pane"
+          }
+        }
+      }
+    },
+    "Elige el archivo con el que comparar «%@»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the file to compare “%@” with"
+          }
+        }
+      }
+    },
+    "Elige entre claro, oscuro o automático (sigue al sistema), y el tema de colores del editor: Órbita (automático), Monokai, Solarized claro, Solarized oscuro o Nocturno." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose light, dark or automatic (follows the system), and the editor’s color theme: Órbita (automatic), Monokai, Solarized Light, Solarized Dark or Nocturne."
+          }
+        }
+      }
+    },
+    "Elige la carpeta del proyecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the project folder"
+          }
+        }
+      }
+    },
+    "Elige lo básico ahora. Podrás cambiarlo cuando quieras en Ajustes (⌘,)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the basics now. You can change them anytime in Settings (⌘,)."
+          }
+        }
+      }
+    },
+    "Elige un archivo en la barra lateral o búscalo con ⌘P" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a file in the sidebar or find it with ⌘P"
+          }
+        }
+      }
+    },
+    "Elige un tema" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a topic"
+          }
+        }
+      }
+    },
+    "Elimina las filas seleccionadas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes the selected rows"
+          }
+        }
+      }
+    },
+    "Eliminado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted"
+          }
+        }
+      }
+    },
+    "Eliminar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Empezar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        }
+      }
+    },
+    "En **Ajustes › Editor** tienes **Restablecer** para los valores del editor, y en **Ajustes › General** puedes volver a ver la bienvenida." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In **Settings › Editor** there’s **Reset** for the editor values, and in **Settings › General** you can see the welcome again."
+          }
+        }
+      }
+    },
+    "En **Archivo › Configurar despliegue…** indica el servidor, el usuario, la contraseña (se guarda en el Llavero) y la carpeta remota que corresponde a la raíz del proyecto. Después, **⌃⌘U** sube el archivo actual (lo guarda antes si hace falta) y en el árbol tienes **Subir al servidor** en el menú contextual. Cada proyecto tiene su propia configuración." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In **File › Deployment Settings…** enter the server, the user, the password (stored in the Keychain) and the remote folder that matches the project root. Then **⌃⌘U** uploads the current file (saving it first if needed), and the tree’s context menu has **Upload to Server**. Each project has its own settings."
+          }
+        }
+      }
+    },
+    "En **Editor › Comparar** puedes ver las diferencias del archivo actual con la versión guardada en disco, con la del último commit de git o con otro archivo. Desde el árbol, el menú contextual ofrece **Comparar con** el archivo abierto, o **Marcar para comparar** y después elegir el segundo archivo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In **Editor › Compare** you can see the differences between the current file and the version saved on disk, the one in the last git commit, or another file. In the tree, the context menu offers **Compare with** the open file, or **Mark for Comparison** and then pick the second file."
+          }
+        }
+      }
+    },
+    "En conflicto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicted"
+          }
+        }
+      }
+    },
+    "En el archivo actual" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the Current File"
+          }
+        }
+      }
+    },
+    "En todo el proyecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Across the Whole Project"
+          }
+        }
+      }
+    },
+    "En «%@»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In “%@”"
+          }
+        }
+      }
+    },
+    "Error de sintaxis JavaScript" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JavaScript syntax error"
+          }
+        }
+      }
+    },
+    "Error de sintaxis PHP" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PHP syntax error"
+          }
+        }
+      }
+    },
+    "Error desconocido." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown error."
+          }
+        }
+      }
+    },
+    "Escribe el principio de una palabra y pulsa **Esc** (o **⌥Esc**). Órbita propone palabras del propio archivo y funciones habituales del lenguaje (PHP, JavaScript, CSS, HTML, SQL…)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the start of a word and press **Esc** (or **⌥Esc**). Órbita suggests words from the file itself and common functions of the language (PHP, JavaScript, CSS, HTML, SQL…)."
+          }
+        }
+      }
+    },
+    "Escribe en varios sitios a la vez. Todo lo que tecleas, borras o pegas se aplica en cada cursor, y se deshace de una sola vez con **⌘Z**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type in several places at once. Everything you type, delete or paste is applied at every cursor, and undone in one go with **⌘Z**."
+          }
+        }
+      }
+    },
+    "Escribe más rápido" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type Faster"
+          }
+        }
+      }
+    },
+    "Escribe para buscar en todos los archivos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type to search all files"
+          }
+        }
+      }
+    },
+    "Escribe parte del nombre: «wsp» encuentra «Workspace.swift»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type part of the name: “wsp” finds “Workspace.swift”."
+          }
+        }
+      }
+    },
+    "Escribe un comando…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a command…"
+          }
+        }
+      }
+    },
+    "Escribe un número entre 1 y %lld." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number between 1 and %lld."
+          }
+        }
+      }
+    },
+    "Escribir" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typing"
+          }
+        }
+      }
+    },
+    "Espacios" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces"
+          }
+        }
+      }
+    },
+    "Espacios: %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces: %lld"
+          }
+        }
+      }
+    },
+    "Estructura" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Structure"
+          }
+        }
+      }
+    },
+    "Exporta el resultado de la consulta a CSV" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exports the query result to CSV"
+          }
+        }
+      }
+    },
+    "Exporta la tabla completa a CSV" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exports the whole table to CSV"
+          }
+        }
+      }
+    },
+    "Exportadas %lld filas a %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exported %1$lld rows to %2$@"
+          }
+        }
+      }
+    },
+    "Exportar CSV" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export CSV"
+          }
+        }
+      }
+    },
+    "Expresión regular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular expression"
+          }
+        }
+      }
+    },
+    "FTP y FTPS funcionan con el curl de macOS." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FTP and FTPS work with the macOS curl."
+          }
+        }
+      }
+    },
+    "FTPS (FTP con TLS)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FTPS (FTP with TLS)"
+          }
+        }
+      }
+    },
+    "Fila añadida al final" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Row added at the end"
+          }
+        }
+      }
+    },
+    "Fondo de cuadros para ver la transparencia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checkerboard background to see transparency"
+          }
+        }
+      }
+    },
+    "Formateando…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatting…"
+          }
+        }
+      }
+    },
+    "Formatear HTML, CSS, JavaScript, Markdown…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatting HTML, CSS, JavaScript, Markdown…"
+          }
+        }
+      }
+    },
+    "Formatear documento" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format Document"
+          }
+        }
+      }
+    },
+    "Fuente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font"
+          }
+        }
+      }
+    },
+    "Fuente y tamaño del texto (cualquier fuente monoespaciada instalada)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text font and size (any installed monospaced font)."
+          }
+        }
+      }
+    },
+    "General" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        }
+      }
+    },
+    "Gestionar la lista de carpetas recientes y volver a ver la bienvenida." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage the list of recent folders and see the welcome again."
+          }
+        }
+      }
+    },
+    "Guarda el archivo para verlo aquí." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the file to see it here."
+          }
+        }
+      }
+    },
+    "Guardar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "Guardar todo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save All"
+          }
+        }
+      }
+    },
+    "Haz clic con el botón derecho sobre cualquier elemento del árbol:" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click any item in the tree:"
+          }
+        }
+      }
+    },
+    "Haz clic en un archivo para abrirlo en una pestaña." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a file to open it in a tab."
+          }
+        }
+      }
+    },
+    "Haz clic en un resultado para abrir el archivo en esa línea." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a result to open the file at that line."
+          }
+        }
+      }
+    },
+    "Hazlo tuyo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make It Yours"
+          }
+        }
+      }
+    },
+    "Herramientas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
+          }
+        }
+      }
+    },
+    "Herramientas detectadas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detected Tools"
+          }
+        }
+      }
+    },
+    "Idioma" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "Idioma de la interfaz" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface language"
+          }
+        }
+      }
+    },
+    "Idioma de la interfaz: español, inglés o el mismo que el sistema (se aplica al reiniciar Órbita)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface language: Spanish, English or the same as the system (applied when Órbita restarts)."
+          }
+        }
+      }
+    },
+    "Igual que el sistema" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as system"
+          }
+        }
+      }
+    },
+    "Instalar el comando «orbita» en la Terminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install the “orbita” Command in Terminal"
+          }
+        }
+      }
+    },
+    "Instalar el comando «orbita»…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install the “orbita” Command…"
+          }
+        }
+      }
+    },
+    "Instalar…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install…"
+          }
+        }
+      }
+    },
+    "Instálalo con «xcode-select --install»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install it with “xcode-select --install”."
+          }
+        }
+      }
+    },
+    "Integraciones" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integrations"
+          }
+        }
+      }
+    },
+    "Intercambiar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap"
+          }
+        }
+      }
+    },
+    "Intercambiar izquierda y derecha" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap left and right"
+          }
+        }
+      }
+    },
+    "Ir" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
+          }
+        }
+      }
+    },
+    "Ir a la línea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Line"
+          }
+        }
+      }
+    },
+    "Ir a la línea…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Line…"
+          }
+        }
+      }
+    },
+    "JSON no válido" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid JSON"
+          }
+        }
+      }
+    },
+    "Junto a los números de línea aparece una flecha en las líneas que abren un bloque (**{**, **[** o **(**). Haz clic para plegarlo; en su lugar verás **⋯**, y al pulsarlo se despliega. También se despliega solo si el cursor entra en el bloque." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next to the line numbers, an arrow appears on lines that open a block (**{**, **[** or **(**). Click it to fold the block; you’ll see **⋯** in its place, and clicking that unfolds it. It also unfolds on its own if the cursor moves into the block."
+          }
+        }
+      }
+    },
+    "La barra de estado muestra la línea y columna, la sangría, la codificación y el lenguaje. Haz clic en el lenguaje para cambiar el resaltado a mano. Órbita conserva la codificación original al guardar (UTF-8 o Windows-1252)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The status bar shows the line and column, indentation, encoding and language. Click the language to change the highlighting manually. Órbita keeps the original encoding when saving (UTF-8 or Windows-1252)."
+          }
+        }
+      }
+    },
+    "La barra lateral" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Sidebar"
+          }
+        }
+      }
+    },
+    "La carpeta del proyecto se corresponde con la carpeta remota: «css/estilo.css» se sube a «%@». La contraseña se guarda en el Llavero de macOS." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project folder maps to the remote folder: “css/estilo.css” is uploaded to “%@”. The password is stored in the macOS Keychain."
+          }
+        }
+      }
+    },
+    "La expresión regular no es válida" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The regular expression isn’t valid"
+          }
+        }
+      }
+    },
+    "La expresión regular no es válida." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The regular expression isn’t valid."
+          }
+        }
+      }
+    },
+    "La línea del cursor se resalta y su número aparece más marcado." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cursor’s line is highlighted and its number stands out."
+          }
+        }
+      }
+    },
+    "La terminal, git, PHP o Prettier no funcionan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Terminal, git, PHP or Prettier Don’t Work"
+          }
+        }
+      }
+    },
+    "La ventana **Comparar** muestra las dos versiones lado a lado: en verde lo añadido, en rojo lo quitado y en naranja las líneas modificadas, con la parte exacta que cambia resaltada." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The **Compare** window shows both versions side by side: additions in green, removals in red and modified lines in orange, with the exact part that changed highlighted."
+          }
+        }
+      }
+    },
+    "La vista previa funciona con archivos HTML, PHP, Markdown e imágenes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview works with HTML, PHP, Markdown and image files."
+          }
+        }
+      }
+    },
+    "Las **imágenes** también se ven en la vista previa. Además, al abrirlas en una pestaña tienes un visor con zoom, tamaño real y fondo de cuadros para la transparencia." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Images** show in the preview too. And when you open one in a tab, you get a viewer with zoom, actual size and a checkerboard background for transparency."
+          }
+        }
+      }
+    },
+    "Las carpetas recientes aparecen en la pantalla de inicio y en **Archivo › Abrir reciente**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent folders appear on the start screen and in **File › Open Recent**."
+          }
+        }
+      }
+    },
+    "Las flechas saltan de un cambio a otro, y **Solo cambios** oculta lo que es igual (deja tres líneas de contexto)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The arrows jump from one change to the next, and **Changes Only** hides what’s unchanged (keeping three lines of context)."
+          }
+        }
+      }
+    },
+    "Lenguaje y codificación" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language and Encoding"
+          }
+        }
+      }
+    },
+    "Lenguaje: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language: %@"
+          }
+        }
+      }
+    },
+    "Lenguajes compatibles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supported Languages"
+          }
+        }
+      }
+    },
+    "Lenguajes con resaltado de sintaxis y sus extensiones." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Languages with syntax highlighting and their extensions."
+          }
+        }
+      }
+    },
+    "Leyendo la versión de git…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the git version…"
+          }
+        }
+      }
+    },
+    "Lo esencial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Essentials"
+          }
+        }
+      }
+    },
+    "Los archivos **Markdown** se muestran con formato (títulos, listas, tablas, código, imágenes…) y se actualizan mientras escribes, sin guardar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Markdown** files are shown formatted (headings, lists, tables, code, images…) and update as you type, without saving."
+          }
+        }
+      }
+    },
+    "Los archivos .sqlite, .sqlite3 y .db se abren en un explorador: lista de tablas a la izquierda, consulta SQL arriba (**⌘↩** para ejecutarla) y resultados debajo. Ojo: los cambios se aplican directamente sobre el archivo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ".sqlite, .sqlite3 and .db files open in a browser: the list of tables on the left, an SQL query at the top (**⌘↩** to run it) and the results below. Careful: changes are applied directly to the file."
+          }
+        }
+      }
+    },
+    "Los archivos nuevos creados desde fuera aparecen en el árbol al pulsar **⇧⌘R** o el botón de actualizar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New files created outside appear in the tree when you press **⇧⌘R** or the refresh button."
+          }
+        }
+      }
+    },
+    "Los archivos ocultos (los que empiezan por punto) se pueden mostrar en **Ajustes › General**. **.htaccess**, **.env** y **.gitignore** se muestran siempre." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden files (the ones starting with a dot) can be shown in **Settings › General**. **.htaccess**, **.env** and **.gitignore** are always shown."
+          }
+        }
+      }
+    },
+    "Los caracteres se ven raros" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Characters Look Wrong"
+          }
+        }
+      }
+    },
+    "Los dos textos son idénticos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both texts are identical"
+          }
+        }
+      }
+    },
+    "Los resultados de una consulta escrita a mano son de solo lectura." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Results of a hand-written query are read-only."
+          }
+        }
+      }
+    },
+    "Lín %lld, Col %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ln %1$lld, Col %2$lld"
+          }
+        }
+      }
+    },
+    "Línea %lld: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Líneas añadidas, eliminadas y modificadas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lines added, removed and modified"
+          }
+        }
+      }
+    },
+    "Marcar para comparar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark for Comparison"
+          }
+        }
+      }
+    },
+    "Menú Editor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor Menu"
+          }
+        }
+      }
+    },
+    "Minimapa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimap"
+          }
+        }
+      }
+    },
+    "Minimapa y ruta del archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimap and File Path"
+          }
+        }
+      }
+    },
+    "Modificado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modified"
+          }
+        }
+      }
+    },
+    "Modo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode"
+          }
+        }
+      }
+    },
+    "Monoespaciada del sistema" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System monospaced"
+          }
+        }
+      }
+    },
+    "Mostrar archivos ocultos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show hidden files"
+          }
+        }
+      }
+    },
+    "Mostrar archivos ocultos en el árbol." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show hidden files in the tree."
+          }
+        }
+      }
+    },
+    "Mostrar en Finder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "Mostrar la ruta del archivo encima del editor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the file path above the editor"
+          }
+        }
+      }
+    },
+    "Mostrar minimapa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Minimap"
+          }
+        }
+      }
+    },
+    "Mostrar números de línea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show line numbers"
+          }
+        }
+      }
+    },
+    "Mostrar reemplazar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Replace"
+          }
+        }
+      }
+    },
+    "Mostrar ruta del archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show File Path"
+          }
+        }
+      }
+    },
+    "Mostrar terminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Terminal"
+          }
+        }
+      }
+    },
+    "Mostrar u ocultar la terminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or Hide Terminal"
+          }
+        }
+      }
+    },
+    "Mostrar u ocultar la vista previa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or Hide Preview"
+          }
+        }
+      }
+    },
+    "Mostrar vista previa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Preview"
+          }
+        }
+      }
+    },
+    "Mover a la papelera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        }
+      }
+    },
+    "Mover línea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Line"
+          }
+        }
+      }
+    },
+    "Mover línea abajo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Line Down"
+          }
+        }
+      }
+    },
+    "Mover línea arriba" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Line Up"
+          }
+        }
+      }
+    },
+    "Muestra el árbol de la carpeta abierta. Las carpetas se cargan al desplegarlas, así que incluso los proyectos grandes abren al instante." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the tree of the open folder. Folders load when you expand them, so even large projects open instantly."
+          }
+        }
+      }
+    },
+    "Muestra qué herramientas externas encuentra Órbita (git, PHP, Node.js, Prettier, curl con SFTP) y cómo instalar las que faltan. Desde aquí también se instala el comando `orbita`." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows which external tools Órbita finds (git, PHP, Node.js, Prettier, curl with SFTP) and how to install the missing ones. The `orbita` command is also installed from here."
+          }
+        }
+      }
+    },
+    "Multicursor y plegado" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiple Cursors and Folding"
+          }
+        }
+      }
+    },
+    "Más tarde" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        }
+      }
+    },
+    "Nada que comparar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to Compare"
+          }
+        }
+      }
+    },
+    "Nativo para Apple Silicon. Sin navegador ni Electron por debajo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native on Apple Silicon. No browser or Electron underneath."
+          }
+        }
+      }
+    },
+    "Ninguna carpeta abierta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Folder Open"
+          }
+        }
+      }
+    },
+    "Ningún comando coincide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching commands"
+          }
+        }
+      }
+    },
+    "No guardar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t Save"
+          }
+        }
+      }
+    },
+    "No hay archivos en la carpeta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no files in the folder"
+          }
+        }
+      }
+    },
+    "No hay formateador para %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no formatter for %@."
+          }
+        }
+      }
+    },
+    "No hay versión de git para «%@»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no git version of “%@”."
+          }
+        }
+      }
+    },
+    "No instalado · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not installed · %@"
+          }
+        }
+      }
+    },
+    "No se encuentra curl." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "curl can’t be found."
+          }
+        }
+      }
+    },
+    "No se encuentra git." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "git can’t be found."
+          }
+        }
+      }
+    },
+    "No se ha podido arrancar el servidor PHP." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t start the PHP server."
+          }
+        }
+      }
+    },
+    "No se ha podido crear el archivo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t create the file."
+          }
+        }
+      }
+    },
+    "No se ha podido crear la carpeta." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t create the folder."
+          }
+        }
+      }
+    },
+    "No se ha podido ejecutar Prettier." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t run Prettier."
+          }
+        }
+      }
+    },
+    "No se ha podido ejecutar curl." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t run curl."
+          }
+        }
+      }
+    },
+    "No se ha podido formatear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t format"
+          }
+        }
+      }
+    },
+    "No se ha podido guardar «%@»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save “%@”"
+          }
+        }
+      }
+    },
+    "No se ha podido instalar el comando «orbita»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t install the “orbita” command."
+          }
+        }
+      }
+    },
+    "No se ha podido leer el archivo: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read the file: %@"
+          }
+        }
+      }
+    },
+    "No se ha podido mover a la papelera." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t move to the Trash."
+          }
+        }
+      }
+    },
+    "No se ha podido preparar el comando." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t prepare the command."
+          }
+        }
+      }
+    },
+    "No se ha podido renombrar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t rename."
+          }
+        }
+      }
+    },
+    "No se ha podido subir «%@»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t upload “%@”"
+          }
+        }
+      }
+    },
+    "No se han podido modificar: %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t modify: %@."
+          }
+        }
+      }
+    },
+    "No se puede abrir la base de datos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The database can’t be opened."
+          }
+        }
+      }
+    },
+    "No se puede comparar con ese archivo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t compare with that file."
+          }
+        }
+      }
+    },
+    "No se puede leer la versión guardada de «%@»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t read the saved version of “%@”."
+          }
+        }
+      }
+    },
+    "No se puede mostrar esta imagen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image can’t be displayed"
+          }
+        }
+      }
+    },
+    "No se pueden comparar estos archivos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These files can’t be compared."
+          }
+        }
+      }
+    },
+    "No veo un archivo nuevo en el árbol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I Can’t See a New File in the Tree"
+          }
+        }
+      }
+    },
+    "Nocturno" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nocturne"
+          }
+        }
+      }
+    },
+    "Nueva carpeta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Folder"
+          }
+        }
+      }
+    },
+    "Nueva carpeta en la raíz" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Folder at Root"
+          }
+        }
+      }
+    },
+    "Nueva carpeta…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Folder…"
+          }
+        }
+      }
+    },
+    "Nuevo (sin seguimiento)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New (untracked)"
+          }
+        }
+      }
+    },
+    "Nuevo archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New File"
+          }
+        }
+      }
+    },
+    "Nuevo archivo (⌘N)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New File (⌘N)"
+          }
+        }
+      }
+    },
+    "Nuevo archivo en la raíz" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New File at Root"
+          }
+        }
+      }
+    },
+    "Nuevo archivo…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New File…"
+          }
+        }
+      }
+    },
+    "Nuevo nombre para «%@»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New name for “%@”"
+          }
+        }
+      }
+    },
+    "Ocultar la terminal (⌃`)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the terminal (⌃`)"
+          }
+        }
+      }
+    },
+    "Ocultar minimapa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Minimap"
+          }
+        }
+      }
+    },
+    "Ocultar reemplazar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Replace"
+          }
+        }
+      }
+    },
+    "Ocultar ruta del archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide File Path"
+          }
+        }
+      }
+    },
+    "Ocultar terminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Terminal"
+          }
+        }
+      }
+    },
+    "Ocultar vista previa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Preview"
+          }
+        }
+      }
+    },
+    "Oscuro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        }
+      }
+    },
+    "PHP, JavaScript, HTML, CSS, Swift, Kotlin, Python, SQL y más." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PHP, JavaScript, HTML, CSS, Swift, Kotlin, Python, SQL and more."
+          }
+        }
+      }
+    },
+    "Paleta de comandos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command Palette"
+          }
+        }
+      }
+    },
+    "Paleta de comandos…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command Palette…"
+          }
+        }
+      }
+    },
+    "Para SFTP hace falta el curl de Homebrew: `brew install curl`." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SFTP needs Homebrew’s curl: `brew install curl`."
+          }
+        }
+      }
+    },
+    "Para crear, renombrar o mover archivos a la papelera." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To create, rename or move files to the Trash."
+          }
+        }
+      }
+    },
+    "Para formatear %@ hace falta Prettier. Instálalo con «npm install -g prettier» (o «brew install prettier») y vuelve a probar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatting %@ requires Prettier. Install it with “npm install -g prettier” (or “brew install prettier”) and try again."
+          }
+        }
+      }
+    },
+    "Para ver archivos PHP hace falta tener PHP instalado (por ejemplo, «brew install php»)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previewing PHP files requires PHP to be installed (for example, “brew install php”)."
+          }
+        }
+      }
+    },
+    "Parece un archivo binario y no se puede editar como texto." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It looks like a binary file and can’t be edited as text."
+          }
+        }
+      }
+    },
+    "Personaliza el editor, la apariencia y el comportamiento." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize the editor, appearance and behavior."
+          }
+        }
+      }
+    },
+    "Pestaña anterior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Tab"
+          }
+        }
+      }
+    },
+    "Pestaña siguiente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Tab"
+          }
+        }
+      }
+    },
+    "Pestañas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs"
+          }
+        }
+      }
+    },
+    "Pestañas que se recuerdan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs That Are Remembered"
+          }
+        }
+      }
+    },
+    "Pestañas, sangría, comentarios y otras ayudas al escribir." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs, indentation, comments and other typing aids."
+          }
+        }
+      }
+    },
+    "Plegar bloque" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold Block"
+          }
+        }
+      }
+    },
+    "Plegar código" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code Folding"
+          }
+        }
+      }
+    },
+    "Plegar o desplegar el bloque" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold or Unfold Block"
+          }
+        }
+      }
+    },
+    "Plegar o desplegar todo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold or Unfold All"
+          }
+        }
+      }
+    },
+    "Plegar todo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold All"
+          }
+        }
+      }
+    },
+    "Podrás recuperarlo desde la papelera del Finder." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can recover it from the Trash in the Finder."
+          }
+        }
+      }
+    },
+    "Por defecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        }
+      }
+    },
+    "Prettier ha fallado." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prettier failed."
+          }
+        }
+      }
+    },
+    "Primeros pasos" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting Started"
+          }
+        }
+      }
+    },
+    "Probar conexión" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test Connection"
+          }
+        }
+      }
+    },
+    "Protocolo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protocol"
+          }
+        }
+      }
+    },
+    "Puerto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port"
+          }
+        }
+      }
+    },
+    "Pulsa **⇧⌘R** o el botón de actualizar de la cabecera. Si empieza por punto, activa **Mostrar archivos ocultos** en Ajustes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press **⇧⌘R** or the refresh button in the header. If its name starts with a dot, turn on **Show hidden files** in Settings."
+          }
+        }
+      }
+    },
+    "Pulsa **⌘O** o el botón **Abrir carpeta** y elige la carpeta raíz de tu proyecto. Aparecerá en la barra lateral con todos sus archivos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press **⌘O** or the **Open Folder** button and choose your project’s root folder. It appears in the sidebar with all its files."
+          }
+        }
+      }
+    },
+    "Pulsa la flecha a la izquierda del campo de búsqueda para mostrar **Reemplazar por** y luego **Reemplazar todo**. Órbita pide confirmación, se salta los archivos abiertos con cambios sin guardar y respeta la codificación de cada archivo. En modo expresión regular puedes usar **$1**, **$2**… En los archivos abiertos se puede deshacer con **⌘Z**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the arrow to the left of the search field to show **Replace with**, then **Replace All**. Órbita asks for confirmation, skips open files with unsaved changes and keeps each file’s encoding. In regular expression mode you can use **$1**, **$2**… In open files you can undo it with **⌘Z**."
+          }
+        }
+      }
+    },
+    "Qué es Órbita y cómo empezar a trabajar en un proyecto." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Órbita is and how to start working on a project."
+          }
+        }
+      }
+    },
+    "Qué hacer si algo no funciona como esperas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to do if something doesn’t work as expected."
+          }
+        }
+      }
+    },
+    "Rama actual · %lld archivos con cambios" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current branch · %lld changed files"
+          }
+        }
+      }
+    },
+    "Rama actual, sin cambios" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current branch, no changes"
+          }
+        }
+      }
+    },
+    "Rama, cambios en el árbol y marcas del margen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branch, changes in the tree and gutter marks"
+          }
+        }
+      }
+    },
+    "Reabrir la última carpeta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen the last folder"
+          }
+        }
+      }
+    },
+    "Reabrir la última carpeta y restaurar las pestañas al iniciar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen the last folder and restore tabs at launch."
+          }
+        }
+      }
+    },
+    "Recargar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload"
+          }
+        }
+      }
+    },
+    "Recargar archivos modificados fuera de Órbita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload files changed outside Órbita"
+          }
+        }
+      }
+    },
+    "Recargar los archivos modificados fuera de Órbita." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload files changed outside Órbita."
+          }
+        }
+      }
+    },
+    "Recientes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        }
+      }
+    },
+    "Reducir sangría" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrease Indent"
+          }
+        }
+      }
+    },
+    "Reducir texto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller Text"
+          }
+        }
+      }
+    },
+    "Reemplazar en el proyecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace in Project"
+          }
+        }
+      }
+    },
+    "Reemplazar en todos los archivos encontrados" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace in all files found"
+          }
+        }
+      }
+    },
+    "Reemplazar por" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with"
+          }
+        }
+      }
+    },
+    "Reemplazar por ($1, $2…)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with ($1, $2…)"
+          }
+        }
+      }
+    },
+    "Reemplazar todo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace All"
+          }
+        }
+      }
+    },
+    "Reiniciar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart"
+          }
+        }
+      }
+    },
+    "Reiniciar la terminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart the terminal"
+          }
+        }
+      }
+    },
+    "Reinstalar el comando «orbita»…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinstall the “orbita” Command…"
+          }
+        }
+      }
+    },
+    "Reinstalar…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinstall…"
+          }
+        }
+      }
+    },
+    "Renombrar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "Renombrar…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename…"
+          }
+        }
+      }
+    },
+    "Resaltado para tus lenguajes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlighting for Your Languages"
+          }
+        }
+      }
+    },
+    "Resaltar la línea actual" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlight the current line"
+          }
+        }
+      }
+    },
+    "Restablecer los valores del editor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Editor Settings"
+          }
+        }
+      }
+    },
+    "Restaurar las pestañas abiertas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore open tabs"
+          }
+        }
+      }
+    },
+    "Resultado de consulta (solo lectura)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Query result (read-only)"
+          }
+        }
+      }
+    },
+    "Resultados al momento, agrupados por archivo y con la línea exacta." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instant results, grouped by file, with the exact line."
+          }
+        }
+      }
+    },
+    "Ruta del archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File Path"
+          }
+        }
+      }
+    },
+    "Rápido de verdad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Truly Fast"
+          }
+        }
+      }
+    },
+    "SFTP necesita el curl de Homebrew («brew install curl»); el de macOS no lo incluye." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SFTP needs Homebrew’s curl (“brew install curl”); the macOS one doesn’t include it."
+          }
+        }
+      }
+    },
+    "Salta a cualquier archivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jump to Any File"
+          }
+        }
+      }
+    },
+    "Saltados por tener cambios sin guardar: %@.\n" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skipped because of unsaved changes: %@.\n"
+          }
+        }
+      }
+    },
+    "Saltar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "Sangría" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indentation"
+          }
+        }
+      }
+    },
+    "Sangría por defecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default Indentation"
+          }
+        }
+      }
+    },
+    "Se adapta al sistema o al modo que prefieras." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follows the system, or the mode you prefer."
+          }
+        }
+      }
+    },
+    "Se aplica a archivos nuevos o sin sangría. En el resto, Órbita detecta si usan tabuladores o espacios." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to new or unindented files. For the rest, Órbita detects whether they use tabs or spaces."
+          }
+        }
+      }
+    },
+    "Se borran de la base de datos y no se puede deshacer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They’re deleted from the database and this can’t be undone."
+          }
+        }
+      }
+    },
+    "Se cambiará «%@» por «%@». Los archivos abiertos con cambios sin guardar se saltarán. Puedes deshacerlo en cada archivo abierto con ⌘Z." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” will be replaced with “%2$@”. Open files with unsaved changes will be skipped. You can undo it in each open file with ⌘Z."
+          }
+        }
+      }
+    },
+    "Se ocultan automáticamente **.git**, **node_modules**, **.DS_Store** y otras carpetas de herramientas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**.git**, **node_modules**, **.DS_Store** and other tool folders are hidden automatically."
+          }
+        }
+      }
+    },
+    "Se omiten los archivos binarios y los de más de 2 MB. Como máximo se muestran 5.000 resultados." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary files and files over 2 MB are skipped. At most 5,000 results are shown."
+          }
+        }
+      }
+    },
+    "Selecciona un archivo, no una carpeta." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a file, not a folder."
+          }
+        }
+      }
+    },
+    "Seleccionar la siguiente coincidencia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Next Occurrence"
+          }
+        }
+      }
+    },
+    "Seleccionar siguiente coincidencia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Next Occurrence"
+          }
+        }
+      }
+    },
+    "Seleccionar siguiente coincidencia (multicursor)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Next Occurrence (Multiple Cursors)"
+          }
+        }
+      }
+    },
+    "Seleccionar todas las coincidencias" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select All Occurrences"
+          }
+        }
+      }
+    },
+    "Selección en columna" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column Selection"
+          }
+        }
+      }
+    },
+    "Servidor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server"
+          }
+        }
+      }
+    },
+    "Servidor para «%@»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server for “%@”"
+          }
+        }
+      }
+    },
+    "Si la carpeta es un repositorio, la barra de estado muestra la rama y el número de archivos con cambios. En el árbol verás una letra junto a cada archivo cambiado y un punto en las carpetas que los contienen. En el margen del editor aparecen barras verdes (líneas nuevas), azules (modificadas) y un triángulo rojo (líneas borradas)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the folder is a repository, the status bar shows the branch and the number of changed files. In the tree you’ll see a letter next to each changed file and a dot on the folders that contain them. The editor gutter shows green bars (new lines), blue bars (modified lines) and a red triangle (deleted lines)."
+          }
+        }
+      }
+    },
+    "Si modificas un archivo abierto desde otro programa (por ejemplo con git), Órbita lo recarga al volver a la app, siempre que no tengas cambios sin guardar en esa pestaña." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you change an open file from another program (for example with git), Órbita reloads it when you return to the app, as long as that tab has no unsaved changes."
+          }
+        }
+      }
+    },
+    "Si no los guardas, se perderán." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes will be lost if you don’t save them."
+          }
+        }
+      }
+    },
+    "Si un archivo no es UTF-8, Órbita lo intenta abrir como Windows-1252. La codificación detectada aparece en la barra de estado." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a file isn’t UTF-8, Órbita tries to open it as Windows-1252. The detected encoding appears in the status bar."
+          }
+        }
+      }
+    },
+    "Siguiente" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "Siguiente coincidencia" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Match"
+          }
+        }
+      }
+    },
+    "Sin resultados" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Results"
+          }
+        }
+      }
+    },
+    "Sin título" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled"
+          }
+        }
+      }
+    },
+    "Sin título.txt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled.txt"
+          }
+        }
+      }
+    },
+    "Solarized claro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized Light"
+          }
+        }
+      }
+    },
+    "Solarized oscuro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized Dark"
+          }
+        }
+      }
+    },
+    "Solo cambios" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes Only"
+          }
+        }
+      }
+    },
+    "Solo se comparan archivos de texto de hasta 20 MB." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only text files up to 20 MB can be compared."
+          }
+        }
+      }
+    },
+    "Solo se pueden subir archivos sueltos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only individual files can be uploaded."
+          }
+        }
+      }
+    },
+    "Solución de problemas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troubleshooting"
+          }
+        }
+      }
+    },
+    "Subiendo «%@» a %@…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading “%1$@” to %2$@…"
+          }
+        }
+      }
+    },
+    "Subir al servidor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upload to Server"
+          }
+        }
+      }
+    },
+    "Subir al servidor (FTP / SFTP)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading to a Server (FTP / SFTP)"
+          }
+        }
+      }
+    },
+    "Subir archivo actual al servidor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upload Current File to Server"
+          }
+        }
+      }
+    },
+    "Subir archivos por SFTP (FTP funciona con el de macOS)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading files via SFTP (FTP works with the macOS one)"
+          }
+        }
+      }
+    },
+    "Subir el archivo al servidor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upload File to Server"
+          }
+        }
+      }
+    },
+    "Tabla · %lld filas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table · %lld rows"
+          }
+        }
+      }
+    },
+    "Tablas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tables"
+          }
+        }
+      }
+    },
+    "Tabuladores" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs"
+          }
+        }
+      }
+    },
+    "Tamaño" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "Tamaño de texto por defecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default Text Size"
+          }
+        }
+      }
+    },
+    "Tamaño del texto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text Size"
+          }
+        }
+      }
+    },
+    "Tamaño real" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual Size"
+          }
+        }
+      }
+    },
+    "Te damos la bienvenida a Órbita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to Órbita"
+          }
+        }
+      }
+    },
+    "Tema del editor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor Theme"
+          }
+        }
+      }
+    },
+    "Tema: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme: %@"
+          }
+        }
+      }
+    },
+    "Terminal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "Terminal (⌃`)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal (⌃`)"
+          }
+        }
+      }
+    },
+    "Terminal integrada" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in Terminal"
+          }
+        }
+      }
+    },
+    "Terminal, git, vista previa, SQLite, despliegue, formateo y más." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal, git, preview, SQLite, deployment, formatting and more."
+          }
+        }
+      }
+    },
+    "Texto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
+    "Texto plano" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Text"
+          }
+        }
+      }
+    },
+    "Tipo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
+    "Todas las combinaciones de teclas de Órbita." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every key combination in Órbita."
+          }
+        }
+      }
+    },
+    "Todavía no has abierto ninguna carpeta." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven’t opened any folders yet."
+          }
+        }
+      }
+    },
+    "Un archivo se abre como «binario»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A File Opens as “Binary”"
+          }
+        }
+      }
+    },
+    "Un atajo no funciona" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Shortcut Doesn’t Work"
+          }
+        }
+      }
+    },
+    "Un editor de código nativo para macOS: ligero, rápido y hecho para trabajar con carpetas de proyecto." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A native code editor for macOS: lightweight, fast and made for working with project folders."
+          }
+        }
+      }
+    },
+    "Un punto en la pestaña indica que hay cambios sin guardar. Guarda con **⌘S** o todas las pestañas a la vez con **⌥⌘S**. Si cierras una pestaña o la app con cambios pendientes, Órbita te preguntará antes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dot on a tab means it has unsaved changes. Save with **⌘S**, or every tab at once with **⌥⌘S**. If you close a tab or the app with pending changes, Órbita asks first."
+          }
+        }
+      }
+    },
+    "Usa Editor › Comparar, o «Comparar con…» en el menú contextual del árbol." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Editor › Compare, or “Compare with…” in the tree’s context menu."
+          }
+        }
+      }
+    },
+    "Usar selección para buscar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Selection for Find"
+          }
+        }
+      }
+    },
+    "Usar tabuladores por defecto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use tabs by default"
+          }
+        }
+      }
+    },
+    "Usuario" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User"
+          }
+        }
+      }
+    },
+    "Varios cursores" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiple Cursors"
+          }
+        }
+      }
+    },
+    "Vista" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "Vista previa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
+    "Vista previa (⇧⌘V)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview (⇧⌘V)"
+          }
+        }
+      }
+    },
+    "Vista · %lld filas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View · %lld rows"
+          }
+        }
+      }
+    },
+    "Visualización" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "Volver a comprobar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Again"
+          }
+        }
+      }
+    },
+    "Volver a la configuración inicial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Going Back to the Initial Settings"
+          }
+        }
+      }
+    },
+    "Volver a mostrar la bienvenida" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the Welcome Again"
+          }
+        }
+      }
+    },
+    "Volver a un solo cursor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to a Single Cursor"
+          }
+        }
+      }
+    },
+    "Ya existe un elemento llamado «%@»." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An item named “%@” already exists."
+          }
+        }
+      }
+    },
+    "`⌘\\` (o **Visualización › Editor dividido**) abre un segundo panel a la derecha. Puedes ver dos partes del mismo archivo a la vez, o elegir otro archivo abierto en el menú de la cabecera del panel. Los dos paneles comparten el texto y el deshacer, y los comandos del menú Editor actúan sobre el panel donde está el cursor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`⌘\\` (or **View › Split Editor**) opens a second pane on the right. You can see two parts of the same file at once, or pick another open file from the menu in the pane’s header. Both panes share the text and undo, and Editor menu commands act on the pane with the cursor."
+          }
+        }
+      }
+    },
+    "ajustada" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fit"
+          }
+        }
+      }
+    },
+    "curl con SFTP" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "curl with SFTP"
+          }
+        }
+      }
+    },
+    "ftp.midominio.com" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ftp.mydomain.com"
+          }
+        }
+      }
+    },
+    "if (orbita.listo) {\n    empezar()\n}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "if (orbita.ready) {\n    start()\n}"
+          }
+        }
+      }
+    },
+    "nueva carpeta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "new folder"
+          }
+        }
+      }
+    },
+    "«%@» marcado: elige otro archivo y pulsa «Comparar con…»" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” marked: choose another file and click “Compare with…”"
+          }
+        }
+      }
+    },
+    "«%@» subido a %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” uploaded to %2$@"
+          }
+        }
+      }
+    },
+    "«Órbita (automático)» se adapta al modo claro y al oscuro. Los demás temas usan siempre sus propios colores. El color de acento es el que tengas elegido en los Ajustes del Sistema." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Órbita (automatic)” adapts to light and dark mode. The other themes always use their own colors. The accent color is the one chosen in System Settings."
+          }
+        }
+      }
+    },
+    "¿Eliminar la fila seleccionada?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the selected row?"
+          }
+        }
+      }
+    },
+    "¿Eliminar las %lld filas seleccionadas?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the %lld selected rows?"
+          }
+        }
+      }
+    },
+    "¿Mover «%@» a la papelera?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move “%@” to the Trash?"
+          }
+        }
+      }
+    },
+    "¿Quieres guardar los cambios de «%@»?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to save the changes to “%@”?"
+          }
+        }
+      }
+    },
+    "¿Quieres reiniciar Órbita ahora? Se te pedirá guardar los cambios pendientes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to restart Órbita now? You’ll be asked to save any pending changes."
+          }
+        }
+      }
+    },
+    "¿Reemplazar %lld coincidencias en %lld archivos?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace %1$lld matches in %2$lld files?"
+          }
+        }
+      }
+    },
+    "Índices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexes"
+          }
+        }
+      }
+    },
+    "Órbita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita"
+          }
+        }
+      }
+    },
+    "Órbita (automático)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita (automatic)"
+          }
+        }
+      }
+    },
+    "Órbita es un editor de código nativo para macOS, ligero y rápido, pensado para trabajar con carpetas de proyecto: webs en PHP, JavaScript, HTML y CSS, scripts, apps en Swift o Kotlin y archivos de configuración." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita is a lightweight, fast, native code editor for macOS, built for working with project folders: PHP, JavaScript, HTML and CSS websites, scripts, Swift or Kotlin apps and configuration files."
+          }
+        }
+      }
+    },
+    "Órbita no edita archivos con bytes nulos (imágenes, ejecutables) ni archivos de más de 20 MB. Puedes abrirlos con su app predeterminada desde el botón que aparece. Las bases de datos SQLite sí se abren, en el explorador de tablas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita doesn’t edit files containing null bytes (images, executables) or files over 20 MB. You can open them in their default app with the button that appears. SQLite databases do open, in the table browser."
+          }
+        }
+      }
+    },
+    "Órbita reconoce el lenguaje por la extensión del archivo. Los archivos de más de 400.000 caracteres se muestran sin resaltado para que el editor siga siendo fluido." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita recognizes the language from the file extension. Files over 400,000 characters are shown without highlighting so the editor stays smooth."
+          }
+        }
+      }
+    },
+    "Órbita recuerda la última carpeta y las pestañas que tenías abiertas. Puedes desactivarlo en **Ajustes › General**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita remembers the last folder and the tabs you had open. You can turn this off in **Settings › General**."
+          }
+        }
+      }
+    },
+    "Órbita trabaja con carpetas. Ábrela una vez y tendrás todo el proyecto a mano." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita works with folders. Open one once and the whole project is at hand."
+          }
+        }
+      }
+    },
+    "Órbita usa el PATH de tu shell de inicio de sesión. Comprueba en **Ajustes › Integraciones** qué herramientas detecta; si acabas de instalar alguna, pulsa **Volver a comprobar** (o reinicia Órbita)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita uses the PATH from your login shell. Check in **Settings › Integrations** which tools it detects; if you’ve just installed one, click **Check Again** (or restart Órbita)."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

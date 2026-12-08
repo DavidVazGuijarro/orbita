@@ -101,7 +101,7 @@ struct ImageFileView: View {
     private var info: String {
         guard image != nil else { return url.lastPathComponent }
         let bytes = ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
-        let scale = fitToWindow ? "ajustada" : "\(Int((zoom * 100).rounded())) %"
+        let scale = fitToWindow ? String(localized: "ajustada") : "\(Int((zoom * 100).rounded())) %"
         return "\(Int(pixelSize.width)) × \(Int(pixelSize.height)) px · \(bytes) · \(scale)"
     }
 

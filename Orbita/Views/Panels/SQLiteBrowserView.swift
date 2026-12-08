@@ -130,7 +130,7 @@ struct SQLiteBrowserView: View {
         HStack(spacing: 10) {
             Picker("", selection: $mode) {
                 ForEach(Mode.allCases) { mode in
-                    Text(mode.rawValue).tag(mode)
+                    Text(LocalizedStringKey(mode.rawValue)).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
@@ -148,7 +148,7 @@ struct SQLiteBrowserView: View {
                 Button {
                     deleteRows()
                 } label: {
-                    Label("Eliminar", systemImage: "trash")
+                    Label(String(localized: "Eliminar"), systemImage: "trash")
                 }
                 .disabled(selectedRows.isEmpty)
                 .help("Elimina las filas seleccionadas")
@@ -170,7 +170,7 @@ struct SQLiteBrowserView: View {
                 Label("Exportar CSV", systemImage: "square.and.arrow.up")
             }
             .disabled(result.columns.isEmpty && selectedTable == nil)
-            .help(isBrowsingTable ? "Exporta la tabla completa a CSV" : "Exporta el resultado de la consulta a CSV")
+            .help(isBrowsingTable ? String(localized: "Exporta la tabla completa a CSV") : String(localized: "Exporta el resultado de la consulta a CSV"))
         }
         .controlSize(.small)
         .padding(.horizontal, 10)
@@ -186,7 +186,7 @@ struct SQLiteBrowserView: View {
             tables = try opened.tables()
             errorMessage = nil
             if selectedTable == nil { selectedTable = tables.first }
-            statusText = "\(tables.count) tablas"
+            statusText = String(localized: "\(tables.count) tablas")
         } catch {
             database = nil
             tables = []
@@ -211,7 +211,7 @@ struct SQLiteBrowserView: View {
             isBrowsingTable = true
             selectedRows = []
             errorMessage = nil
-            statusText = "\(output.rows.count) filas" + (output.isTruncated ? " (se muestran las primeras 1000)" : "")
+            statusText = String(localized: "\(output.rows.count) filas") + (output.isTruncated ? String(localized: " (se muestran las primeras 1000)") : "")
             if mode == .structure { loadStructure() }
         } catch {
             errorMessage = error.localizedDescription
@@ -224,12 +224,12 @@ struct SQLiteBrowserView: View {
             let output = try database.query(query)
             errorMessage = nil
             if output.columns.isEmpty {
-                statusText = "\(output.changes) filas afectadas"
+                statusText = String(localized: "\(output.changes) filas afectadas")
                 // Puede haber cambiado la estructura o los datos.
                 tables = (try? database.tables()) ?? tables
                 if let selectedTable, tables.contains(selectedTable) {
                     browse(selectedTable)
-                    statusText = "\(output.changes) filas afectadas"
+                    statusText = String(localized: "\(output.changes) filas afectadas")
                 } else {
                     result = output
                     isBrowsingTable = false
@@ -238,7 +238,7 @@ struct SQLiteBrowserView: View {
                 result = output
                 isBrowsingTable = false
                 selectedRows = []
-                statusText = "\(output.rows.count) filas" + (output.isTruncated ? " (se muestran las primeras 1000)" : "")
+                statusText = String(localized: "\(output.rows.count) filas") + (output.isTruncated ? String(localized: " (se muestran las primeras 1000)") : "")
             }
         } catch {
             errorMessage = error.localizedDescription
@@ -274,7 +274,7 @@ struct SQLiteBrowserView: View {
                 result.rows[row] = freshRow
             }
             errorMessage = nil
-            statusText = "Celda actualizada"
+            statusText = String(localized: "Celda actualizada")
         } catch {
             errorMessage = error.localizedDescription
             // Fuerza a la tabla a mostrar de nuevo el valor anterior.
@@ -287,7 +287,7 @@ struct SQLiteBrowserView: View {
         do {
             try database.insertEmptyRow(table: table)
             browse(table)
-            statusText = "Fila añadida al final"
+            statusText = String(localized: "Fila añadida al final")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -297,16 +297,16 @@ struct SQLiteBrowserView: View {
         guard let database, let table = result.table, !selectedRows.isEmpty else { return }
         let ids = selectedRows.compactMap { result.rowIDs.indices.contains($0) ? result.rowIDs[$0] : nil }
         let alert = NSAlert()
-        alert.messageText = ids.count == 1 ? "¿Eliminar la fila seleccionada?" : "¿Eliminar las \(ids.count) filas seleccionadas?"
-        alert.informativeText = "Se borran de la base de datos y no se puede deshacer."
+        alert.messageText = ids.count == 1 ? String(localized: "¿Eliminar la fila seleccionada?") : String(localized: "¿Eliminar las \(ids.count) filas seleccionadas?")
+        alert.informativeText = String(localized: "Se borran de la base de datos y no se puede deshacer.")
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Eliminar")
-        alert.addButton(withTitle: "Cancelar")
+        alert.addButton(withTitle: String(localized: "Eliminar"))
+        alert.addButton(withTitle: String(localized: "Cancelar"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try database.delete(table: table, rowIDs: ids)
             browse(table)
-            statusText = ids.count == 1 ? "1 fila eliminada" : "\(ids.count) filas eliminadas"
+            statusText = ids.count == 1 ? String(localized: "1 fila eliminada") : String(localized: "\(ids.count) filas eliminadas")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -345,7 +345,7 @@ struct SQLiteBrowserView: View {
         do {
             let csv = SQLiteDatabase.csv(columns: export.columns, rows: export.rows)
             try Data(csv.utf8).write(to: destination, options: .atomic)
-            statusText = "Exportadas \(export.rows.count) filas a \(destination.lastPathComponent)"
+            statusText = String(localized: "Exportadas \(export.rows.count) filas a \(destination.lastPathComponent)")
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -392,7 +392,7 @@ private struct StructureView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(structure.isView ? "Vista · \(structure.rowCount) filas" : "Tabla · \(structure.rowCount) filas")
+                    Text(structure.isView ? String(localized: "Vista · \(structure.rowCount) filas") : String(localized: "Tabla · \(structure.rowCount) filas"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(structure.createSQL.isEmpty ? "—" : structure.createSQL)

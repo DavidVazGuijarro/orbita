@@ -66,7 +66,7 @@ final class ProjectSearch {
         guard let regex = try? NSRegularExpression(pattern: pattern, options: options) else {
             results = []
             totalMatches = 0
-            errorMessage = "La expresión regular no es válida"
+            errorMessage = String(localized: "La expresión regular no es válida")
             hasSearched = true
             return
         }

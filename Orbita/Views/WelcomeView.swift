@@ -23,8 +23,8 @@ struct WelcomeView: View {
                     Text("Órbita")
                         .font(.system(size: 30, weight: .semibold, design: .rounded))
                     Text(workspace.rootURL == nil
-                         ? "Abre una carpeta para empezar"
-                         : "Elige un archivo en la barra lateral o búscalo con ⌘P")
+                         ? String(localized: "Abre una carpeta para empezar")
+                         : String(localized: "Elige un archivo en la barra lateral o búscalo con ⌘P"))
                         .foregroundStyle(.secondary)
                 }
 

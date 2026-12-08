@@ -117,7 +117,7 @@ extension EditorController {
             let trailing = endsWithNewline ? 1 : 0
             newSelection = NSRange(location: linesRange.location, length: utf16Length(replacement) - trailing)
         }
-        replace(linesRange, with: replacement, select: newSelection, actionName: "Comentar")
+        replace(linesRange, with: replacement, select: newSelection, actionName: String(localized: "Comentar"))
     }
 
     // MARK: - Sangría
@@ -163,7 +163,7 @@ extension EditorController {
             let trailing = endsWithNewline ? 1 : 0
             newSelection = NSRange(location: linesRange.location, length: utf16Length(replacement) - trailing)
         }
-        replace(linesRange, with: replacement, select: newSelection, actionName: right ? "Aumentar sangría" : "Reducir sangría")
+        replace(linesRange, with: replacement, select: newSelection, actionName: right ? String(localized: "Aumentar sangría") : String(localized: "Reducir sangría"))
     }
 
     // MARK: - Duplicar y mover líneas
@@ -176,12 +176,12 @@ extension EditorController {
         if block.hasSuffix("\n") {
             let insertAt = NSRange(location: NSMaxRange(linesRange), length: 0)
             let shifted = NSRange(location: selection.location + utf16Length(block), length: selection.length)
-            replace(insertAt, with: block, select: shifted, actionName: "Duplicar línea")
+            replace(insertAt, with: block, select: shifted, actionName: String(localized: "Duplicar línea"))
         } else {
             // Última línea del archivo, sin salto final.
             let insertAt = NSRange(location: NSMaxRange(linesRange), length: 0)
             let shifted = NSRange(location: selection.location + utf16Length(block) + 1, length: selection.length)
-            replace(insertAt, with: "\n" + block, select: shifted, actionName: "Duplicar línea")
+            replace(insertAt, with: "\n" + block, select: shifted, actionName: String(localized: "Duplicar línea"))
         }
     }
 
@@ -202,7 +202,7 @@ extension EditorController {
                 replacement = blockText + "\n" + String(previousText.dropLast())
             }
             let moved = NSRange(location: selection.location - previous.length, length: selection.length)
-            replace(combined, with: replacement, select: moved, actionName: "Mover línea")
+            replace(combined, with: replacement, select: moved, actionName: String(localized: "Mover línea"))
         } else {
             guard NSMaxRange(block) < nsString.length else { NSSound.beep(); return }
             let next = nsString.lineRange(for: NSRange(location: NSMaxRange(block), length: 0))
@@ -218,7 +218,7 @@ extension EditorController {
                 shift = next.length + 1
             }
             let moved = NSRange(location: selection.location + shift, length: selection.length)
-            replace(combined, with: replacement, select: moved, actionName: "Mover línea")
+            replace(combined, with: replacement, select: moved, actionName: String(localized: "Mover línea"))
         }
     }
 

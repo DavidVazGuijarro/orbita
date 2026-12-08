@@ -61,9 +61,9 @@ struct OnboardingView: View {
                     .frame(maxWidth: 460)
             }
             VStack(alignment: .leading, spacing: 12) {
-                FeatureRow(icon: "bolt", title: "Rápido de verdad", detail: "Nativo para Apple Silicon. Sin navegador ni Electron por debajo.")
-                FeatureRow(icon: "paintbrush.pointed", title: "Resaltado para tus lenguajes", detail: "PHP, JavaScript, HTML, CSS, Swift, Kotlin, Python, SQL y más.")
-                FeatureRow(icon: "circle.lefthalf.filled", title: "Claro u oscuro", detail: "Se adapta al sistema o al modo que prefieras.")
+                FeatureRow(icon: "bolt", title: String(localized: "Rápido de verdad"), detail: String(localized: "Nativo para Apple Silicon. Sin navegador ni Electron por debajo."))
+                FeatureRow(icon: "paintbrush.pointed", title: String(localized: "Resaltado para tus lenguajes"), detail: String(localized: "PHP, JavaScript, HTML, CSS, Swift, Kotlin, Python, SQL y más."))
+                FeatureRow(icon: "circle.lefthalf.filled", title: String(localized: "Claro u oscuro"), detail: String(localized: "Se adapta al sistema o al modo que prefieras."))
             }
             .padding(.top, 6)
         }
@@ -71,22 +71,22 @@ struct OnboardingView: View {
 
     private var essentialsPage: some View {
         VStack(alignment: .leading, spacing: 22) {
-            PageHeader(icon: "folder", title: "Lo esencial", subtitle: "Órbita trabaja con carpetas. Ábrela una vez y tendrás todo el proyecto a mano.")
+            PageHeader(icon: "folder", title: String(localized: "Lo esencial"), subtitle: String(localized: "Órbita trabaja con carpetas. Ábrela una vez y tendrás todo el proyecto a mano."))
             VStack(alignment: .leading, spacing: 16) {
-                FeatureRow(icon: "folder.badge.plus", title: "Abre una carpeta", detail: "Con ⌘O. El árbol de archivos aparece en la barra lateral.", keys: "⌘O")
-                FeatureRow(icon: "magnifyingglass", title: "Salta a cualquier archivo", detail: "Escribe parte del nombre: «wsp» encuentra «Workspace.swift».", keys: "⌘P")
-                FeatureRow(icon: "doc.text.magnifyingglass", title: "Busca en todo el proyecto", detail: "Resultados al momento, agrupados por archivo y con la línea exacta.", keys: "⇧⌘F")
-                FeatureRow(icon: "rectangle.stack", title: "Pestañas que se recuerdan", detail: "Al volver a abrir, todo sigue donde lo dejaste.", keys: "⌃Tab")
-                FeatureRow(icon: "hand.point.up.left", title: "Clic derecho en el árbol", detail: "Para crear, renombrar o mover archivos a la papelera.")
+                FeatureRow(icon: "folder.badge.plus", title: String(localized: "Abre una carpeta"), detail: String(localized: "Con ⌘O. El árbol de archivos aparece en la barra lateral."), keys: "⌘O")
+                FeatureRow(icon: "magnifyingglass", title: String(localized: "Salta a cualquier archivo"), detail: String(localized: "Escribe parte del nombre: «wsp» encuentra «Workspace.swift»."), keys: "⌘P")
+                FeatureRow(icon: "doc.text.magnifyingglass", title: String(localized: "Busca en todo el proyecto"), detail: String(localized: "Resultados al momento, agrupados por archivo y con la línea exacta."), keys: "⇧⌘F")
+                FeatureRow(icon: "rectangle.stack", title: String(localized: "Pestañas que se recuerdan"), detail: String(localized: "Al volver a abrir, todo sigue donde lo dejaste."), keys: "⌃Tab")
+                FeatureRow(icon: "hand.point.up.left", title: String(localized: "Clic derecho en el árbol"), detail: String(localized: "Para crear, renombrar o mover archivos a la papelera."))
             }
         }
     }
 
     private var editingPage: some View {
         VStack(alignment: .leading, spacing: 22) {
-            PageHeader(icon: "keyboard", title: "Escribe más rápido", subtitle: "Atajos del menú Editor que te ahorran tiempo cada día.")
+            PageHeader(icon: "keyboard", title: String(localized: "Escribe más rápido"), subtitle: String(localized: "Atajos del menú Editor que te ahorran tiempo cada día."))
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 10) {
-                ForEach(ShortcutCatalog.groups.first { $0.title == "Edición" }?.items ?? []) { item in
+                ForEach(ShortcutCatalog.groups.first { $0.icon == "pencil" }?.items ?? []) { item in
                     GridRow {
                         Image(systemName: item.icon)
                             .foregroundStyle(Color.accentColor)
@@ -105,7 +105,7 @@ struct OnboardingView: View {
 
     private var personalizePage: some View {
         VStack(alignment: .leading, spacing: 18) {
-            PageHeader(icon: "slider.horizontal.3", title: "Hazlo tuyo", subtitle: "Elige lo básico ahora. Podrás cambiarlo cuando quieras en Ajustes (⌘,).")
+            PageHeader(icon: "slider.horizontal.3", title: String(localized: "Hazlo tuyo"), subtitle: String(localized: "Elige lo básico ahora. Podrás cambiarlo cuando quieras en Ajustes (⌘,)."))
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Apariencia").font(.headline)

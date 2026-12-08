@@ -28,9 +28,22 @@ struct SettingsView: View {
 
 struct GeneralSettingsView: View {
     @Bindable var settings: AppSettings
+    @State private var language = AppLanguage.current
 
     var body: some View {
         Form {
+            Section("Idioma") {
+                Picker("Idioma de la interfaz", selection: $language) {
+                    ForEach(AppLanguage.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                }
+                .onChange(of: language) { _, newValue in
+                    newValue.apply()
+                    AppLanguage.offerRelaunch()
+                }
+            }
+
             Section("Al iniciar") {
                 Toggle("Reabrir la última carpeta", isOn: $settings.reopenLastFolder)
                 Toggle("Restaurar las pestañas abiertas", isOn: $settings.restoreTabs)
@@ -343,7 +356,7 @@ struct IntegrationsSettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(tool.name).font(.body.weight(.medium))
                             Text(tool.purpose).font(.caption).foregroundStyle(.secondary)
-                            Text(tool.path ?? "No instalado · \(tool.install)")
+                            Text(tool.path ?? String(localized: "No instalado · \(tool.install)"))
                                 .font(.caption.monospaced())
                                 .foregroundStyle(.tertiary)
                                 .textSelection(.enabled)
@@ -363,7 +376,7 @@ struct IntegrationsSettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button(cliInstalled ? "Reinstalar…" : "Instalar…") {
+                    Button(cliInstalled ? String(localized: "Reinstalar…") : String(localized: "Instalar…")) {
                         Workspace.shared.installCLI()
                         cliInstalled = Workspace.shared.isCLIInstalled
                     }
@@ -382,11 +395,11 @@ struct IntegrationsSettingsView: View {
         Task {
             let found = await Task.detached(priority: .userInitiated) { () -> [ToolStatus] in
                 [
-                    ToolStatus(id: "git", name: "Git", purpose: "Rama, cambios en el árbol y marcas del margen", path: Shell.which("git"), install: "xcode-select --install"),
-                    ToolStatus(id: "php", name: "PHP", purpose: "Comprobar sintaxis y vista previa de archivos PHP", path: Shell.which("php"), install: "brew install php"),
-                    ToolStatus(id: "node", name: "Node.js", purpose: "Comprobar sintaxis de JavaScript", path: Shell.which("node"), install: "brew install node"),
-                    ToolStatus(id: "prettier", name: "Prettier", purpose: "Formatear HTML, CSS, JavaScript, Markdown…", path: Shell.which("prettier"), install: "npm install -g prettier"),
-                    ToolStatus(id: "curl", name: "curl con SFTP", purpose: "Subir archivos por SFTP (FTP funciona con el de macOS)", path: Deploy.curlPath(for: .sftp), install: "brew install curl")
+                    ToolStatus(id: "git", name: "Git", purpose: String(localized: "Rama, cambios en el árbol y marcas del margen"), path: Shell.which("git"), install: "xcode-select --install"),
+                    ToolStatus(id: "php", name: "PHP", purpose: String(localized: "Comprobar sintaxis y vista previa de archivos PHP"), path: Shell.which("php"), install: "brew install php"),
+                    ToolStatus(id: "node", name: "Node.js", purpose: String(localized: "Comprobar sintaxis de JavaScript"), path: Shell.which("node"), install: "brew install node"),
+                    ToolStatus(id: "prettier", name: "Prettier", purpose: String(localized: "Formatear HTML, CSS, JavaScript, Markdown…"), path: Shell.which("prettier"), install: "npm install -g prettier"),
+                    ToolStatus(id: "curl", name: String(localized: "curl con SFTP"), purpose: String(localized: "Subir archivos por SFTP (FTP funciona con el de macOS)"), path: Deploy.curlPath(for: .sftp), install: "brew install curl")
                 ]
             }.value
             tools = found

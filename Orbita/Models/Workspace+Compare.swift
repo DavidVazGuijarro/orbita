@@ -37,7 +37,7 @@ extension Workspace {
     /// Compara dos archivos (izquierda: el primero).
     func compare(_ left: URL, with right: URL) {
         guard let leftText = currentText(of: left), let rightText = currentText(of: right) else {
-            showMessage("No se pueden comparar estos archivos.", detail: "Solo se comparan archivos de texto de hasta 20 MB.")
+            showMessage(String(localized: "No se pueden comparar estos archivos."), detail: String(localized: "Solo se comparan archivos de texto de hasta 20 MB."))
             return
         }
         openCompare(CompareSession(
@@ -55,12 +55,12 @@ extension Workspace {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Comparar"
-        panel.message = "Elige el archivo con el que comparar «\(document.displayName)»"
+        panel.prompt = String(localized: "Comparar")
+        panel.message = String(localized: "Elige el archivo con el que comparar «\(document.displayName)»")
         if let rootURL { panel.directoryURL = rootURL }
         guard panel.runModal() == .OK, let other = panel.url else { return }
         guard let otherText = Self.readText(other) else {
-            showMessage("No se puede comparar con ese archivo.", detail: "Solo se comparan archivos de texto de hasta 20 MB.")
+            showMessage(String(localized: "No se puede comparar con ese archivo."), detail: String(localized: "Solo se comparan archivos de texto de hasta 20 MB."))
             return
         }
         openCompare(CompareSession(
@@ -75,13 +75,13 @@ extension Workspace {
     func compareWithSaved() {
         guard let document = selectedDocument, let url = document.url, document.unsupportedReason == nil else { NSSound.beep(); return }
         guard let saved = Self.readText(url) else {
-            showMessage("No se puede leer la versión guardada de «\(document.displayName)».")
+            showMessage(String(localized: "No se puede leer la versión guardada de «\(document.displayName)»."))
             return
         }
         openCompare(CompareSession(
-            leftTitle: "\(displayPath(url)) (guardado)",
+            leftTitle: String(localized: "\(displayPath(url)) (guardado)"),
             leftText: saved,
-            rightTitle: "\(displayPath(url)) (editor)",
+            rightTitle: String(localized: "\(displayPath(url)) (editor)"),
             rightText: document.currentText()
         ))
     }
@@ -91,7 +91,7 @@ extension Workspace {
         guard let document = selectedDocument, let url = document.url, document.unsupportedReason == nil else { NSSound.beep(); return }
         let current = document.currentText()
         let title = displayPath(url)
-        showStatus("Leyendo la versión de git…", seconds: 10)
+        showStatus(String(localized: "Leyendo la versión de git…"), seconds: 10)
         Task { @MainActor in
             let result = await Task.detached(priority: .userInitiated) { () -> Shell.Result? in
                 guard let git = Shell.which("git") else { return nil }
@@ -99,17 +99,17 @@ extension Workspace {
             }.value
             statusMessage = nil
             guard let result else {
-                showMessage("No se encuentra git.", detail: "Instálalo con «xcode-select --install».")
+                showMessage(String(localized: "No se encuentra git."), detail: String(localized: "Instálalo con «xcode-select --install»."))
                 return
             }
             guard result.succeeded else {
-                showMessage("No hay versión de git para «\(document.displayName)».", detail: "El archivo no está en un repositorio o todavía no se ha hecho commit de él.")
+                showMessage(String(localized: "No hay versión de git para «\(document.displayName)»."), detail: String(localized: "El archivo no está en un repositorio o todavía no se ha hecho commit de él."))
                 return
             }
             openCompare(CompareSession(
                 leftTitle: "\(title) (HEAD)",
                 leftText: result.output,
-                rightTitle: "\(title) (editor)",
+                rightTitle: String(localized: "\(title) (editor)"),
                 rightText: current
             ))
         }
@@ -122,7 +122,7 @@ extension Workspace {
             compare(mark, with: url)
         } else {
             compareMark = url
-            showStatus("«\(url.lastPathComponent)» marcado: elige otro archivo y pulsa «Comparar con…»")
+            showStatus(String(localized: "«\(url.lastPathComponent)» marcado: elige otro archivo y pulsa «Comparar con…»"))
         }
     }
 }

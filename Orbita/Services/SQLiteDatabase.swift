@@ -18,7 +18,7 @@ enum SQLValue: Equatable {
         case .integer(let value): return String(value)
         case .real(let value): return String(value)
         case .text(let value): return value
-        case .blob(let bytes): return "BLOB (\(bytes) bytes)"
+        case .blob(let bytes): return String(localized: "BLOB (\(bytes) bytes)")
         }
     }
 
@@ -93,7 +93,7 @@ final class SQLiteDatabase {
         self.url = url
         let flags = readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE
         if sqlite3_open_v2(url.path(percentEncoded: false), &handle, flags, nil) != SQLITE_OK {
-            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "No se puede abrir la base de datos."
+            let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? String(localized: "No se puede abrir la base de datos.")
             sqlite3_close(handle)
             handle = nil
             throw DatabaseError(message: message)

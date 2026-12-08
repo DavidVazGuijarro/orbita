@@ -18,7 +18,7 @@ struct PreviewPanel: View {
             HStack(spacing: 8) {
                 Image(systemName: markdownBody != nil ? "doc.richtext" : "globe")
                     .foregroundStyle(.secondary)
-                Text(markdownBody != nil ? "Markdown · \(document?.displayName ?? "")" : (currentURL?.absoluteString ?? "Vista previa"))
+                Text(markdownBody != nil ? "Markdown · \(document?.displayName ?? "")" : (currentURL?.absoluteString ?? String(localized: "Vista previa")))
                     .font(.caption)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -124,7 +124,7 @@ struct PreviewPanel: View {
         }
         guard let url = document?.url else {
             currentURL = nil
-            message = "Guarda el archivo para verlo aquí."
+            message = String(localized: "Guarda el archivo para verlo aquí.")
             return
         }
         let ext = url.pathExtension.lowercased()
@@ -136,21 +136,21 @@ struct PreviewPanel: View {
             let root = workspace.rootURL ?? url.deletingLastPathComponent()
             guard Shell.which("php") != nil else {
                 currentURL = nil
-                message = "Para ver archivos PHP hace falta tener PHP instalado (por ejemplo, «brew install php»)."
+                message = String(localized: "Para ver archivos PHP hace falta tener PHP instalado (por ejemplo, «brew install php»).")
                 return
             }
             message = nil
             if await PHPServer.shared.start(root: root) != nil {
                 currentURL = PHPServer.shared.url(for: url)
                 if currentURL == nil {
-                    message = "El archivo está fuera de la carpeta del proyecto."
+                    message = String(localized: "El archivo está fuera de la carpeta del proyecto.")
                 }
             } else {
-                message = "No se ha podido arrancar el servidor PHP."
+                message = String(localized: "No se ha podido arrancar el servidor PHP.")
             }
         default:
             currentURL = nil
-            message = ImageFileView.isImage(url) ? nil : "La vista previa funciona con archivos HTML, PHP, Markdown e imágenes."
+            message = ImageFileView.isImage(url) ? nil : String(localized: "La vista previa funciona con archivos HTML, PHP, Markdown e imágenes.")
             if ImageFileView.isImage(url) { currentURL = url }
         }
     }

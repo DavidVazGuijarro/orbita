@@ -22,7 +22,7 @@ struct ProjectSearchView: View {
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
-                .help(showReplace ? "Ocultar reemplazar" : "Mostrar reemplazar")
+                .help(showReplace ? String(localized: "Ocultar reemplazar") : String(localized: "Mostrar reemplazar"))
                 TextField("Buscar en el proyecto", text: $search.query)
                     .textFieldStyle(.plain)
                     .focused($isFieldFocused)
@@ -63,7 +63,7 @@ struct ProjectSearchView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.left.arrow.right")
                         .foregroundStyle(.secondary)
-                    TextField(search.useRegex ? "Reemplazar por ($1, $2…)" : "Reemplazar por", text: $search.replacement)
+                    TextField(search.useRegex ? String(localized: "Reemplazar por ($1, $2…)") : String(localized: "Reemplazar por"), text: $search.replacement)
                         .textFieldStyle(.plain)
                     Button("Reemplazar todo") {
                         workspace.replaceInProject()
@@ -137,11 +137,11 @@ struct ProjectSearchView: View {
 
     private var resultSummary: String {
         let total = search.totalMatches
-        guard total > 0 else { return "Sin resultados" }
+        guard total > 0 else { return String(localized: "Sin resultados") }
         let files = search.results.count
-        var summary = total == 1 ? "1 resultado" : "\(total) resultados"
-        summary += files == 1 ? " en 1 archivo" : " en \(files) archivos"
-        if search.isTruncated { summary += " (limitado)" }
+        var summary = total == 1 ? String(localized: "1 resultado") : String(localized: "\(total) resultados")
+        summary += files == 1 ? String(localized: " en 1 archivo") : String(localized: " en \(files) archivos")
+        if search.isTruncated { summary += String(localized: " (limitado)") }
         return summary
     }
 

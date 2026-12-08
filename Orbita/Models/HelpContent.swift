@@ -8,6 +8,13 @@ struct ShortcutItem: Identifiable, Hashable {
     let title: String
     let icon: String
     var id: String { title }
+
+    /// El título se escribe en español y se traduce con el catálogo de textos.
+    init(keys: String, title: String, icon: String) {
+        self.keys = keys
+        self.title = tr(title)
+        self.icon = icon
+    }
 }
 
 struct ShortcutGroup: Identifiable {
@@ -15,6 +22,12 @@ struct ShortcutGroup: Identifiable {
     let icon: String
     let items: [ShortcutItem]
     var id: String { title }
+
+    init(title: String, icon: String, items: [ShortcutItem]) {
+        self.title = tr(title)
+        self.icon = icon
+        self.items = items
+    }
 }
 
 enum ShortcutCatalog {
@@ -96,6 +109,13 @@ struct HelpSection: Identifiable {
     let paragraphs: [String]
     var bullets: [String] = []
     var id: String { (heading ?? "") + (paragraphs.first ?? "") }
+
+    /// Los textos se escriben en español y se traducen con el catálogo de textos.
+    init(heading: String?, paragraphs: [String], bullets: [String] = []) {
+        self.heading = heading.map(tr)
+        self.paragraphs = paragraphs.map(tr)
+        self.bullets = bullets.map(tr)
+    }
 }
 
 enum HelpTopic: String, CaseIterable, Identifiable {
@@ -105,15 +125,15 @@ enum HelpTopic: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .gettingStarted: return "Primeros pasos"
-        case .files: return "Archivos y carpetas"
-        case .editing: return "Editar código"
-        case .search: return "Buscar y reemplazar"
-        case .tools: return "Herramientas"
-        case .shortcuts: return "Atajos de teclado"
-        case .settings: return "Ajustes"
-        case .languages: return "Lenguajes compatibles"
-        case .troubleshooting: return "Solución de problemas"
+        case .gettingStarted: return tr("Primeros pasos")
+        case .files: return tr("Archivos y carpetas")
+        case .editing: return tr("Editar código")
+        case .search: return tr("Buscar y reemplazar")
+        case .tools: return tr("Herramientas")
+        case .shortcuts: return tr("Atajos de teclado")
+        case .settings: return tr("Ajustes")
+        case .languages: return tr("Lenguajes compatibles")
+        case .troubleshooting: return tr("Solución de problemas")
         }
     }
 
@@ -133,15 +153,15 @@ enum HelpTopic: String, CaseIterable, Identifiable {
 
     var summary: String {
         switch self {
-        case .gettingStarted: return "Qué es Órbita y cómo empezar a trabajar en un proyecto."
-        case .files: return "Abrir carpetas, navegar por el árbol y gestionar archivos."
-        case .editing: return "Pestañas, sangría, comentarios y otras ayudas al escribir."
-        case .search: return "Buscar en un archivo o en todo el proyecto."
-        case .tools: return "Terminal, git, vista previa, SQLite, despliegue, formateo y más."
-        case .shortcuts: return "Todas las combinaciones de teclas de Órbita."
-        case .settings: return "Personaliza el editor, la apariencia y el comportamiento."
-        case .languages: return "Lenguajes con resaltado de sintaxis y sus extensiones."
-        case .troubleshooting: return "Qué hacer si algo no funciona como esperas."
+        case .gettingStarted: return tr("Qué es Órbita y cómo empezar a trabajar en un proyecto.")
+        case .files: return tr("Abrir carpetas, navegar por el árbol y gestionar archivos.")
+        case .editing: return tr("Pestañas, sangría, comentarios y otras ayudas al escribir.")
+        case .search: return tr("Buscar en un archivo o en todo el proyecto.")
+        case .tools: return tr("Terminal, git, vista previa, SQLite, despliegue, formateo y más.")
+        case .shortcuts: return tr("Todas las combinaciones de teclas de Órbita.")
+        case .settings: return tr("Personaliza el editor, la apariencia y el comportamiento.")
+        case .languages: return tr("Lenguajes con resaltado de sintaxis y sus extensiones.")
+        case .troubleshooting: return tr("Qué hacer si algo no funciona como esperas.")
         }
     }
 
@@ -315,6 +335,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
                     "Abre los ajustes con **⌘,** o desde **Órbita › Ajustes**. Los cambios se aplican al momento en todas las pestañas."
                 ]),
                 HelpSection(heading: "General", paragraphs: [], bullets: [
+                    "Idioma de la interfaz: español, inglés o el mismo que el sistema (se aplica al reiniciar Órbita).",
                     "Reabrir la última carpeta y restaurar las pestañas al iniciar.",
                     "Recargar los archivos modificados fuera de Órbita.",
                     "Mostrar archivos ocultos en el árbol.",

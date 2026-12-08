@@ -29,7 +29,7 @@ enum Language: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .plain: return "Texto plano"
+        case .plain: return String(localized: "Texto plano")
         case .swift: return "Swift"
         case .php: return "PHP"
         case .javascript: return "JavaScript"
@@ -43,7 +43,7 @@ enum Language: String, CaseIterable, Identifiable {
         case .sql: return "SQL"
         case .markdown: return "Markdown"
         case .yaml: return "YAML"
-        case .config: return "Configuración (.env / .ini)"
+        case .config: return String(localized: "Configuración (.env / .ini)")
         }
     }
 

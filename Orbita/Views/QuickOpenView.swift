@@ -44,7 +44,7 @@ struct QuickOpenView: View {
             Divider()
 
             if currentResults.isEmpty {
-                Text(query.isEmpty ? "No hay archivos en la carpeta" : "Sin resultados")
+                Text(query.isEmpty ? String(localized: "No hay archivos en la carpeta") : String(localized: "Sin resultados"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
