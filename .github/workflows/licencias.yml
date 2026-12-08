@@ -1,0 +1,653 @@
+name: Validar Órbita Free y Pro
+on:
+  push:
+    branches: [pruebas-licencias]
+permissions:
+  contents: read
+jobs:
+  cambios:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.integrar.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5b361bc436de188a1e2cad5d9355c18e0352c825
+      - id: integrar
+        run: |
+          cat > /tmp/update.patch <<'ENDPATCH'
+          diff --git a/Orbita/App/OrbitaApp.swift b/Orbita/App/OrbitaApp.swift
+          index f565744..d47eb9b 100644
+          --- a/Orbita/App/OrbitaApp.swift
+          +++ b/Orbita/App/OrbitaApp.swift
+          @@ -26,6 +26,11 @@ struct OrbitaApp: App {
+                   }
+                   .defaultSize(width: 1100, height: 700)
+           
+          +        Window(proText("Licencia", "License"), id: "license") {
+          +            LicenseView().frame(minWidth: 470, minHeight: 420)
+          +        }
+          +        .defaultSize(width: 520, height: 480)
+          +
+                   Settings {
+                       SettingsView(settings: AppSettings.shared)
+                   }
+          @@ -36,6 +41,7 @@ struct OrbitaApp: App {
+           final class AppDelegate: NSObject, NSApplicationDelegate {
+               func applicationDidFinishLaunching(_ notification: Notification) {
+                   AppSettings.shared.applyAppearance()
+          +        _ = OrbitaLicense.shared
+                   // Si una herramienta (prettier, php…) termina antes de leer lo que le enviamos, que no cierre Órbita.
+                   signal(SIGPIPE, SIG_IGN)
+                   // Lee el PATH del usuario en segundo plano (git, php, node… de Homebrew).
+          diff --git a/Orbita/App/OrbitaCommands.swift b/Orbita/App/OrbitaCommands.swift
+          index 3d84362..ff1020a 100644
+          --- a/Orbita/App/OrbitaCommands.swift
+          +++ b/Orbita/App/OrbitaCommands.swift
+          @@ -15,6 +15,8 @@ struct OrbitaCommands: Commands {
+               var body: some Commands {
+                   CommandGroup(replacing: .appInfo) {
+                       Button("About Órbita") { AboutPanel.show() }
+          +            Button(OrbitaLicense.shared.unlocked ? proText("Licencia…", "License…") :
+          +                    proText("Obtener Órbita Pro…", "Get Órbita Pro…")) { openWindow(id: "license") }
+                   }
+           
+                   CommandGroup(after: .appSettings) {
+          @@ -69,6 +71,13 @@ struct OrbitaCommands: Commands {
+                       Button("Upload to Server") { workspace.deployCurrentFile() }
+                           .keyboardShortcut("u", modifiers: [.command, .control])
+                           .disabled(workspace.rootURL == nil)
+          +            if OrbitaLicense.shared.unlocked {
+          +                Button(UploadOnSave.shared.active ? proText("Detener subida al guardar", "Stop upload on save") : proText("Subir este archivo al guardar…", "Upload this file on save…")) {
+          +                    UploadOnSave.shared.toggle(workspace)
+          +                }
+          +            } else {
+          +                Button(proText("Subida al guardar · Pro", "Upload on save · Pro")) { openWindow(id: "license") }
+          +            }
+                       Button("Deployment Settings…") { workspace.showDeploySettings = true }
+                           .disabled(workspace.rootURL == nil)
+                       Divider()
+          diff --git a/Orbita/Editor/Themes.swift b/Orbita/Editor/Themes.swift
+          index d7ff5d4..c766d85 100644
+          --- a/Orbita/Editor/Themes.swift
+          +++ b/Orbita/Editor/Themes.swift
+          @@ -143,6 +143,6 @@ extension EditorPalette {
+               static let all: [EditorPalette] = [.xcode, .monokai, .solarizedLight, .solarizedDark, .nocturno]
+           
+               static func named(_ id: String) -> EditorPalette {
+          -        all.first { $0.id == id } ?? .xcode
+          +        custom(id) ?? all.first { $0.id == id } ?? .xcode
+               }
+           }
+          diff --git a/Orbita/Models/Workspace+Tools.swift b/Orbita/Models/Workspace+Tools.swift
+          index 73f3961..19cd280 100644
+          --- a/Orbita/Models/Workspace+Tools.swift
+          +++ b/Orbita/Models/Workspace+Tools.swift
+          @@ -18,6 +18,7 @@ extension Workspace {
+               // MARK: - Después de guardar
+           
+               func didSave(_ document: EditorDocument) {
+          +        UploadOnSave.shared.saved(document, in: self)
+                   previewReloadToken += 1
+                   GitState.shared.refresh(root: rootURL)
+                   refreshGutter(for: document)
+          @@ -118,7 +119,10 @@ extension Workspace {
+                       NSSound.beep()
+                       return
+                   }
+          -        if document.isDirty, !save(document) { return }
+          +        if document.isDirty {
+          +            guard save(document) else { return }
+          +            if UploadOnSave.shared.handles(document) { return }
+          +        }
+                   deploy(url)
+               }
+           
+          diff --git a/Orbita/Models/Workspace.swift b/Orbita/Models/Workspace.swift
+          index 4175300..06f2a66 100644
+          --- a/Orbita/Models/Workspace.swift
+          +++ b/Orbita/Models/Workspace.swift
+          @@ -148,6 +148,7 @@ final class Workspace {
+               }
+           
+               private func setRoot(_ url: URL) {
+          +        UploadOnSave.shared.stop()
+                   rootURL = url
+                   rootNode = FileNode(url: url, isDirectory: true)
+                   UserDefaults.standard.set(url.path(percentEncoded: false), forKey: lastFolderKey)
+          diff --git a/Orbita/Services/OrbitaLicense.swift b/Orbita/Services/OrbitaLicense.swift
+          new file mode 100644
+          index 0000000..a3467bc
+          --- /dev/null
+          +++ b/Orbita/Services/OrbitaLicense.swift
+          @@ -0,0 +1,213 @@
+          +import SwiftUI
+          +import AppKit
+          +import CryptoKit
+          +import StoreKit
+          +
+          +// Build without a sales flag for the free launch. Never mix sales channels.
+          +#if ORBITA_STORE && ORBITA_DIRECT
+          +#error("Choose one distribution channel")
+          +#endif
+          +
+          +enum ProConfig {
+          +    static let pro = "es.davidvazguijarro.orbita.pro"
+          +    static let coffee = "es.davidvazguijarro.orbita.coffee"
+          +    // Only the PUBLIC Ed25519 key belongs in this file.
+          +    static let publicKey = ""
+          +    static let paymentLink = ""
+          +    static let coffeeLink = ""
+          +    static func link(_ value: String) -> URL? {
+          +        guard let url = URL(string: value), url.scheme == "https",
+          +              url.host == "buy.stripe.com", !url.path.isEmpty else { return nil }
+          +        return url
+          +    }
+          +    static func valid(_ token: String, key: String = publicKey) -> Bool {
+          +        let fields = token.components(separatedBy: ".")
+          +        guard fields.count == 3, fields[0] == "ORB1", fields[1].count == 64,
+          +              fields[1].allSatisfy({ $0.isHexDigit }),
+          +              let bytes = Data(base64Encoded: key),
+          +              let verifier = try? Curve25519.Signing.PublicKey(rawRepresentation: bytes),
+          +              let signature = Data(base64Encoded: fields[2]) else { return false }
+          +        return verifier.isValidSignature(signature, for: Data("ORB1.\(fields[1])".utf8))
+          +    }
+          +}
+          +
+          +func proText(_ es: String, _ en: String) -> String {
+          +    Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? es : en
+          +}
+          +
+          +@MainActor @Observable
+          +final class OrbitaLicense {
+          +    static let shared = OrbitaLicense()
+          +    private(set) var purchased = false
+          +    private(set) var products: [Product] = []
+          +    private(set) var busy = false
+          +    var message = ""
+          +    private let key = "orbita.direct.license.v1"
+          +    var unlocked: Bool {
+          +        #if ORBITA_STORE || ORBITA_DIRECT
+          +        return purchased
+          +        #else
+          +        return true
+          +        #endif
+          +    }
+          +
+          +    private init() {
+          +        #if ORBITA_DIRECT
+          +        purchased = ProConfig.valid(UserDefaults.standard.string(forKey: key) ?? "")
+          +        #elseif ORBITA_STORE
+          +        Task {
+          +            for await result in StoreKit.Transaction.updates {
+          +                await accept(result)
+          +            }
+          +        }
+          +        Task { await refresh() }
+          +        #endif
+          +    }
+          +
+          +    #if ORBITA_DIRECT
+          +    func activate(_ input: String) {
+          +        let token = input.trimmingCharacters(in: .whitespacesAndNewlines)
+          +        guard ProConfig.valid(token) else {
+          +            message = proText("Comprueba la clave de licencia.", "Check your license key.")
+          +            return
+          +        }
+          +        UserDefaults.standard.set(token, forKey: key)
+          +        purchased = true
+          +        message = ""
+          +    }
+          +    #endif
+          +
+          +    #if ORBITA_STORE
+          +    private func refresh() async {
+          +        var active = false
+          +        for await entry in StoreKit.Transaction.currentEntitlements {
+          +            if case .verified(let transaction) = entry, transaction.productID == ProConfig.pro,
+          +               transaction.revocationDate == nil { active = true }
+          +        }
+          +        purchased = active
+          +    }
+          +
+          +    private func accept(_ result: VerificationResult<StoreKit.Transaction>) async {
+          +        guard case .verified(let transaction) = result else {
+          +            message = proText("No se pudo verificar la compra.", "Could not verify the purchase.")
+          +            return
+          +        }
+          +        switch transaction.productID {
+          +        case ProConfig.pro:
+          +            purchased = transaction.revocationDate == nil
+          +        case ProConfig.coffee:
+          +            if transaction.revocationDate == nil { message = proText("¡Gracias por el café!", "Thanks for the coffee!") }
+          +        default: return
+          +        }
+          +        await transaction.finish()
+          +    }
+          +
+          +    func load() async {
+          +        guard products.isEmpty, !busy else { return }
+          +        busy = true
+          +        defer { busy = false }
+          +        do {
+          +            products = try await Product.products(for: [ProConfig.pro, ProConfig.coffee])
+          +            message = products.isEmpty ? proText("Tienda no disponible.", "Store unavailable.") : ""
+          +        } catch { message = error.localizedDescription }
+          +    }
+          +
+          +    func buy(_ product: Product) async {
+          +        guard !busy, !(purchased && product.id == ProConfig.pro) else { return }
+          +        busy = true
+          +        defer { busy = false }
+          +        message = ""
+          +        do {
+          +            switch try await product.purchase() {
+          +            case .success(let result): await accept(result)
+          +            case .pending: message = proText("Compra pendiente de aprobación.", "Purchase pending approval.")
+          +            case .userCancelled: break
+          +            @unknown default: break
+          +            }
+          +        } catch { message = error.localizedDescription }
+          +    }
+          +
+          +    func restore() async {
+          +        guard !busy else { return }
+          +        busy = true
+          +        defer { busy = false }
+          +        do {
+          +            try await AppStore.sync()
+          +            await refresh()
+          +            message = purchased ? proText("Compra restaurada.", "Purchase restored.") :
+          +                proText("No se encontró una compra de Pro.", "No Pro purchase found.")
+          +        } catch { message = error.localizedDescription }
+          +    }
+          +    #endif
+          +}
+          +
+          +@MainActor
+          +struct LicenseView: View {
+          +    private let license = OrbitaLicense.shared
+          +    @State private var token = ""
+          +    var body: some View {
+          +        Form {
+          +            Section {
+          +                Label(license.purchased ? "Órbita Pro" : "Órbita Free", systemImage: "checkmark.seal")
+          +                    .font(.title2.bold())
+          +                Text(proText("Editor, Git, terminal, SQLite y un servidor por proyecto. Sin anuncios ni límites de archivos.",
+          +                             "Editor, Git, terminal, SQLite and one server per project. No ads or file limits."))
+          +            }
+          +            Section("Órbita Pro") {
+          +                Text(proText("Temas propios, perfiles de servidor reutilizables, subida al guardar y preferencias compartidas.",
+          +                             "Custom themes, reusable server profiles, upload on save and shared preferences."))
+          +                #if ORBITA_STORE
+          +                if !license.purchased {
+          +                    if let product = license.products.first(where: { $0.id == ProConfig.pro }) {
+          +                        Button(proText("Pago único · ", "One-time purchase · ") + product.displayPrice) {
+          +                            Task { await license.buy(product) }
+          +                        }
+          +                    }
+          +                    Button(proText("Restaurar compras", "Restore purchases")) { Task { await license.restore() } }
+          +                }
+          +                if license.products.isEmpty {
+          +                    Button(proText("Cargar tienda", "Load store")) { Task { await license.load() } }
+          +                }
+          +                if let tip = license.products.first(where: { $0.id == ProConfig.coffee }) {
+          +                    Button(proText("Invítame a un café · ", "Buy me a coffee · ") + tip.displayPrice) {
+          +                        Task { await license.buy(tip) }
+          +                    }
+          +                    Text(proText("Aportación opcional. No desbloquea Pro.", "Optional tip. Does not unlock Pro.")).font(.caption)
+          +                }
+          +                #elseif ORBITA_DIRECT
+          +                if !license.purchased {
+          +                    if let url = ProConfig.link(ProConfig.paymentLink),
+          +                       let data = Data(base64Encoded: ProConfig.publicKey), data.count == 32 {
+          +                        Link(proText("Comprar Pro · Pago único", "Buy Pro · One-time payment"), destination: url)
+          +                    }
+          +                    SecureField(proText("Clave de licencia", "License key"), text: $token)
+          +                    Button(proText("Activar licencia", "Activate license")) { license.activate(token); token = "" }
+          +                        .disabled(token.isEmpty)
+          +                }
+          +                if let url = ProConfig.link(ProConfig.coffeeLink) {
+          +                    Link(proText("Invítame a un café · Opcional", "Buy me a coffee · Optional"), destination: url)
+          +                }
+          +                #else
+          +                Text(proText("Durante el lanzamiento puedes usar todas las funciones sin pagar. No se te cobrará automáticamente.",
+          +                             "All features are free during launch. You will never be charged automatically."))
+          +                    .foregroundStyle(.secondary)
+          +                #endif
+          +                if license.busy { ProgressView().controlSize(.small) }
+          +                if !license.message.isEmpty { Text(license.message).textSelection(.enabled) }
+          +            }
+          +            .disabled(license.busy)
+          +        }
+          +        .formStyle(.grouped)
+          +        #if ORBITA_STORE
+          +        .task { await license.load() }
+          +        #endif
+          +    }
+          +}
+          +
+          +struct ProHint: View {
+          +    @Environment(\.openWindow) private var openWindow
+          +    var body: some View {
+          +        Button("Pro") { openWindow(id: "license") }
+          +            .font(.caption).buttonStyle(.borderless).foregroundStyle(.secondary)
+          +    }
+          +}
+          diff --git a/Orbita/Services/UploadOnSave.swift b/Orbita/Services/UploadOnSave.swift
+          new file mode 100644
+          index 0000000..b9cf66f
+          --- /dev/null
+          +++ b/Orbita/Services/UploadOnSave.swift
+          @@ -0,0 +1,67 @@
+          +import AppKit
+          +import Observation
+          +
+          +/// Explicit consent for one document, host and session. Never restored at launch.
+          +@MainActor @Observable
+          +final class UploadOnSave {
+          +    static let shared = UploadOnSave()
+          +    private weak var document: EditorDocument?
+          +    private var target: DeployProfile?
+          +    private var file: URL?
+          +    private var folder: URL?
+          +    private var running = false
+          +    private var again = false
+          +    var active: Bool { document != nil && file != nil }
+          +    func handles(_ doc: EditorDocument) -> Bool { doc === document }
+          +
+          +    func stop() {
+          +        document = nil; target = nil; file = nil; folder = nil; again = false
+          +    }
+          +
+          +    func toggle(_ workspace: Workspace) {
+          +        if active { stop(); return }
+          +        guard OrbitaLicense.shared.unlocked, let doc = workspace.selectedDocument,
+          +              let url = doc.url, let root = workspace.rootURL,
+          +              let profile = workspace.deployProfile, profile.isComplete,
+          +              profile.kind != .ftp, !profile.allowInsecure, safe(url, root) else {
+          +            workspace.showMessage(proText("Subida al guardar", "Upload on save"),
+          +                detail: proText("Selecciona un archivo del proyecto y configura SFTP o FTPS con verificación.",
+          +                                "Select a project file and configure verified SFTP or FTPS."))
+          +            return
+          +        }
+          +        let dialog = NSAlert()
+          +        dialog.messageText = proText("¿Subir este archivo cada vez que lo guardes?", "Upload this file whenever you save it?")
+          +        dialog.informativeText = url.path + "\n→ " + profile.host + ":" + String(profile.port) + " " + profile.remotePath
+          +            + "\n" + proText("Se sobrescribirá el archivo remoto. Solo durante esta sesión.", "Overwrites the remote file. This session only.")
+          +        dialog.addButton(withTitle: proText("Cancelar", "Cancel"))
+          +        dialog.addButton(withTitle: proText("Activar", "Enable"))
+          +        guard dialog.runModal() == .alertSecondButtonReturn else { return }
+          +        document = doc; target = profile; file = url; folder = root
+          +    }
+          +
+          +    private func safe(_ url: URL, _ root: URL) -> Bool {
+          +        let base = root.standardizedFileURL.path + "/"
+          +        let path = url.standardizedFileURL.path
+          +        return path.hasPrefix(base) && !path.dropFirst(base.count).split(separator: "/").contains { $0.hasPrefix(".") }
+          +            && url.resolvingSymlinksInPath().path.hasPrefix(root.resolvingSymlinksInPath().path + "/")
+          +            && !["key", "pem", "p12", "env"].contains(url.pathExtension.lowercased())
+          +    }
+          +
+          +    func saved(_ doc: EditorDocument, in workspace: Workspace) {
+          +        guard doc === document else { return }
+          +        guard let url = doc.url, let root = folder, let profile = target,
+          +              url == file, root == workspace.rootURL, profile == workspace.deployProfile,
+          +              OrbitaLicense.shared.unlocked, safe(url, root) else { stop(); return }
+          +        if running { again = true; return }
+          +        running = true
+          +        Task {
+          +            let error = await Deploy.upload(file: url, root: root, profile: profile)
+          +            running = false
+          +            workspace.showStatus(error ?? proText("Subido a ", "Uploaded to ") + profile.host)
+          +            if again, let current = document {
+          +                again = false
+          +                saved(current, in: workspace)
+          +            }
+          +        }
+          +    }
+          +}
+          diff --git a/Orbita/Views/DeploySettingsView.swift b/Orbita/Views/DeploySettingsView.swift
+          index 8817c82..cadc9ab 100644
+          --- a/Orbita/Views/DeploySettingsView.swift
+          +++ b/Orbita/Views/DeploySettingsView.swift
+          @@ -28,6 +28,7 @@ struct DeploySettingsView: View {
+                       .padding(20)
+           
+                       Form {
+          +                ServerPresets(profile: $profile, password: $password)
+                           Picker("Protocol", selection: $profile.kind) {
+                               ForEach(DeployProfile.Kind.allCases) { kind in
+                                   Text(kind.title).tag(kind)
+          diff --git a/Orbita/Views/Settings/ProTools.swift b/Orbita/Views/Settings/ProTools.swift
+          new file mode 100644
+          index 0000000..c09af92
+          --- /dev/null
+          +++ b/Orbita/Views/Settings/ProTools.swift
+          @@ -0,0 +1,171 @@
+          +import SwiftUI
+          +import AppKit
+          +import UniformTypeIdentifiers
+          +
+          +extension EditorPalette {
+          +    static func custom(_ id: String) -> EditorPalette? {
+          +        let parts = id.split(separator: "-")
+          +        guard parts.count == 5, parts.first == "custom" else { return nil }
+          +        let colors = parts.dropFirst().compactMap { part -> NSColor? in
+          +            guard part.count == 6, let rgb = UInt32(part, radix: 16) else { return nil }
+          +            return NSColor(hex: rgb)
+          +        }
+          +        guard colors.count == 4 else { return nil }
+          +        let bg = colors[0], fg = colors[1]
+          +        return EditorPalette(id: id, name: proText("Personalizado", "Custom"),
+          +            isDark: bg.greenComponent < 0.5, foreground: fg, background: bg,
+          +            currentLine: fg.withAlphaComponent(0.08), gutterText: fg.withAlphaComponent(0.65),
+          +            colors: [.keyword: colors[2], .type: colors[2], .tag: colors[2], .number: colors[2],
+          +                     .string: colors[3], .comment: fg.withAlphaComponent(0.66)])
+          +    }
+          +}
+          +
+          +@MainActor
+          +struct CustomThemeControls: View {
+          +    let settings: AppSettings
+          +    @State private var colors: [Color] = [Color(nsColor: NSColor(hex: 0x171929)), .white, .purple, .mint]
+          +    @AppStorage("orbita.themes") private var saved = ""
+          +    var body: some View {
+          +        Section(proText("Temas propios", "Custom themes")) {
+          +            if OrbitaLicense.shared.unlocked {
+          +                ForEach(saved.split(separator: ",").map(String.init), id: \.self) { id in
+          +                    if let palette = EditorPalette.custom(id) {
+          +                        HStack {
+          +                            Button {
+          +                                settings.themeID = id
+          +                            } label: {
+          +                                Text("Aa  { … }").foregroundStyle(Color(nsColor: palette.foreground))
+          +                                    .padding(6).background(Color(nsColor: palette.background), in: RoundedRectangle(cornerRadius: 5))
+          +                            }.buttonStyle(.plain)
+          +                            ForEach(palette.swatches.indices, id: \.self) { index in
+          +                                Circle().fill(Color(nsColor: palette.swatches[index])).frame(width: 11, height: 11)
+          +                            }
+          +                            if settings.themeID == id { Image(systemName: "checkmark") }
+          +                            Spacer()
+          +                            Button(role: .destructive) {
+          +                                saved = saved.split(separator: ",").filter { String($0) != id }.joined(separator: ",")
+          +                                if settings.themeID == id { settings.themeID = "xcode" }
+          +                            } label: { Image(systemName: "trash") }
+          +                        }
+          +                    }
+          +                }
+          +                ForEach(0..<4, id: \.self) { i in
+          +                    ColorPicker([proText("Fondo", "Background"), proText("Texto", "Text"),
+          +                                 proText("Palabras clave", "Keywords"), proText("Cadenas", "Strings")][i],
+          +                                selection: $colors[i], supportsOpacity: false)
+          +                }
+          +                Button(proText("Guardar y aplicar", "Save and apply")) {
+          +                    let hex = colors.map { color -> String in
+          +                        let c = NSColor(color).usingColorSpace(.sRGB) ?? NSColor(hex: 0)
+          +                        return [c.redComponent, c.greenComponent, c.blueComponent].map {
+          +                            String(format: "%02X", Int((max(0, min(1, $0)) * 255).rounded()))
+          +                        }.joined()
+          +                    }
+          +                    let id = "custom-" + hex.joined(separator: "-")
+          +                    var list = saved.components(separatedBy: ",").filter { !$0.isEmpty && $0 != id }
+          +                    list.append(id)
+          +                    saved = list.joined(separator: ",")
+          +                    settings.themeID = id
+          +                }
+          +            } else { ProHint() }
+          +        }
+          +    }
+          +}
+          +
+          +// Explicit, user-directed sync through a shared JSON file. No accounts or secrets.
+          +private struct EditorSnapshot: Codable {
+          +    let version: Int
+          +    let size: Double
+          +    let font, theme: String
+          +    let tabs: Int
+          +    let indent, wrap, numbers, highlight, brackets, minimap, breadcrumbs: Bool
+          +
+          +    @MainActor init(_ s: AppSettings) {
+          +        version = 1; size = Double(s.fontSize); font = s.fontName; theme = s.themeID
+          +        tabs = s.tabWidth; indent = s.indentWithTabs; wrap = s.wrapsLines
+          +        numbers = s.showLineNumbers; highlight = s.highlightCurrentLine
+          +        brackets = s.autoCloseBrackets; minimap = s.showMinimap; breadcrumbs = s.showBreadcrumbs
+          +    }
+          +
+          +    @MainActor func apply(_ s: AppSettings) throws {
+          +        guard version == 1, (9...32).contains(size), [2,3,4,8].contains(tabs), font.count < 256,
+          +              EditorPalette.all.contains(where: { $0.id == theme }) || EditorPalette.custom(theme) != nil
+          +              else { throw CocoaError(.fileReadCorruptFile) }
+          +        s.fontSize = CGFloat(size); s.fontName = font; s.themeID = theme
+          +        s.tabWidth = tabs; s.indentWithTabs = indent; s.wrapsLines = wrap
+          +        s.showLineNumbers = numbers; s.highlightCurrentLine = highlight
+          +        s.autoCloseBrackets = brackets; s.showMinimap = minimap; s.showBreadcrumbs = breadcrumbs
+          +    }
+          +}
+          +
+          +@MainActor
+          +struct PreferenceTransfer: View {
+          +    let settings: AppSettings
+          +    @State private var status = ""
+          +    var body: some View {
+          +        Section(proText("Compartir preferencias", "Share preferences")) {
+          +            if OrbitaLicense.shared.unlocked {
+          +                Text(proText("Guarda el JSON en iCloud Drive y ábrelo en otro Mac. Solo incluye ajustes del editor y el tema activo.",
+          +                             "Save the JSON in iCloud Drive and open it on another Mac. Only editor settings and the active theme are included."))
+          +                HStack {
+          +                    Button(proText("Exportar…", "Export…")) { transfer(false) }
+          +                    Button(proText("Importar…", "Import…")) { transfer(true) }
+          +                }
+          +                if !status.isEmpty { Text(status).font(.caption) }
+          +            } else { ProHint() }
+          +        }
+          +    }
+          +    private func transfer(_ reading: Bool) {
+          +        guard OrbitaLicense.shared.unlocked else { return }
+          +        do {
+          +            if reading {
+          +                let panel = NSOpenPanel()
+          +                panel.allowedContentTypes = [.json]
+          +                panel.prompt = proText("Aplicar preferencias", "Apply preferences")
+          +                guard panel.runModal() == .OK, let url = panel.url else { return }
+          +                let handle = try FileHandle(forReadingFrom: url)
+          +                defer { try? handle.close() }
+          +                let data = try handle.read(upToCount: 65537) ?? Data()
+          +                guard data.count <= 65536 else { throw CocoaError(.fileReadCorruptFile) }
+          +                try JSONDecoder().decode(EditorSnapshot.self, from: data).apply(settings)
+          +            } else {
+          +                let panel = NSSavePanel()
+          +                panel.allowedContentTypes = [.json]
+          +                panel.nameFieldStringValue = "Orbita.json"
+          +                guard panel.runModal() == .OK, let url = panel.url else { return }
+          +                try JSONEncoder().encode(EditorSnapshot(settings)).write(to: url, options: .atomic)
+          +            }
+          +            status = proText("Listo.", "Done.")
+          +        } catch { status = error.localizedDescription }
+          +    }
+          +}
+          +
+          +@MainActor
+          +struct ServerPresets: View {
+          +    @Binding var profile: DeployProfile
+          +    @Binding var password: String
+          +    @AppStorage("orbita.server.presets") private var data = Data()
+          +    private var profiles: [DeployProfile] { (try? JSONDecoder().decode([DeployProfile].self, from: data)) ?? [] }
+          +    var body: some View {
+          +        if OrbitaLicense.shared.unlocked {
+          +            Menu(proText("Perfiles guardados", "Saved profiles")) {
+          +                Button(proText("Añadir perfil actual", "Add current profile")) {
+          +                    write(profiles + [profile])
+          +                }.disabled(!profile.isComplete || profiles.contains(profile))
+          +                ForEach(profiles.indices, id: \.self) { i in
+          +                    let item = profiles[i]
+          +                    Menu("\(item.kind.rawValue)://\(item.user)@\(item.host):\(item.port)\(item.remotePath)") {
+          +                        Button(proText("Usar", "Use")) {
+          +                            profile = item
+          +                            password = Deploy.password(for: item) ?? ""
+          +                        }
+          +                        Button("Delete", role: .destructive) { write(profiles.filter { $0 != item }) }
+          +                    }
+          +                }
+          +            }
+          +        } else { HStack { Text(proText("Perfiles guardados", "Saved profiles")); ProHint() } }
+          +    }
+          +    private func write(_ items: [DeployProfile]) {
+          +        if let encoded = try? JSONEncoder().encode(items) { data = encoded }
+          +    }
+          +}
+          diff --git a/Orbita/Views/Settings/SettingsView.swift b/Orbita/Views/Settings/SettingsView.swift
+          index acc8fde..602056a 100644
+          --- a/Orbita/Views/Settings/SettingsView.swift
+          +++ b/Orbita/Views/Settings/SettingsView.swift
+          @@ -14,6 +14,8 @@ struct SettingsView: View {
+                           .tabItem { Label("Appearance", systemImage: "paintpalette") }
+                       IntegrationsSettingsView(settings: settings)
+                           .tabItem { Label("Integrations", systemImage: "puzzlepiece.extension") }
+          +            LicenseView()
+          +                .tabItem { Label(proText("Licencia", "License"), systemImage: "checkmark.seal") }
+                       ScrollView {
+                           ShortcutTableView()
+                               .padding(20)
+          @@ -58,6 +60,7 @@ struct GeneralSettingsView: View {
+                               .foregroundStyle(.secondary)
+                       }
+           
+          +            PreferenceTransfer(settings: settings)
+                       Section("Recent Folders") {
+                           let recents = settings.existingRecentFolders
+                           if recents.isEmpty {
+          @@ -204,6 +207,7 @@ struct AppearanceSettingsView: View {
+                           .padding(.vertical, 6)
+                       }
+           
+          +            CustomThemeControls(settings: settings)
+                       Section("Editor Theme") {
+                           ForEach(EditorPalette.all) { palette in
+                               ThemeRow(palette: palette, isSelected: settings.themeID == palette.id) {
+          ENDPATCH
+          git apply --index /tmp/update.patch
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Añadir licencia discreta, StoreKit y herramientas opcionales sin limitar Free'
+          git push origin HEAD:refs/heads/orbita-pro
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  xcode:
+    needs: cambios
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.cambios.outputs.sha }}
+          persist-credentials: false
+      - name: Compilar las tres variantes sin firmar
+        run: |
+          set -o pipefail
+          for channel in ORBITA_FREE ORBITA_STORE ORBITA_DIRECT; do
+            echo "Validando $channel"
+            xcodebuild -project Orbita.xcodeproj -scheme Orbita -configuration Release -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS="$channel" build 2>&1 | tee /tmp/build.log | grep -E 'error:|BUILD (SUCCEEDED|FAILED)|warning:' || { tail -30 /tmp/build.log; exit 1; }
+          done
