@@ -29,6 +29,14 @@ struct ContentView: View {
                 .help("Vista previa (⇧⌘V)")
 
                 Button {
+                    workspace.toggleSplit()
+                } label: {
+                    Label("Editor dividido", systemImage: workspace.splitDocumentID != nil ? "rectangle.split.2x1.fill" : "rectangle.split.2x1")
+                }
+                .help("Editor dividido (⌘\\)")
+                .disabled(workspace.splitDocumentID == nil && (workspace.selectedDocument == nil || workspace.selectedDocument?.unsupportedReason != nil))
+
+                Button {
                     workspace.toggleTerminal()
                 } label: {
                     Label("Terminal", systemImage: "terminal")
