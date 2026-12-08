@@ -24,17 +24,16 @@ final class UploadOnSave {
               let url = doc.url, let root = workspace.rootURL,
               let profile = workspace.deployProfile, profile.isComplete,
               profile.kind != .ftp, !profile.allowInsecure, safe(url, root) else {
-            workspace.showMessage(proText("Subida al guardar", "Upload on save"),
-                detail: proText("Selecciona un archivo del proyecto y configura SFTP o FTPS con verificación.",
-                                "Select a project file and configure verified SFTP or FTPS."))
+            workspace.showMessage(String(localized: "Upload on save"),
+                detail: String(localized: "Select a project file and configure verified SFTP or FTPS."))
             return
         }
         let dialog = NSAlert()
-        dialog.messageText = proText("¿Subir este archivo cada vez que lo guardes?", "Upload this file whenever you save it?")
+        dialog.messageText = String(localized: "Upload this file whenever you save it?")
         dialog.informativeText = url.path + "\n→ " + profile.host + ":" + String(profile.port) + " " + profile.remotePath
-            + "\n" + proText("Se sobrescribirá el archivo remoto. Solo durante esta sesión.", "Overwrites the remote file. This session only.")
-        dialog.addButton(withTitle: proText("Cancelar", "Cancel"))
-        dialog.addButton(withTitle: proText("Activar", "Enable"))
+            + "\n" + String(localized: "Overwrites the remote file. This session only.")
+        dialog.addButton(withTitle: String(localized: "Cancel"))
+        dialog.addButton(withTitle: String(localized: "Enable"))
         guard dialog.runModal() == .alertSecondButtonReturn else { return }
         document = doc; target = profile; file = url; folder = root
     }
@@ -57,7 +56,7 @@ final class UploadOnSave {
         Task {
             let error = await Deploy.upload(file: url, root: root, profile: profile)
             running = false
-            workspace.showStatus(error ?? proText("Subido a ", "Uploaded to ") + profile.host)
+            workspace.showStatus(error ?? String(localized: "Uploaded to \(profile.host)"))
             if again, let current = document {
                 again = false
                 saved(current, in: workspace)

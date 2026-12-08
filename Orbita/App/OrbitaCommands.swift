@@ -15,8 +15,8 @@ struct OrbitaCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
             Button("About Órbita") { AboutPanel.show() }
-            Button(OrbitaLicense.shared.unlocked ? proText("Licencia…", "License…") :
-                    proText("Obtener Órbita Pro…", "Get Órbita Pro…")) { openWindow(id: "license") }
+            Button(OrbitaLicense.shared.unlocked ? String(localized: "License…") :
+                    String(localized: "Get Órbita Pro…")) { openWindow(id: "license") }
         }
 
         CommandGroup(after: .appSettings) {
@@ -72,11 +72,11 @@ struct OrbitaCommands: Commands {
                 .keyboardShortcut("u", modifiers: [.command, .control])
                 .disabled(workspace.rootURL == nil)
             if OrbitaLicense.shared.unlocked {
-                Button(UploadOnSave.shared.active ? proText("Detener subida al guardar", "Stop upload on save") : proText("Subir este archivo al guardar…", "Upload this file on save…")) {
+                Button(UploadOnSave.shared.active ? String(localized: "Stop upload on save") : String(localized: "Upload this file on save…")) {
                     UploadOnSave.shared.toggle(workspace)
                 }
             } else {
-                Button(proText("Subida al guardar · Pro", "Upload on save · Pro")) { openWindow(id: "license") }
+                Button(String(localized: "Upload on save · Pro")) { openWindow(id: "license") }
             }
             Button("Deployment Settings…") { workspace.showDeploySettings = true }
                 .disabled(workspace.rootURL == nil)

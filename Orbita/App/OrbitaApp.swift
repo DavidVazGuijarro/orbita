@@ -26,7 +26,7 @@ struct OrbitaApp: App {
         }
         .defaultSize(width: 1100, height: 700)
 
-        Window(proText("Licencia", "License"), id: "license") {
+        Window(String(localized: "License"), id: "license") {
             LicenseView().frame(minWidth: 470, minHeight: 420)
         }
         .defaultSize(width: 520, height: 480)

@@ -628,6 +628,17 @@
         }
       }
     },
+    "Activate license" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar licencia"
+          }
+        }
+      }
+    },
     "Actual Size" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -683,6 +694,17 @@
         }
       }
     },
+    "Add current profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir perfil actual"
+          }
+        }
+      }
+    },
     "Add or Remove a Cursor" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -716,6 +738,17 @@
         }
       }
     },
+    "All features are free during launch. You will never be charged automatically." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante el lanzamiento puedes usar todas las funciones sin pagar. No se te cobrará automáticamente."
+          }
+        }
+      }
+    },
     "An item named “%@” already exists." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -745,6 +778,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se aplica a archivos nuevos o sin sangría. En el resto, Órbita detecta si usan tabuladores o espacios."
+          }
+        }
+      }
+    },
+    "Apply preferences" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicar preferencias"
           }
         }
       }
@@ -815,6 +859,17 @@
         }
       }
     },
+    "Background" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fondo"
+          }
+        }
+      }
+    },
     "Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -877,6 +932,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminal integrada"
+          }
+        }
+      }
+    },
+    "Buy Pro · One-time payment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar Pro · Pago único"
+          }
+        }
+      }
+    },
+    "Buy me a coffee · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invítame a un café · %@"
+          }
+        }
+      }
+    },
+    "Buy me a coffee · Optional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invítame a un café · Opcional"
           }
         }
       }
@@ -987,6 +1075,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comprobar la sintaxis al guardar (PHP, JavaScript, JSON)"
+          }
+        }
+      }
+    },
+    "Check your license key." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba la clave de licencia."
           }
         }
       }
@@ -1475,6 +1574,17 @@
         }
       }
     },
+    "Could not verify the purchase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo verificar la compra."
+          }
+        }
+      }
+    },
     "Couldn’t create the file." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1669,6 +1779,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rama actual, sin cambios"
+          }
+        }
+      }
+    },
+    "Custom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
+        }
+      }
+    },
+    "Custom themes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temas propios"
+          }
+        }
+      }
+    },
+    "Custom themes, reusable server profiles, upload on save and shared preferences." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temas propios, perfiles de servidor reutilizables, subida al guardar y preferencias compartidas."
           }
         }
       }
@@ -1893,6 +2036,17 @@
         }
       }
     },
+    "Done." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo."
+          }
+        }
+      }
+    },
     "Don’t Save" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2036,6 +2190,28 @@
         }
       }
     },
+    "Editor, Git, terminal, SQLite and one server per project. No ads or file limits." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor, Git, terminal, SQLite y un servidor por proyecto. Sin anuncios ni límites de archivos."
+          }
+        }
+      }
+    },
+    "Enable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        }
+      }
+    },
     "Enter a number between 1 and %lld." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2098,6 +2274,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporta la tabla completa a CSV"
+          }
+        }
+      }
+    },
+    "Export…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar…"
           }
         }
       }
@@ -2388,6 +2575,17 @@
         }
       }
     },
+    "Get Órbita Pro…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener Órbita Pro…"
+          }
+        }
+      }
+    },
     "Getting Started" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2604,6 +2802,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si modificas un archivo abierto desde otro programa (por ejemplo con git), Órbita lo recarga al volver a la app, siempre que no tengas cambios sin guardar en esa pestaña."
+          }
+        }
+      }
+    },
+    "Import…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar…"
           }
         }
       }
@@ -2861,6 +3070,17 @@
         }
       }
     },
+    "Keywords" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras clave"
+          }
+        }
+      }
+    },
     "Language" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2912,6 +3132,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más tarde"
+          }
+        }
+      }
+    },
+    "License" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencia"
+          }
+        }
+      }
+    },
+    "License key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de licencia"
+          }
+        }
+      }
+    },
+    "License…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencia…"
           }
         }
       }
@@ -2978,6 +3231,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lín %lld, Col %lld"
+          }
+        }
+      }
+    },
+    "Load store" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargar tienda"
           }
         }
       }
@@ -3356,6 +3620,17 @@
         }
       }
     },
+    "No Pro purchase found." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró una compra de Pro."
+          }
+        }
+      }
+    },
     "No Results" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3418,6 +3693,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con el teclado español, algunos atajos que usan símbolos (**⌘/**, **⌘[**, **⌘]**) requieren pulsar Mayúsculas u Opción para obtener el símbolo. Siempre puedes usarlos desde la barra de menús."
+          }
+        }
+      }
+    },
+    "One-time purchase · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago único · %@"
           }
         }
       }
@@ -3642,6 +3928,28 @@
         }
       }
     },
+    "Optional tip. Does not unlock Pro." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aportación opcional. No desbloquea Pro."
+          }
+        }
+      }
+    },
+    "Overwrites the remote file. This session only." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se sobrescribirá el archivo remoto. Solo durante esta sesión."
+          }
+        }
+      }
+    },
     "PHP syntax error" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3836,6 +4144,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protocolo"
+          }
+        }
+      }
+    },
+    "Purchase pending approval." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra pendiente de aprobación."
+          }
+        }
+      }
+    },
+    "Purchase restored." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra restaurada."
           }
         }
       }
@@ -4181,6 +4511,17 @@
         }
       }
     },
+    "Restore purchases" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar compras"
+          }
+        }
+      }
+    },
     "Results of a hand-written query are read-only." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4313,6 +4654,28 @@
         }
       }
     },
+    "Save and apply" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar y aplicar"
+          }
+        }
+      }
+    },
+    "Save the JSON in iCloud Drive and open it on another Mac. Only editor settings and the active theme are included." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda el JSON en iCloud Drive y ábrelo en otro Mac. Solo incluye ajustes del editor y el tema activo."
+          }
+        }
+      }
+    },
     "Save the file to see it here." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4320,6 +4683,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guarda el archivo para verlo aquí."
+          }
+        }
+      }
+    },
+    "Saved profiles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfiles guardados"
           }
         }
       }
@@ -4467,6 +4841,17 @@
         }
       }
     },
+    "Select a project file and configure verified SFTP or FTPS." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona un archivo del proyecto y configura SFTP o FTPS con verificación."
+          }
+        }
+      }
+    },
     "Select the Next Occurrence" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4529,6 +4914,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustes…"
+          }
+        }
+      }
+    },
+    "Share preferences" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir preferencias"
           }
         }
       }
@@ -4830,6 +5226,39 @@
         }
       }
     },
+    "Stop upload on save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener subida al guardar"
+          }
+        }
+      }
+    },
+    "Store unavailable." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienda no disponible."
+          }
+        }
+      }
+    },
+    "Strings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadenas"
+          }
+        }
+      }
+    },
     "Structure" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5057,6 +5486,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuente y tamaño del texto (cualquier fuente monoespaciada instalada)."
+          }
+        }
+      }
+    },
+    "Thanks for the coffee!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Gracias por el café!"
           }
         }
       }
@@ -5633,6 +6073,50 @@
         }
       }
     },
+    "Upload on save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subida al guardar"
+          }
+        }
+      }
+    },
+    "Upload on save · Pro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subida al guardar · Pro"
+          }
+        }
+      }
+    },
+    "Upload this file on save…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subir este archivo al guardar…"
+          }
+        }
+      }
+    },
+    "Upload this file whenever you save it?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Subir este archivo cada vez que lo guardes?"
+          }
+        }
+      }
+    },
     "Upload to Server" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5640,6 +6124,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subir al servidor"
+          }
+        }
+      }
+    },
+    "Uploaded to %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subido a %@"
           }
         }
       }
@@ -5673,6 +6168,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subiendo «%@» a %@…"
+          }
+        }
+      }
+    },
+    "Use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar"
           }
         }
       }

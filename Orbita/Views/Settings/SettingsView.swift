@@ -15,7 +15,7 @@ struct SettingsView: View {
             IntegrationsSettingsView(settings: settings)
                 .tabItem { Label("Integrations", systemImage: "puzzlepiece.extension") }
             LicenseView()
-                .tabItem { Label(proText("Licencia", "License"), systemImage: "checkmark.seal") }
+                .tabItem { Label(String(localized: "License"), systemImage: "checkmark.seal") }
             ScrollView {
                 ShortcutTableView()
                     .padding(20)

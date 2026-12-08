@@ -12,7 +12,7 @@ extension EditorPalette {
         }
         guard colors.count == 4 else { return nil }
         let bg = colors[0], fg = colors[1]
-        return EditorPalette(id: id, name: proText("Personalizado", "Custom"),
+        return EditorPalette(id: id, name: String(localized: "Custom"),
             isDark: bg.greenComponent < 0.5, foreground: fg, background: bg,
             currentLine: fg.withAlphaComponent(0.08), gutterText: fg.withAlphaComponent(0.65),
             colors: [.keyword: colors[2], .type: colors[2], .tag: colors[2], .number: colors[2],
@@ -26,7 +26,7 @@ struct CustomThemeControls: View {
     @State private var colors: [Color] = [Color(nsColor: NSColor(hex: 0x171929)), .white, .purple, .mint]
     @AppStorage("orbita.themes") private var saved = ""
     var body: some View {
-        Section(proText("Temas propios", "Custom themes")) {
+        Section(String(localized: "Custom themes")) {
             if OrbitaLicense.shared.unlocked {
                 ForEach(saved.split(separator: ",").map(String.init), id: \.self) { id in
                     if let palette = EditorPalette.custom(id) {
@@ -50,11 +50,11 @@ struct CustomThemeControls: View {
                     }
                 }
                 ForEach(0..<4, id: \.self) { i in
-                    ColorPicker([proText("Fondo", "Background"), proText("Texto", "Text"),
-                                 proText("Palabras clave", "Keywords"), proText("Cadenas", "Strings")][i],
+                    ColorPicker([String(localized: "Background"), String(localized: "Text"),
+                                 String(localized: "Keywords"), String(localized: "Strings")][i],
                                 selection: $colors[i], supportsOpacity: false)
                 }
-                Button(proText("Guardar y aplicar", "Save and apply")) {
+                Button(String(localized: "Save and apply")) {
                     let hex = colors.map { color -> String in
                         let c = NSColor(color).usingColorSpace(.sRGB) ?? NSColor(hex: 0)
                         return [c.redComponent, c.greenComponent, c.blueComponent].map {
@@ -103,13 +103,12 @@ struct PreferenceTransfer: View {
     let settings: AppSettings
     @State private var status = ""
     var body: some View {
-        Section(proText("Compartir preferencias", "Share preferences")) {
+        Section(String(localized: "Share preferences")) {
             if OrbitaLicense.shared.unlocked {
-                Text(proText("Guarda el JSON en iCloud Drive y ábrelo en otro Mac. Solo incluye ajustes del editor y el tema activo.",
-                             "Save the JSON in iCloud Drive and open it on another Mac. Only editor settings and the active theme are included."))
+                Text(String(localized: "Save the JSON in iCloud Drive and open it on another Mac. Only editor settings and the active theme are included."))
                 HStack {
-                    Button(proText("Exportar…", "Export…")) { transfer(false) }
-                    Button(proText("Importar…", "Import…")) { transfer(true) }
+                    Button(String(localized: "Export…")) { transfer(false) }
+                    Button(String(localized: "Import…")) { transfer(true) }
                 }
                 if !status.isEmpty { Text(status).font(.caption) }
             } else { ProHint() }
@@ -121,7 +120,7 @@ struct PreferenceTransfer: View {
             if reading {
                 let panel = NSOpenPanel()
                 panel.allowedContentTypes = [.json]
-                panel.prompt = proText("Aplicar preferencias", "Apply preferences")
+                panel.prompt = String(localized: "Apply preferences")
                 guard panel.runModal() == .OK, let url = panel.url else { return }
                 let handle = try FileHandle(forReadingFrom: url)
                 defer { try? handle.close() }
@@ -135,7 +134,7 @@ struct PreferenceTransfer: View {
                 guard panel.runModal() == .OK, let url = panel.url else { return }
                 try JSONEncoder().encode(EditorSnapshot(settings)).write(to: url, options: .atomic)
             }
-            status = proText("Listo.", "Done.")
+            status = String(localized: "Done.")
         } catch { status = error.localizedDescription }
     }
 }
@@ -148,14 +147,14 @@ struct ServerPresets: View {
     private var profiles: [DeployProfile] { (try? JSONDecoder().decode([DeployProfile].self, from: data)) ?? [] }
     var body: some View {
         if OrbitaLicense.shared.unlocked {
-            Menu(proText("Perfiles guardados", "Saved profiles")) {
-                Button(proText("Añadir perfil actual", "Add current profile")) {
+            Menu(String(localized: "Saved profiles")) {
+                Button(String(localized: "Add current profile")) {
                     write(profiles + [profile])
                 }.disabled(!profile.isComplete || profiles.contains(profile))
                 ForEach(profiles.indices, id: \.self) { i in
                     let item = profiles[i]
                     Menu("\(item.kind.rawValue)://\(item.user)@\(item.host):\(item.port)\(item.remotePath)") {
-                        Button(proText("Usar", "Use")) {
+                        Button(String(localized: "Use")) {
                             profile = item
                             password = Deploy.password(for: item) ?? ""
                         }
@@ -163,7 +162,7 @@ struct ServerPresets: View {
                     }
                 }
             }
-        } else { HStack { Text(proText("Perfiles guardados", "Saved profiles")); ProHint() } }
+        } else { HStack { Text(String(localized: "Saved profiles")); ProHint() } }
     }
     private func write(_ items: [DeployProfile]) {
         if let encoded = try? JSONEncoder().encode(items) { data = encoded }
