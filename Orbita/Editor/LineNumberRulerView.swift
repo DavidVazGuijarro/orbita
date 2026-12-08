@@ -42,6 +42,8 @@ final class LineNumberRulerView: NSRulerView {
         super.init(scrollView: scrollView, orientation: .verticalRuler)
         clientView = textView
         ruleThickness = 40
+        // Desde macOS 14 las vistas no recortan por defecto: sin esto los números se salen por arriba.
+        clipsToBounds = true
 
         scrollView.contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(
@@ -109,6 +111,8 @@ final class LineNumberRulerView: NSRulerView {
         let width = ceil(CGFloat(digits) * digitWidth + 34)
         if abs(ruleThickness - width) > 0.5 {
             ruleThickness = width
+            // Recoloca el texto junto a la regla; si no, el margen más ancho tapa los primeros caracteres.
+            scrollView?.tile()
         }
     }
 

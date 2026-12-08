@@ -3246,6 +3246,17 @@
         }
       }
     },
+    "Made with SwiftUI and AppKit by David Vaz Guijarro." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecho con SwiftUI y AppKit por David Vaz Guijarro."
+          }
+        }
+      }
+    },
     "Make It Yours" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3422,13 +3433,13 @@
         }
       }
     },
-    "Native code editor for macOS.\nMade with SwiftUI and AppKit by David Vaz Guijarro." : {
+    "Native code editor for macOS." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editor de código nativo para macOS.\nHecho con SwiftUI y AppKit por David Vaz Guijarro."
+            "value" : "Editor de código nativo para macOS."
           }
         }
       }
@@ -6227,6 +6238,17 @@
         }
       }
     },
+    "Version %@ (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %@ (%@)"
+          }
+        }
+      }
+    },
     "View" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6245,6 +6267,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vista · %lld filas"
+          }
+        }
+      }
+    },
+    "Website" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitio web"
           }
         }
       }

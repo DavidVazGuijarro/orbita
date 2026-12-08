@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-private enum OrbitaLinks {
+enum OrbitaLinks {
     static let website = URL(string: "https://orbita.davidvazguijarro.es/")!
     static let profile = URL(string: "https://x.com/davidvaz1999")!
     static let websiteTitle = "orbita.davidvazguijarro.es"
@@ -207,31 +207,6 @@ extension OrbitaCommands {
         HelpCenter.shared.searchText = ""
         HelpCenter.shared.selectedTopic = topic
         openWindow(id: "help")
-    }
-}
-
-@MainActor
-enum AboutPanel {
-    static func show() {
-        let credits = NSMutableAttributedString(
-            string: String(localized: "Native code editor for macOS.\nMade with SwiftUI and AppKit by David Vaz Guijarro."),
-            attributes: [
-                .font: NSFont.systemFont(ofSize: 11),
-                .foregroundColor: NSColor.secondaryLabelColor
-            ]
-        )
-        let font = NSFont.systemFont(ofSize: 11)
-        credits.append(NSAttributedString(string: "\n\n"))
-        credits.append(NSAttributedString(string: OrbitaLinks.websiteTitle,
-                                          attributes: [.link: OrbitaLinks.website, .font: font]))
-        credits.append(NSAttributedString(string: "\n"))
-        credits.append(NSAttributedString(string: OrbitaLinks.profileTitle,
-                                          attributes: [.link: OrbitaLinks.profile, .font: font]))
-        NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationName: "Órbita",
-            .credits: credits
-        ])
-        NSApp.activate(ignoringOtherApps: true)
     }
 }
 
