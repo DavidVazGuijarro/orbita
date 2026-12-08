@@ -1,6 +1,13 @@
 import SwiftUI
 import AppKit
 
+private enum OrbitaLinks {
+    static let website = URL(string: "https://orbita.davidvazguijarro.es/")!
+    static let profile = URL(string: "https://x.com/davidvaz1999")!
+    static let websiteTitle = "orbita.davidvazguijarro.es"
+    static let profileTitle = "X · @davidvaz1999"
+}
+
 struct OrbitaCommands: Commands {
     let workspace: Workspace
     @Environment(\.openWindow) private var openWindow
@@ -25,6 +32,9 @@ struct OrbitaCommands: Commands {
                 AppSettings.shared.showOnboarding = true
                 openWindow(id: "main")
             }
+            Divider()
+            Button(OrbitaLinks.websiteTitle) { NSWorkspace.shared.open(OrbitaLinks.website) }
+            Button(OrbitaLinks.profileTitle) { NSWorkspace.shared.open(OrbitaLinks.profile) }
         }
 
         CommandGroup(replacing: .newItem) {
@@ -194,13 +204,20 @@ extension OrbitaCommands {
 @MainActor
 enum AboutPanel {
     static func show() {
-        let credits = NSAttributedString(
+        let credits = NSMutableAttributedString(
             string: String(localized: "Native code editor for macOS.\nMade with SwiftUI and AppKit by David Vaz Guijarro."),
             attributes: [
                 .font: NSFont.systemFont(ofSize: 11),
                 .foregroundColor: NSColor.secondaryLabelColor
             ]
         )
+        let font = NSFont.systemFont(ofSize: 11)
+        credits.append(NSAttributedString(string: "\n\n"))
+        credits.append(NSAttributedString(string: OrbitaLinks.websiteTitle,
+                                          attributes: [.link: OrbitaLinks.website, .font: font]))
+        credits.append(NSAttributedString(string: "\n"))
+        credits.append(NSAttributedString(string: OrbitaLinks.profileTitle,
+                                          attributes: [.link: OrbitaLinks.profile, .font: font]))
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: "Órbita",
             .credits: credits
