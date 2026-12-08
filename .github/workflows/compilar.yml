@@ -1,0 +1,42 @@
+name: Compilar Órbita
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: compilar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  licencias-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probar la emisión de licencias
+        run: |
+          php -l web/licencia.php
+          php -l distribution/generate-keys.php
+          php distribution/test-license.php
+  xcode:
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        canal: [ORBITA_FREE, ORBITA_STORE, ORBITA_DIRECT]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Usar la última versión de Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: Compilar ${{ matrix.canal }} sin firmar
+        run: |
+          set -o pipefail
+          xcodebuild -project Orbita.xcodeproj -scheme Orbita -configuration Release \
+            -destination 'platform=macOS' \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="${{ matrix.canal }}" \
+            build 2>&1 | tee build.log | grep -E 'error:|warning:|BUILD (SUCCEEDED|FAILED)' || true
+          grep -q 'BUILD SUCCEEDED' build.log || { tail -40 build.log; exit 1; }
