@@ -18,6 +18,7 @@ extension Workspace {
     // MARK: - Después de guardar
 
     func didSave(_ document: EditorDocument) {
+        UploadOnSave.shared.saved(document, in: self)
         previewReloadToken += 1
         GitState.shared.refresh(root: rootURL)
         refreshGutter(for: document)
@@ -118,7 +119,10 @@ extension Workspace {
             NSSound.beep()
             return
         }
-        if document.isDirty, !save(document) { return }
+        if document.isDirty {
+            guard save(document) else { return }
+            if UploadOnSave.shared.handles(document) { return }
+        }
         deploy(url)
     }
 

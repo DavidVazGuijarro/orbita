@@ -14,6 +14,8 @@ struct SettingsView: View {
                 .tabItem { Label("Appearance", systemImage: "paintpalette") }
             IntegrationsSettingsView(settings: settings)
                 .tabItem { Label("Integrations", systemImage: "puzzlepiece.extension") }
+            LicenseView()
+                .tabItem { Label(proText("Licencia", "License"), systemImage: "checkmark.seal") }
             ScrollView {
                 ShortcutTableView()
                     .padding(20)
@@ -58,6 +60,7 @@ struct GeneralSettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            PreferenceTransfer(settings: settings)
             Section("Recent Folders") {
                 let recents = settings.existingRecentFolders
                 if recents.isEmpty {
@@ -204,6 +207,7 @@ struct AppearanceSettingsView: View {
                 .padding(.vertical, 6)
             }
 
+            CustomThemeControls(settings: settings)
             Section("Editor Theme") {
                 ForEach(EditorPalette.all) { palette in
                     ThemeRow(palette: palette, isSelected: settings.themeID == palette.id) {

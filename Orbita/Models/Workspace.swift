@@ -148,6 +148,7 @@ final class Workspace {
     }
 
     private func setRoot(_ url: URL) {
+        UploadOnSave.shared.stop()
         rootURL = url
         rootNode = FileNode(url: url, isDirectory: true)
         UserDefaults.standard.set(url.path(percentEncoded: false), forKey: lastFolderKey)

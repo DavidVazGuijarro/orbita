@@ -28,6 +28,7 @@ struct DeploySettingsView: View {
             .padding(20)
 
             Form {
+                ServerPresets(profile: $profile, password: $password)
                 Picker("Protocol", selection: $profile.kind) {
                     ForEach(DeployProfile.Kind.allCases) { kind in
                         Text(kind.title).tag(kind)

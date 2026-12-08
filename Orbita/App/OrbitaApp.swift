@@ -26,6 +26,11 @@ struct OrbitaApp: App {
         }
         .defaultSize(width: 1100, height: 700)
 
+        Window(proText("Licencia", "License"), id: "license") {
+            LicenseView().frame(minWidth: 470, minHeight: 420)
+        }
+        .defaultSize(width: 520, height: 480)
+
         Settings {
             SettingsView(settings: AppSettings.shared)
         }
@@ -36,6 +41,7 @@ struct OrbitaApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppSettings.shared.applyAppearance()
+        _ = OrbitaLicense.shared
         // Si una herramienta (prettier, php…) termina antes de leer lo que le enviamos, que no cierre Órbita.
         signal(SIGPIPE, SIG_IGN)
         // Lee el PATH del usuario en segundo plano (git, php, node… de Homebrew).

@@ -143,6 +143,6 @@ extension EditorPalette {
     static let all: [EditorPalette] = [.xcode, .monokai, .solarizedLight, .solarizedDark, .nocturno]
 
     static func named(_ id: String) -> EditorPalette {
-        all.first { $0.id == id } ?? .xcode
+        custom(id) ?? all.first { $0.id == id } ?? .xcode
     }
 }
