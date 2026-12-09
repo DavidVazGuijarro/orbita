@@ -140,7 +140,56 @@ extension EditorPalette {
         ]
     )
 
-    static let all: [EditorPalette] = [.xcode, .monokai, .solarizedLight, .solarizedDark, .nocturno]
+    static let nebula = EditorPalette(
+        id: "nebula-supporter",
+        name: String(localized: "Nebula · Supporter"),
+        isDark: true,
+        foreground: hex(0xEDEBFF),
+        background: hex(0x111225),
+        currentLine: hex(0x20234A),
+        gutterText: hex(0x686D9C),
+        colors: [
+            .keyword: hex(0xC792EA), .heading: hex(0xB388FF),
+            .type: hex(0x82AAFF), .string: hex(0xC3E88D), .number: hex(0xF78C6C),
+            .comment: hex(0x676E95), .property: hex(0x89DDFF), .tag: hex(0xF07178),
+            .attribute: hex(0xFFCB6B), .variable: hex(0xF78C6C), .function: hex(0x82AAFF),
+            .meta: hex(0xFFCB6B), .link: hex(0x80CBC4)
+        ]
+    )
+
+    static let aurora = EditorPalette(
+        id: "aurora-supporter", name: String(localized: "Aurora · Collaborator"), isDark: true,
+        foreground: hex(0xE9FFF9), background: hex(0x0B1F25), currentLine: hex(0x14343B), gutterText: hex(0x5D8585),
+        colors: [.keyword: hex(0xFF79B0), .heading: hex(0xB49CFF), .type: hex(0x65E6D1),
+                 .string: hex(0xB9F27C), .number: hex(0xFFD166), .comment: hex(0x62888A),
+                 .property: hex(0x75D5FF), .tag: hex(0xFF8F70), .attribute: hex(0xFFD166),
+                 .variable: hex(0xB49CFF), .function: hex(0x65E6D1), .meta: hex(0xFF8F70), .link: hex(0x75D5FF)]
+    )
+
+    static let eclipse = EditorPalette(
+        id: "eclipse-supporter", name: String(localized: "Eclipse · Collaborator"), isDark: true,
+        foreground: hex(0xF1EAF8), background: hex(0x16131C), currentLine: hex(0x292331), gutterText: hex(0x746A80),
+        colors: [.keyword: hex(0xFF6B9E), .heading: hex(0xD6A4FF), .type: hex(0x9CCBFF),
+                 .string: hex(0xF6D186), .number: hex(0xFF9E80), .comment: hex(0x776E82),
+                 .property: hex(0x8EE3D1), .tag: hex(0xFF7C7C), .attribute: hex(0xF6D186),
+                 .variable: hex(0xD6A4FF), .function: hex(0x8EE3D1), .meta: hex(0xFF9E80), .link: hex(0x9CCBFF)]
+    )
+
+    static let horizonte = EditorPalette(
+        id: "horizonte-supporter", name: String(localized: "Horizon · Collaborator"), isDark: false,
+        foreground: hex(0x40364A), background: hex(0xFFF7EE), currentLine: hex(0xF4E7DA), gutterText: hex(0xA08D9C),
+        colors: [.keyword: hex(0xA43B76), .heading: hex(0x8B4DB5), .type: hex(0x236A8D),
+                 .string: hex(0x3D7B5B), .number: hex(0xB65435), .comment: hex(0x92838C),
+                 .property: hex(0x267C78), .tag: hex(0xC24F5D), .attribute: hex(0xA56A16),
+                 .variable: hex(0x8B4DB5), .function: hex(0x267C78), .meta: hex(0xB65435), .link: hex(0x236A8D)]
+    )
+
+    static let supporterIDs: Set<String> = [nebula.id, aurora.id, eclipse.id, horizonte.id]
+
+    static let all: [EditorPalette] = [
+        .xcode, .monokai, .solarizedLight, .solarizedDark, .nocturno,
+        .nebula, .aurora, .eclipse, .horizonte
+    ]
 
     static func named(_ id: String) -> EditorPalette {
         custom(id) ?? all.first { $0.id == id } ?? .xcode

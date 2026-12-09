@@ -42,7 +42,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppSettings.shared.applyAppearance()
         _ = OrbitaLicense.shared
-        CoffeeReminder.noteLaunch()
         // Si una herramienta (prettier, php…) termina antes de leer lo que le enviamos, que no cierre Órbita.
         signal(SIGPIPE, SIG_IGN)
         // Lee el PATH del usuario en segundo plano (git, php, node… de Homebrew).
@@ -62,11 +61,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         Workspace.shared.refreshAfterActivation()
-        CoffeeReminder.appBecameActive()
-    }
-
-    func applicationDidResignActive(_ notification: Notification) {
-        CoffeeReminder.appResignedActive()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -74,7 +68,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        CoffeeReminder.appResignedActive()
         PHPServer.shared.stop()
     }
 }

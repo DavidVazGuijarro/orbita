@@ -59,6 +59,10 @@ struct AboutView: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
 
+            if OrbitaLicense.shared.isSupporter {
+                SupporterBadge().padding(.top, 10)
+            }
+
             HStack(spacing: 10) {
                 AboutLink(url: OrbitaLinks.website, symbol: "globe") { Text("Website") }
                 AboutLink(url: OrbitaLinks.profile, symbol: "at") { Text(verbatim: "davidvaz1999") }

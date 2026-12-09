@@ -210,8 +210,16 @@ struct AppearanceSettingsView: View {
             CustomThemeControls(settings: settings)
             Section("Editor Theme") {
                 ForEach(EditorPalette.all) { palette in
-                    ThemeRow(palette: palette, isSelected: settings.themeID == palette.id) {
-                        settings.themeID = palette.id
+                    let supporterTheme = EditorPalette.supporterIDs.contains(palette.id)
+                    HStack {
+                        ThemeRow(palette: palette, isSelected: settings.themeID == palette.id) {
+                            if !supporterTheme || OrbitaLicense.shared.supporterUnlocked {
+                                settings.themeID = palette.id
+                            } else {
+                                Workspace.shared.licenseRequest += 1
+                            }
+                        }
+                        if supporterTheme && !OrbitaLicense.shared.supporterUnlocked { SupporterBadge() }
                     }
                 }
             }

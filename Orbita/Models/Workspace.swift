@@ -143,7 +143,6 @@ final class Workspace {
         if splitDocumentID != nil {
             splitDocumentID = nil
         } else if let selectedDocument, selectedDocument.unsupportedReason == nil {
-            guard requirePro() else { return }
             splitDocumentID = selectedDocument.id
         } else {
             NSSound.beep()
@@ -173,7 +172,13 @@ final class Workspace {
     /// Las pestañas del proyecto anterior se guardan, sin cerrarlas, para cuando se vuelva a él.
     func openFolder(_ url: URL) {
         if let rootURL, Workspace.projectKey(rootURL) == Workspace.projectKey(url) { return }
-        if !OrbitaLicense.shared.unlocked, let rootURL {
+        let alreadyOpen = openProjects.contains { Workspace.projectKey($0) == Workspace.projectKey(url) }
+        let license = OrbitaLicense.shared
+        if !alreadyOpen, openProjects.count >= license.projectLimit, let rootURL {
+            if license.projectLimit > 1 {
+                license.requestUpgrade(for: .pro)
+                return
+            }
             // Free: un proyecto a la vez. La carpeta nueva sustituye a la actual.
             guard confirmCloseAll() else { return }
             let key = Workspace.projectKey(rootURL)
@@ -279,6 +284,14 @@ final class Workspace {
         return false
     }
 
+    /// Permite añadir otro proyecto según el límite del nivel actual.
+    func requireProjectSlot() -> Bool {
+        let license = OrbitaLicense.shared
+        if license.canAddProject { return true }
+        license.requestUpgrade(for: license.projectLimit == 1 ? .supporter : .pro)
+        return false
+    }
+
     func closeCurrentProject() {
         guard let rootURL else { NSSound.beep(); return }
         closeProject(rootURL)
@@ -295,7 +308,8 @@ final class Workspace {
     func confirmQuit() -> Bool {
         guard confirmCloseAll() else { return false }
         let original = rootURL
-        let pending = parkedProjects.filter { $0.value.documents.contains(where: \.isDirty) }.keys
+        // Materialize the keys because openFolder mutates parkedProjects while we iterate.
+        let pending = Array(parkedProjects.filter { $0.value.documents.contains(where: \.isDirty) }.keys)
         for key in pending {
             openFolder(URL(fileURLWithPath: key, isDirectory: true))
             guard confirmCloseAll() else { return false }
@@ -647,6 +661,24 @@ final class Workspace {
         return node.isDirectory ? node.url : node.url.deletingLastPathComponent()
     }
 
+    /// Only accepts a single macOS file-name component, never a path.
+    private func destination(named rawName: String, in directory: URL, isDirectory: Bool = false) -> URL? {
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let forbidden = CharacterSet.controlCharacters.union(CharacterSet(charactersIn: "/:\\"))
+        guard !name.isEmpty, name == rawName, name != ".", name != "..",
+              name.rangeOfCharacter(from: forbidden) == nil else {
+            showMessage(String(localized: "Use a single valid name without /, :, \\ or control characters."))
+            return nil
+        }
+        let parent = directory.standardizedFileURL
+        let result = parent.appendingPathComponent(name, isDirectory: isDirectory).standardizedFileURL
+        guard result.deletingLastPathComponent() == parent else {
+            showMessage(String(localized: "Use a single valid name without /, :, \\ or control characters."))
+            return nil
+        }
+        return result
+    }
+
     func createFile(in directory: URL?) {
         guard let directory = directory ?? rootURL else { return }
         guard let name = promptForText(
@@ -655,7 +687,7 @@ final class Workspace {
             defaultValue: "nuevo.txt",
             confirm: String(localized: "Create")
         ) else { return }
-        let url = directory.appendingPathComponent(name)
+        guard let url = destination(named: name, in: directory) else { return }
         guard !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
             showMessage(String(localized: "An item named “\(name)” already exists."))
             return
@@ -678,7 +710,7 @@ final class Workspace {
             defaultValue: String(localized: "new folder"),
             confirm: String(localized: "Create")
         ) else { return }
-        let url = directory.appendingPathComponent(name, isDirectory: true)
+        guard let url = destination(named: name, in: directory, isDirectory: true) else { return }
         guard !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else {
             showMessage(String(localized: "An item named “\(name)” already exists."))
             return
@@ -699,11 +731,7 @@ final class Workspace {
             defaultValue: oldName,
             confirm: String(localized: "Rename")
         ), newName != oldName else { return }
-        guard !newName.contains("/") else {
-            showMessage(String(localized: "The name can’t contain “/”."))
-            return
-        }
-        let destination = url.deletingLastPathComponent().appendingPathComponent(newName)
+        guard let destination = destination(named: newName, in: url.deletingLastPathComponent()) else { return }
         guard !FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)) else {
             showMessage(String(localized: "An item named “\(newName)” already exists."))
             return

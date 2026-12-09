@@ -20,7 +20,7 @@ final class UploadOnSave {
 
     func toggle(_ workspace: Workspace) {
         if active { stop(); return }
-        guard OrbitaLicense.shared.unlocked, let doc = workspace.selectedDocument,
+        guard OrbitaLicense.shared.supporterUnlocked, let doc = workspace.selectedDocument,
               let url = doc.url, let root = workspace.rootURL,
               let profile = workspace.deployProfile, profile.isComplete,
               profile.kind != .ftp, !profile.allowInsecure, safe(url, root) else {
@@ -50,7 +50,7 @@ final class UploadOnSave {
         guard doc === document else { return }
         guard let url = doc.url, let root = folder, let profile = target,
               url == file, root == workspace.rootURL, profile == workspace.deployProfile,
-              OrbitaLicense.shared.unlocked, safe(url, root) else { stop(); return }
+              OrbitaLicense.shared.supporterUnlocked, safe(url, root) else { stop(); return }
         if running { again = true; return }
         running = true
         Task {

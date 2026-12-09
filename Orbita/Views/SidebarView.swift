@@ -38,8 +38,8 @@ struct FileTreeView: View {
 
     var body: some View {
         if let root = workspace.rootNode {
-            // En Free solo se ve el proyecto activo (varios proyectos es Pro).
-            let projects = workspace.openProjects.isEmpty || !OrbitaLicense.shared.unlocked
+            // Free muestra uno; Colaborador hasta tres; Pro, todos.
+            let projects = workspace.openProjects.isEmpty || OrbitaLicense.shared.projectLimit == 1
                 ? [root.url] : workspace.openProjects
             let activeKey = Workspace.projectKey(root.url)
             List(selection: $workspace.sidebarSelection) {
@@ -66,12 +66,14 @@ struct FileTreeView: View {
                     }
                 }
                 Button {
-                    if workspace.requirePro() { workspace.openFolderPanel() }
+                    if workspace.requireProjectSlot() { workspace.openFolderPanel() }
                 } label: {
                     HStack(spacing: 6) {
                         Label("Add Project…", systemImage: "plus")
                             .foregroundStyle(.secondary)
-                        if !OrbitaLicense.shared.unlocked { ProBadge() }
+                        if !OrbitaLicense.shared.canAddProject {
+                            UpgradeBadge(tier: OrbitaLicense.shared.projectLimit == 1 ? .supporter : .pro)
+                        }
                     }
                 }
                 .buttonStyle(.borderless)

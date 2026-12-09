@@ -7018,6 +7018,314 @@
           }
         }
       }
+    },
+    "Órbita Pro is yours forever." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita Pro es tuyo para siempre."
+          }
+        }
+      }
+    },
+    "Thank you for supporting Órbita!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Gracias por apoyar Órbita!"
+          }
+        }
+      }
+    },
+    "No previous Pro purchase found." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado ninguna compra anterior de Pro."
+          }
+        }
+      }
+    },
+    "Free forever: editor, split editor, Git, terminal, SQLite and one project with one server." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis para siempre: editor, editor dividido, Git, terminal, SQLite y un proyecto con un servidor."
+          }
+        }
+      }
+    },
+    "Pro unlocks several projects at once, custom themes, reusable server profiles, upload on save and preference transfer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro desbloquea varios proyectos simultáneos, temas propios, perfiles de servidor reutilizables, subida al guardar y transferencia de preferencias."
+          }
+        }
+      }
+    },
+    "After buying Pro you’ll get a key. Paste it here to unlock it forever." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras comprar Pro recibirás una clave. Pégala aquí para desbloquearlo para siempre."
+          }
+        }
+      }
+    },
+    "Coffee is an optional tip. It does not unlock features and Órbita will never interrupt you to ask for one." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El café es una propina opcional. No desbloquea funciones y Órbita nunca te interrumpirá para pedirte uno."
+          }
+        }
+      }
+    },
+    "Support Órbita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya Órbita"
+          }
+        }
+      }
+    },
+    "Only in builds run from Xcode. Lets you test the Free and Pro experiences." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en compilaciones ejecutadas desde Xcode. Permite probar las experiencias Free y Pro."
+          }
+        }
+      }
+    },
+    "Use a single valid name without /, :, \\ or control characters." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa un único nombre válido sin /, :, \\ ni caracteres de control."
+          }
+        }
+      }
+    },
+    "Supporter unlocked forever. Thank you!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colaborador desbloqueado para siempre. ¡Gracias!"
+          }
+        }
+      }
+    },
+    "No previous Pro or Supporter purchase found." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado ninguna compra anterior de Pro o Colaborador."
+          }
+        }
+      }
+    },
+    "From €3 you unlock the Supporter badge and the Nebula theme forever. A €2 coffee remains a simple optional tip." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde 3 € desbloqueas para siempre la insignia de Colaborador y el tema Nebulosa. Un café de 2 € sigue siendo una propina opcional sencilla."
+          }
+        }
+      }
+    },
+    "Supporter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colaborador"
+          }
+        }
+      }
+    },
+    "Nebula · Supporter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebulosa · Colaborador"
+          }
+        }
+      }
+    },
+    "Pro or Supporter key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de Pro o Colaborador"
+          }
+        }
+      }
+    },
+    "After buying Pro or unlocking Supporter you’ll get a key. Paste it here to activate it forever." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras comprar Pro o desbloquear Colaborador recibirás una clave. Pégala aquí para activarlo para siempre."
+          }
+        }
+      }
+    },
+    "This feature requires Órbita Pro." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta función requiere Órbita Pro."
+          }
+        }
+      }
+    },
+    "This feature requires Collaborator or Pro." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta función requiere Colaborador o Pro."
+          }
+        }
+      }
+    },
+    "Collaborator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colaborador"
+          }
+        }
+      }
+    },
+    "Upload on save · Collaborator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subida al guardar · Colaborador"
+          }
+        }
+      }
+    },
+    "Aurora · Collaborator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora · Colaborador"
+          }
+        }
+      }
+    },
+    "Eclipse · Collaborator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eclipse · Colaborador"
+          }
+        }
+      }
+    },
+    "Horizon · Collaborator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horizonte · Colaborador"
+          }
+        }
+      }
+    },
+    "Pro includes Collaborator and adds unlimited simultaneous projects and server profiles, plus all future professional tools." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro incluye Colaborador y añade proyectos simultáneos y perfiles de servidor ilimitados, además de todas las futuras herramientas profesionales."
+          }
+        }
+      }
+    },
+    "Collaborator unlocks up to 3 simultaneous projects, 3 server profiles, 4 exclusive themes, the theme creator, preference transfer and upload on save forever." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colaborador desbloquea para siempre hasta 3 proyectos simultáneos, 3 perfiles de servidor, 4 temas exclusivos, el creador de temas, la transferencia de preferencias y la subida al guardar."
+          }
+        }
+      }
+    },
+    "From €3. A €2 coffee remains a simple optional tip and does not unlock a level." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde 3 €. Un café de 2 € sigue siendo una propina opcional sencilla y no desbloquea ningún nivel."
+          }
+        }
+      }
+    },
+    "Become a Collaborator (from €3)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazte Colaborador (desde 3 €)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

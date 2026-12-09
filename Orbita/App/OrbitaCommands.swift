@@ -73,12 +73,12 @@ struct OrbitaCommands: Commands {
             Button("Upload to Server") { workspace.deployCurrentFile() }
                 .keyboardShortcut("u", modifiers: [.command, .control])
                 .disabled(workspace.rootURL == nil)
-            if OrbitaLicense.shared.unlocked {
+            if OrbitaLicense.shared.supporterUnlocked {
                 Button(UploadOnSave.shared.active ? String(localized: "Stop upload on save") : String(localized: "Upload this file on save…")) {
                     UploadOnSave.shared.toggle(workspace)
                 }
             } else {
-                Button(String(localized: "Upload on save · Pro")) { openWindow(id: "license") }
+                Button(String(localized: "Upload on save · Collaborator")) { openWindow(id: "license") }
             }
             Button("Deployment Settings…") { workspace.showDeploySettings = true }
                 .disabled(workspace.rootURL == nil)

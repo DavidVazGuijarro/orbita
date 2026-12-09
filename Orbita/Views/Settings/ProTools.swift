@@ -68,9 +68,12 @@ struct CustomThemeControls: View {
                     settings.themeID = id
                 }
             }
-            .disabled(!OrbitaLicense.shared.unlocked)
+            .disabled(!OrbitaLicense.shared.supporterUnlocked)
         } header: {
-            ProSectionHeader(title: String(localized: "Custom themes"))
+            HStack {
+                Text(String(localized: "Custom themes"))
+                if !OrbitaLicense.shared.supporterUnlocked { UpgradeHint(tier: .supporter) }
+            }
         }
     }
 }
@@ -115,13 +118,16 @@ struct PreferenceTransfer: View {
                 }
                 if !status.isEmpty { Text(status).font(.caption) }
             }
-            .disabled(!OrbitaLicense.shared.unlocked)
+            .disabled(!OrbitaLicense.shared.supporterUnlocked)
         } header: {
-            ProSectionHeader(title: String(localized: "Share preferences"))
+            HStack {
+                Text(String(localized: "Share preferences"))
+                if !OrbitaLicense.shared.supporterUnlocked { UpgradeHint(tier: .supporter) }
+            }
         }
     }
     private func transfer(_ reading: Bool) {
-        guard OrbitaLicense.shared.unlocked else { return }
+        guard OrbitaLicense.shared.supporterUnlocked else { return }
         do {
             if reading {
                 let panel = NSOpenPanel()
@@ -156,7 +162,8 @@ struct ServerPresets: View {
             Menu(String(localized: "Saved profiles")) {
                 Button(String(localized: "Add current profile")) {
                     write(profiles + [profile])
-                }.disabled(!profile.isComplete || profiles.contains(profile))
+                }.disabled(!profile.isComplete || profiles.contains(profile)
+                           || profiles.count >= OrbitaLicense.shared.serverProfileLimit)
                 ForEach(profiles.indices, id: \.self) { i in
                     let item = profiles[i]
                     Menu("\(item.kind.rawValue)://\(item.user)@\(item.host):\(item.port)\(item.remotePath)") {
@@ -168,8 +175,9 @@ struct ServerPresets: View {
                     }
                 }
             }
-            .disabled(!OrbitaLicense.shared.unlocked)
-            if !OrbitaLicense.shared.unlocked { ProHint() }
+            if profiles.count >= OrbitaLicense.shared.serverProfileLimit {
+                UpgradeHint(tier: OrbitaLicense.shared.serverProfileLimit == 1 ? .supporter : .pro)
+            }
         }
     }
     private func write(_ items: [DeployProfile]) {

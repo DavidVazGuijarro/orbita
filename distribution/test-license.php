@@ -4,57 +4,45 @@ require __DIR__.'/../web/cafe.php';
 $pair = sodium_crypto_sign_keypair();
 $sk = sodium_crypto_sign_secretkey($pair);
 $pk = sodium_crypto_sign_publickey($pair);
-// Sesión de Checkout tal como la devuelve Stripe con expand[]=payment_intent.latest_charge.
 $session = fn(bool $live = false) => [
     'id' => ($live ? 'cs_live_' : 'cs_test_').'a1B2c3D4e5F6g7H8i9J0', 'object' => 'checkout.session', 'livemode' => $live,
-    'status' => 'complete', 'payment_status' => 'paid', 'currency' => 'eur', 'amount_total' => 300,
-    'created' => 1765238400, // 9/12/2025 00:00 UTC
-    'metadata' => ['orbita' => 'pro'],
+    'status' => 'complete', 'payment_status' => 'paid', 'currency' => 'eur', 'amount_total' => 1000,
+    'created' => 1765238400, 'metadata' => ['orbita' => 'pro'],
     'payment_intent' => ['status' => 'succeeded', 'latest_charge' => [
         'paid' => true, 'refunded' => false, 'amount_refunded' => 0, 'disputed' => false]],
 ];
-$make = fn(array $s, bool $live = false) => orbitaStripeLicense($s, $sk, $live);
-// Un café de 3 €: un mes desde el pago.
+$make = fn(array $value, bool $live = false) => orbitaStripeLicense($value, $sk, $live);
 $token = $make($session());
-if ($token === null) exit(1);
-[$prefix, $hash, $until, $sig] = array_pad(explode('.', $token), 4, '');
-if ($prefix !== 'ORBM' || (int)$until !== 1767916800 // 9/1/2026 00:00 UTC
-    || !sodium_crypto_sign_verify_detached(base64_decode($sig), "$prefix.$hash.$until", $pk)
-    || $make($session()) !== $token) exit(2);
-// Cambiar la fecha rompe la firma.
-if (sodium_crypto_sign_verify_detached(base64_decode($sig), "$prefix.$hash.".((int)$until + 86400 * 365), $pk)) exit(2);
-// 10 € (licencia o café generoso): para siempre.
-$life = $session(); $life['amount_total'] = 1000;
-$lifeToken = $make($life);
-[$lp, $lh, $ls] = array_pad(explode('.', (string)$lifeToken), 3, '');
-if ($lp !== 'ORB1' || count(explode('.', $lifeToken)) !== 3 || !sodium_crypto_sign_verify_detached(base64_decode($ls), "$lp.$lh", $pk)) exit(3);
-$almost = $session(); $almost['amount_total'] = 999;
-if (!str_starts_with((string)$make($almost), 'ORBM.')) exit(3);
-// Real y prueba dan claves distintas para el mismo identificador.
-$live = $make($session(true), true);
-if ($live === null || explode('.', $live)[1] === $hash) exit(3);
-// Exactamente el mínimo vale.
-$min = $session(); $min['amount_total'] = 200;
-if ($make($min) === null) exit(4);
-// Casos que no deben dar clave.
+[$prefix, $hash, $signature] = array_pad(explode('.', (string)$token), 3, '');
+if ($prefix !== 'ORB1' || count(explode('.', (string)$token)) !== 3
+    || !sodium_crypto_sign_verify_detached(base64_decode($signature), "$prefix.$hash", $pk)
+    || $make($session()) !== $token) exit(1);
+
 $bad = [
-    'por debajo de 2 €' => fn(&$s) => $s['amount_total'] = 199,
+    'importe distinto' => fn(&$s) => $s['amount_total'] = 999,
+    'café' => fn(&$s) => $s['metadata'] = ['orbita' => 'coffee'],
     'sin pagar' => fn(&$s) => $s['payment_status'] = 'unpaid',
     'abierta' => fn(&$s) => $s['status'] = 'open',
-    'en dólares' => fn(&$s) => $s['currency'] = 'usd',
-    'de otra venta' => fn(&$s) => $s['metadata'] = ['producto' => 'matscents'],
+    'otra moneda' => fn(&$s) => $s['currency'] = 'usd',
     'devuelto' => fn(&$s) => $s['payment_intent']['latest_charge']['refunded'] = true,
     'devuelto en parte' => fn(&$s) => $s['payment_intent']['latest_charge']['amount_refunded'] = 100,
     'disputado' => fn(&$s) => $s['payment_intent']['latest_charge']['disputed'] = true,
     'sin cobro expandido' => fn(&$s) => $s['payment_intent'] = 'pi_123',
-    'intento sin completar' => fn(&$s) => $s['payment_intent']['status'] = 'processing',
-    'otro objeto' => fn(&$s) => $s['object'] = 'payment_intent',
-    'sin fecha' => fn(&$s) => $s['created'] = null,
+    'cobro pendiente' => fn(&$s) => $s['payment_intent']['status'] = 'processing',
+    'objeto incorrecto' => fn(&$s) => $s['object'] = 'payment_intent',
 ];
 foreach ($bad as $name => $change) {
-    $s = $session(); $change($s);
-    if ($make($s) !== null) { echo "Falla: $name\n"; exit(5); }
+    $value = $session(); $change($value);
+    if ($make($value) !== null) { echo "Falla: $name\n"; exit(2); }
 }
-// Una sesión de prueba nunca da clave real, ni al revés.
-if ($make($session(), true) !== null || $make($session(true), false) !== null) { echo "Falla: modos cruzados\n"; exit(6); }
-echo "OK: Stripe, firmada, repetible; café desde 2 € = un mes, desde 10 € = para siempre; sin devoluciones; prueba y real separados.\n";
+if ($make($session(), true) !== null || $make($session(true), false) !== null) exit(3);
+$live = $make($session(true), true);
+if ($live === null || explode('.', $live)[1] === $hash) exit(4);
+$coffee = $session(); $coffee['metadata'] = ['orbita' => 'coffee']; $coffee['amount_total'] = 300;
+$supporter = orbitaStripeSupporter($coffee, $sk, false);
+[$sp, $sh, $ss] = array_pad(explode('.', (string)$supporter), 3, '');
+if ($sp !== 'ORBS' || $make($coffee) !== null
+    || !sodium_crypto_sign_verify_detached(base64_decode($ss), "$sp.$sh", $pk)) exit(5);
+$coffee['amount_total'] = 299;
+if (orbitaStripeSupporter($coffee, $sk, false) !== null || $make($coffee) !== null) exit(6);
+echo "OK: Pro de 10 € emite ORB1; el apoyo desde 3 € emite ORBS; ninguna propina activa Pro.\n";
