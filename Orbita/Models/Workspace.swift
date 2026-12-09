@@ -16,6 +16,8 @@ final class Workspace {
     var documents: [EditorDocument] = []
     var selectedDocumentID: EditorDocument.ID?
     var sidebarSelection: URL?
+    /// Carpetas desplegadas en el árbol (se conservan al refrescar).
+    var expandedFolders: Set<String> = []
     var showQuickOpen = false
     var sidebarMode: SidebarMode = .files
     /// Se incrementa para pedir el foco en el campo de búsqueda del proyecto.
@@ -713,6 +715,13 @@ final class Workspace {
             return
         }
 
+        relocate(url, to: destination)
+        refreshTree()
+        persistSession()
+    }
+
+    /// Las pestañas abiertas siguen al archivo (o a lo que hay dentro de la carpeta) tras renombrarlo o moverlo.
+    private func relocate(_ url: URL, to destination: URL) {
         let oldPath = url.standardizedFileURL.path(percentEncoded: false)
         let newPath = destination.standardizedFileURL.path(percentEncoded: false)
         for document in documents {
@@ -725,11 +734,57 @@ final class Workspace {
                 document.url = URL(fileURLWithPath: newPath + path.dropFirst(oldPath.count))
             }
         }
-        if sidebarSelection?.standardizedFileURL.path(percentEncoded: false) == oldPath {
-            sidebarSelection = destination
+        if let selection = sidebarSelection?.standardizedFileURL.path(percentEncoded: false) {
+            if selection == oldPath {
+                sidebarSelection = destination
+            } else if selection.hasPrefix(oldPath + "/") {
+                sidebarSelection = URL(fileURLWithPath: newPath + selection.dropFirst(oldPath.count))
+            }
         }
-        refreshTree()
-        persistSession()
+    }
+
+    /// Arrastrar a una carpeta del árbol: lo del proyecto se mueve; lo que viene de fuera (Finder) se copia.
+    func drop(_ urls: [URL], into folder: URL) {
+        guard let rootURL else { return }
+        let rootPath = Workspace.projectKey(rootURL)
+        let folderPath = Workspace.projectKey(folder)
+        var problems: [String] = []
+        var changed = false
+        for source in urls {
+            let sourcePath = Workspace.projectKey(source)
+            let name = source.lastPathComponent
+            let destination = URL(fileURLWithPath: folderPath).appendingPathComponent(name)
+            // Ya está en esa carpeta: no se hace nada.
+            if Workspace.projectKey(source.deletingLastPathComponent()) == folderPath { continue }
+            if folderPath == sourcePath || folderPath.hasPrefix(sourcePath + "/") {
+                problems.append(String(localized: "“\(name)” can’t be moved inside itself."))
+                continue
+            }
+            if FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)) {
+                problems.append(String(localized: "An item named “\(name)” already exists."))
+                continue
+            }
+            let inProject = sourcePath.hasPrefix(rootPath + "/")
+            do {
+                if inProject {
+                    try FileManager.default.moveItem(at: source, to: destination)
+                    relocate(source, to: destination)
+                } else {
+                    try FileManager.default.copyItem(at: source, to: destination)
+                }
+                changed = true
+            } catch {
+                problems.append(error.localizedDescription)
+            }
+        }
+        if changed {
+            if folderPath != rootPath { expandedFolders.insert(folderPath) }
+            refreshTree()
+            persistSession()
+        }
+        if !problems.isEmpty {
+            showMessage(String(localized: "Some items couldn’t be moved."), detail: problems.joined(separator: "\n"))
+        }
     }
 
     func moveToTrash(_ url: URL) {

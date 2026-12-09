@@ -49,8 +49,8 @@ struct FileTreeView: View {
                     let expanded = isActive && !collapsed.contains(key)
                     Section {
                         if expanded {
-                            OutlineGroup(root.children ?? [], children: \.children) { node in
-                                FileRowView(node: node, workspace: workspace)
+                            ForEach(root.children ?? []) { node in
+                                FileTreeRow(node: node, workspace: workspace)
                             }
                         }
                     } header: {
@@ -81,6 +81,10 @@ struct FileTreeView: View {
             .onChange(of: workspace.sidebarSelection) { _, url in
                 if let url { workspace.openFile(url) }
             }
+            // Al volver a Órbita (por ejemplo, tras mover archivos en el Finder) el árbol se pone al día.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                workspace.refreshTree()
+            }
         } else {
             VStack(spacing: 12) {
                 Image(systemName: "folder")
@@ -98,6 +102,36 @@ struct FileTreeView: View {
     }
 }
 
+/// Fila del árbol. Las carpetas guardan si están desplegadas en el Workspace, así que refrescar no las pliega,
+/// y sus hijos solo se leen del disco al desplegarlas.
+struct FileTreeRow: View {
+    let node: FileNode
+    let workspace: Workspace
+
+    var body: some View {
+        if node.isDirectory {
+            let key = Workspace.projectKey(node.url)
+            let isExpanded = workspace.expandedFolders.contains(key)
+            DisclosureGroup(isExpanded: Binding(
+                get: { isExpanded },
+                set: { open in
+                    if open { workspace.expandedFolders.insert(key) } else { workspace.expandedFolders.remove(key) }
+                }
+            )) {
+                if isExpanded {
+                    ForEach(node.children ?? []) { child in
+                        FileTreeRow(node: child, workspace: workspace)
+                    }
+                }
+            } label: {
+                FileRowView(node: node, workspace: workspace)
+            }
+        } else {
+            FileRowView(node: node, workspace: workspace)
+        }
+    }
+}
+
 /// Cabecera de un proyecto en la barra lateral: flecha para plegarlo, nombre y acciones.
 struct ProjectHeader: View {
     let workspace: Workspace
@@ -106,6 +140,7 @@ struct ProjectHeader: View {
     let root: FileNode?
     let expanded: Bool
     let toggle: () -> Void
+    @State private var dropTargeted = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -156,12 +191,22 @@ struct ProjectHeader: View {
             .help("Close Project")
         }
         .buttonStyle(.borderless)
+        .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(dropTargeted ? 0.22 : 0)))
+        // Soltar sobre el nombre del proyecto activo lo deja en la raíz.
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let root else { return false }
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty else { return false }
+            workspace.drop(files, into: root.url)
+            return true
+        } isTargeted: { dropTargeted = root != nil && $0 }
     }
 }
 
 struct FileRowView: View {
     let node: FileNode
     let workspace: Workspace
+    @State private var dropTargeted = false
 
     var body: some View {
         let git = GitState.shared
@@ -191,6 +236,16 @@ struct FileRowView: View {
             Image(systemName: FileIcon.symbol(for: node.url, isDirectory: node.isDirectory))
                 .foregroundStyle(node.isDirectory ? Color.accentColor : Color.secondary)
         }
+        .tag(node.url)
+        .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor.opacity(dropTargeted ? 0.22 : 0)))
+        // Arrastrar para mover dentro del proyecto. Soltar en una carpeta lo mete dentro; en un archivo, junto a él.
+        .draggable(node.url)
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty else { return false }
+            workspace.drop(files, into: node.isDirectory ? node.url : node.url.deletingLastPathComponent())
+            return true
+        } isTargeted: { dropTargeted = $0 }
         .contextMenu {
             Button {
                 workspace.createFile(in: workspace.directoryForNewItem(near: node))

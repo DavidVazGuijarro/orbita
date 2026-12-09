@@ -5336,6 +5336,17 @@
         }
       }
     },
+    "Some items couldn’t be moved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido mover algunos elementos."
+          }
+        }
+      }
+    },
     "Spaces" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6883,6 +6894,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Órbita trabaja con carpetas. Ábrela una vez y tendrás todo el proyecto a mano."
+          }
+        }
+      }
+    },
+    "“%@” can’t be moved inside itself." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede mover “%@” dentro de sí misma."
           }
         }
       }

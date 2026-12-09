@@ -20,7 +20,7 @@ final class FileNode: Identifiable, Hashable {
         }
     }
 
-    /// `nil` para archivos (OutlineGroup lo usa para saber si es desplegable).
+    /// `nil` para archivos (el árbol lo usa para saber si es desplegable).
     var children: [FileNode]? {
         guard isDirectory else { return nil }
         if let cachedChildren { return cachedChildren }
@@ -29,8 +29,10 @@ final class FileNode: Identifiable, Hashable {
         return loaded
     }
 
-    static func == (lhs: FileNode, rhs: FileNode) -> Bool { lhs.url == rhs.url }
-    func hash(into hasher: inout Hasher) { hasher.combine(url) }
+    // Igualdad por instancia, no por ruta: al refrescar se crean nodos nuevos con la misma ruta y SwiftUI
+    // debe ver que han cambiado; si los comparase por ruta, se quedaría con los hijos de antes.
+    static func == (lhs: FileNode, rhs: FileNode) -> Bool { lhs === rhs }
+    func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(self)) }
 
     // MARK: - Filtros
 

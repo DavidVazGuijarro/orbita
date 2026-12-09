@@ -5,3 +5,6 @@ build/
 *.xcuserstate
 .swiftpm/
 .DS_Store
+
+# Configuración privada de cafe.php (claves de Stripe y de firma): nunca al repositorio
+orbita-private.php
