@@ -62,6 +62,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         Workspace.shared.refreshAfterActivation()
+        CoffeeReminder.appBecameActive()
+    }
+
+    func applicationDidResignActive(_ notification: Notification) {
+        CoffeeReminder.appResignedActive()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -69,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        CoffeeReminder.appResignedActive()
         PHPServer.shared.stop()
     }
 }

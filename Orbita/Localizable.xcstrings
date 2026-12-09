@@ -2289,17 +2289,6 @@
         }
       }
     },
-    "Every few launches Órbita reminds you that you can buy me a coffee." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada pocas aperturas, Órbita te recuerda que puedes invitarme a un café."
-          }
-        }
-      }
-    },
     "Every key combination in Órbita." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3759,6 +3748,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada que comparar"
+          }
+        }
+      }
+    },
+    "Now and then (every 10 launches or 8 hours of use) Órbita reminds you that you can buy me a coffee." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De vez en cuando (cada 10 aperturas u 8 horas de uso), Órbita te recuerda que puedes invitarme a un café."
           }
         }
       }

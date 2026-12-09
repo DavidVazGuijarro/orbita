@@ -1,32 +1,96 @@
 import SwiftUI
 import AppKit
 
-/// «Invítame a un café» cada pocas aperturas. Nunca a quien ha comprado Pro y se puede desactivar en Ajustes › Licencia.
+/// «Invítame a un café» de vez en cuando: cada 10 aperturas o cada 8 horas de uso, lo que llegue antes.
+/// Nunca recién instalada, nunca más de una vez al día y nunca a quien ha comprado Pro.
+/// Se puede desactivar desde la propia ventana o en Ajustes › Licencia.
 @MainActor
 enum CoffeeReminder {
     static let enabledKey = "orbita.coffeeReminder"
     private static let launchesKey = "orbita.launchCount"
-    private static let every = 10
+    private static let usageKey = "orbita.usageSeconds"
+    private static let firstLaunchKey = "orbita.firstLaunch"
+    private static let lastLaunchKey = "orbita.coffee.lastLaunch"
+    private static let lastUsageKey = "orbita.coffee.lastUsage"
+    private static let lastDateKey = "orbita.coffee.lastDate"
+
+    private static let launchesBetween = 10
+    private static let usageBetween: TimeInterval = 8 * 3600
+    private static let minimumLaunches = 3
+    private static let minimumAge: TimeInterval = 24 * 3600
+    private static let minimumGap: TimeInterval = 24 * 3600
+
     private static var window: NSWindow?
+    private static var activeSince: Date?
+    private static var pending = false
 
     static var isEnabled: Bool {
         UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
     }
 
+    // MARK: - Uso
+
     static func noteLaunch() {
-        let count = UserDefaults.standard.integer(forKey: launchesKey) + 1
-        UserDefaults.standard.set(count, forKey: launchesKey)
-        guard count % every == 0, isEnabled else { return }
+        let defaults = UserDefaults.standard
+        defaults.set(defaults.integer(forKey: launchesKey) + 1, forKey: launchesKey)
+        if defaults.object(forKey: firstLaunchKey) == nil {
+            defaults.set(Date(), forKey: firstLaunchKey)
+        }
+    }
+
+    /// Al activar la app (también al arrancar): empieza a contar tiempo y mira si toca el café.
+    static func appBecameActive() {
+        if activeSince == nil { activeSince = Date() }
+        scheduleIfDue()
+    }
+
+    static func appResignedActive() {
+        guard let since = activeSince else { return }
+        activeSince = nil
+        let defaults = UserDefaults.standard
+        defaults.set(defaults.double(forKey: usageKey) + Date().timeIntervalSince(since), forKey: usageKey)
+    }
+
+    private static var usage: TimeInterval {
+        UserDefaults.standard.double(forKey: usageKey) + (activeSince.map { Date().timeIntervalSince($0) } ?? 0)
+    }
+
+    private static var isDue: Bool {
+        let defaults = UserDefaults.standard
+        let launches = defaults.integer(forKey: launchesKey)
+        let now = Date()
+        guard isEnabled, !OrbitaLicense.shared.purchased,
+              launches >= minimumLaunches,
+              let first = defaults.object(forKey: firstLaunchKey) as? Date,
+              now.timeIntervalSince(first) >= minimumAge else { return false }
+        if let last = defaults.object(forKey: lastDateKey) as? Date,
+           now.timeIntervalSince(last) < minimumGap { return false }
+        return launches - defaults.integer(forKey: lastLaunchKey) >= launchesBetween
+            || usage - defaults.double(forKey: lastUsageKey) >= usageBetween
+    }
+
+    private static func scheduleIfDue() {
+        guard !pending, window?.isVisible != true, isDue else { return }
         #if !DEBUG
         // Sin enlace o producto de café configurado no tiene sentido mostrarlo.
         guard OrbitaLicense.shared.coffeeAvailable else { return }
         #endif
+        pending = true
         Task { @MainActor in
             // Deja que la ventana principal (y la compra de la tienda) se carguen antes.
             try? await Task.sleep(for: .seconds(4))
-            guard isEnabled, !OrbitaLicense.shared.purchased, !AppSettings.shared.showOnboarding else { return }
+            pending = false
+            guard isDue, NSApp.isActive, !AppSettings.shared.showOnboarding else { return }
+            markShown()
             show()
         }
+    }
+
+    private static func markShown() {
+        let defaults = UserDefaults.standard
+        defaults.set(defaults.integer(forKey: launchesKey), forKey: lastLaunchKey)
+        defaults.set(usage, forKey: lastUsageKey)
+        defaults.set(Date(), forKey: lastDateKey)
     }
 
     static func show() {

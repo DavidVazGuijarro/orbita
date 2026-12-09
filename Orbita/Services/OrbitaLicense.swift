@@ -223,7 +223,7 @@ struct LicenseView: View {
                 Section {
                     Toggle(String(localized: "Show the coffee reminder"), isOn: $coffeeReminder)
                     Text(coffeeReminder
-                         ? String(localized: "Every few launches Órbita reminds you that you can buy me a coffee.")
+                         ? String(localized: "Now and then (every 10 launches or 8 hours of use) Órbita reminds you that you can buy me a coffee.")
                          : String(localized: "Okay, I won’t insist. If you change your mind, it’s right here."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
