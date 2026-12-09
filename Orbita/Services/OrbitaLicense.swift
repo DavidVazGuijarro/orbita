@@ -9,7 +9,9 @@ import StoreKit
 #endif
 
 /// Órbita Pro se consigue invitando a un café (la voluntad, desde 2 €). Órbita nunca tendrá anuncios.
-/// Fuera de la App Store se paga con PayPal en la web (cafe.php), que entrega una clave firmada.
+/// Fuera de la App Store se paga con Stripe en la web (cafe.php), que entrega una clave firmada.
+/// Las versiones de prueba (sin ORBITA_DIRECT ni ORBITA_STORE) usan el modo de prueba de Stripe: pagos ficticios
+/// y claves firmadas con la clave de prueba, que la versión definitiva (ORBITA_DIRECT) no acepta.
 enum ProConfig {
     /// Cafés de la Mac App Store, no consumibles: cualquiera de ellos desbloquea Pro para siempre.
     static let coffees = [
@@ -19,14 +21,26 @@ enum ProConfig {
     ]
     // Only the PUBLIC Ed25519 key belongs in this file.
     static let publicKey = ""
-    /// Página de la web para invitar a un café con PayPal (importe libre, mínimo 2 €).
+    /// Clave pública de PRUEBA: solo vale para cafés ficticios del modo de prueba de Stripe.
+    static let testPublicKey = "FmZq5muSV5t9eUbGde2xRoEg7PeIVx7LrGNbM9Bzd8A="
+    /// Página de la web para invitar a un café con Stripe (importe libre, mínimo 2 €).
+    #if ORBITA_DIRECT
     static let coffeeLink = "https://orbita.davidvazguijarro.es/cafe.php"
+    static let testMode = false
+    #else
+    static let coffeeLink = "https://orbita.davidvazguijarro.es/cafe.php?prueba=1"
+    static let testMode = true
+    #endif
     static func link(_ value: String) -> URL? {
         guard let url = URL(string: value), url.scheme == "https",
               url.host == "orbita.davidvazguijarro.es", !url.path.isEmpty else { return nil }
         return url
     }
     static var hasPublicKey: Bool { Data(base64Encoded: publicKey)?.count == 32 }
+    /// Clave válida para esta versión: la definitiva solo acepta claves reales; las de prueba, ambas.
+    static func accepted(_ token: String) -> Bool {
+        valid(token) || (testMode && valid(token, key: testPublicKey))
+    }
     static func valid(_ token: String, key: String = publicKey) -> Bool {
         let fields = token.components(separatedBy: ".")
         guard fields.count == 3, fields[0] == "ORB1", fields[1].count == 64,
@@ -89,7 +103,7 @@ final class OrbitaLicense {
 
     private init() {
         #if !ORBITA_STORE
-        purchased = ProConfig.valid(UserDefaults.standard.string(forKey: key) ?? "")
+        purchased = ProConfig.accepted(UserDefaults.standard.string(forKey: key) ?? "")
         #else
         Task {
             for await result in StoreKit.Transaction.updates {
@@ -122,7 +136,7 @@ final class OrbitaLicense {
     #if !ORBITA_STORE
     func activate(_ input: String) {
         let token = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard ProConfig.valid(token) else {
+        guard ProConfig.accepted(token) else {
             message = String(localized: "Check your license key.")
             return
         }
@@ -242,8 +256,13 @@ struct LicenseView: View {
                     #else
                     if let url = ProConfig.link(ProConfig.coffeeLink) {
                         Link(destination: url) {
-                            Label(String(localized: "Buy Me a Coffee with PayPal (from €2)"), systemImage: "cup.and.saucer")
+                            Label(String(localized: "Buy Me a Coffee (from €2)"), systemImage: "cup.and.saucer")
                         }
+                    }
+                    if ProConfig.testMode {
+                        Label(String(localized: "Test mode: payments are simulated and nothing is charged."), systemImage: "testtube.2")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
                     }
                     SecureField(String(localized: "License key"), text: $token)
                     Button(String(localized: "Activate license")) { license.activate(token); token = "" }

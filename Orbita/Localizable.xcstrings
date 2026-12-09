@@ -969,13 +969,13 @@
         }
       }
     },
-    "Buy Me a Coffee with PayPal (from €2)" : {
+    "Buy Me a Coffee (from €2)" : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invitarte a un café con PayPal (desde 2 €)"
+            "value" : "Invitarte a un café (desde 2 €)"
           }
         }
       }
@@ -5662,6 +5662,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuente y tamaño del texto (cualquier fuente monoespaciada instalada)."
+          }
+        }
+      }
+    },
+    "Test mode: payments are simulated and nothing is charged." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de prueba: los pagos son ficticios y no se cobra nada."
           }
         }
       }

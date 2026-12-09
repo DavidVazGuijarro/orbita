@@ -1,6 +1,6 @@
 # Distribución de Órbita
 
-Órbita nunca tendrá anuncios. Órbita Pro se consigue invitando a un café: la voluntad, desde 2 €, una sola vez. Fuera de la App Store se paga con PayPal en web/cafe.php.
+Órbita nunca tendrá anuncios. Órbita Pro se consigue invitando a un café: la voluntad, desde 2 €, una sola vez. Fuera de la App Store se paga con Stripe en web/cafe.php.
 
 La configuración normal de Xcode abre la edición de lanzamiento, con las herramientas Pro disponibles sin coste. No inicia sesiones de compra, no pide tarjeta y no convierte el uso en una suscripción. El menú Órbita y Ajustes → Licencia son los puntos de acceso. Una compra no interrumpe el editor al abrir, guardar o cerrar un documento.
 
@@ -8,9 +8,9 @@ La configuración normal de Xcode abre la edición de lanzamiento, con las herra
 
 Utiliza una sola condición en Swift Active Compilation Conditions, conservando las heredadas. Para probar, pasa la condición a xcodebuild sin editar el proyecto. Elige un directorio de compilación independiente para cada variante.
 
-- Sin condición comercial. Lanzamiento gratuito con todas las funciones. Quien invita a un café y activa su clave ya ve Órbita Pro (nombre y sin recordatorios).
-- ORBITA_STORE. StoreKit 2: los cafés se compran dentro de la app (Apple no permite PayPal para desbloquear funciones). El editor, Git, la terminal, SQLite y un servidor por proyecto siguen disponibles en Free.
-- ORBITA_DIRECT. Las funciones Pro solo se desbloquean con una clave Ed25519 válida, que la app comprueba sin conexión. No requiere cuenta ni transmite el contenido de proyectos.
+- Sin condición comercial. Lanzamiento gratuito con todas las funciones y versión de prueba: el botón del café abre cafe.php?prueba=1 (Stripe en modo prueba, pagos ficticios) y acepta claves de prueba. Quien activa su clave ya ve Órbita Pro (nombre y sin recordatorios).
+- ORBITA_STORE. StoreKit 2: los cafés se compran dentro de la app (Apple no permite pagos externos para desbloquear funciones). El editor, Git, la terminal, SQLite y un servidor por proyecto siguen disponibles en Free.
+- ORBITA_DIRECT. Versión definitiva: pagos reales en cafe.php. Las funciones Pro solo se desbloquean con una clave Ed25519 real, que la app comprueba sin conexión; las claves de prueba no sirven. No requiere cuenta ni transmite el contenido de proyectos.
 
 No vendas las dos ediciones como intercambiables. Restaurar compras solo recupera el producto de Apple. Para la versión directa, el usuario conserva una copia privada de la clave. Los perfiles y temas locales se conservan al cambiar de modalidad.
 
@@ -21,27 +21,42 @@ No vendas las dos ediciones como intercambiables. Restaurar compras solo recuper
 3. Comprueba cancelar, compra pendiente, invitar a un café, restaurar tras reinstalar y reembolsar. Tras un reembolso Pro se bloquea, salvo que quede otro café válido. Con Pro desaparece todo lo relacionado con el café y la app se llama Órbita Pro. Verifica que la interfaz no muestra alertas promocionales al arrancar.
 4. Antes de vender, registra los mismos productos en App Store Connect y prueba en sandbox. Falta preparar firma, capacidades, privacidad, App Sandbox y revisión de las funciones de terminal y herramientas externas. Esta configuración por sí sola no acredita una aprobación.
 
-## Distribución directa con PayPal (OVH)
+## Distribución directa con Stripe (OVH)
 
-1. En un equipo privado con PHP 8.2 o posterior y Sodium, ejecuta desde la raíz del proyecto:
-   `php distribution/generate-keys.php "$HOME/orbita-ed25519-private.txt"`.
-   Haz una copia de seguridad cifrada de la clave privada. Mantén claves distintas para pruebas y producción. Copia solo la pública en ProConfig.publicKey dentro de Orbita/Services/OrbitaLicense.swift.
-2. PayPal necesita una cuenta Business (el cambio desde una personal es gratuito). En developer.paypal.com → Apps & Credentials crea una app REST y copia el Client ID y el Secret, primero los de Sandbox y luego los de Live.
-3. Publica web/index.html y web/cafe.php en el subdominio con HTTPS, PHP, cURL y Sodium. El botón de la app abre https://orbita.davidvazguijarro.es/cafe.php. Configura el servidor para no registrar la cadena de consulta de cafe.php: el enlace ?order= vuelve a mostrar la clave y es confidencial. El archivo orbita-private.php va en el directorio padre de DOCUMENT_ROOT, fuera de cualquier raíz web, accesible solo por PHP y el administrador.
-4. Archivo privado de prueba (Sandbox):
+Hay dos modos que conviven: prueba (pagos ficticios, claves de prueba) y real. Cada uno tiene sus claves de Stripe y su par de claves de firma, así que una clave de prueba nunca desbloquea la versión definitiva.
+
+### Ahora: modo prueba
+
+1. Crea la cuenta en stripe.com (no hace falta activarla para probar). En Desarrolladores → Claves de API, con «Modo de prueba» activado, copia la clave secreta sk_test_….
+2. La clave pública de prueba ya está en ProConfig.testPublicKey. Su clave privada te la paso aparte: no va al repositorio.
+3. Publica web/index.html y web/cafe.php en el subdominio con HTTPS, PHP 8.2+, cURL y Sodium. Crea orbita-private.php en el directorio padre de DOCUMENT_ROOT, fuera de cualquier raíz web:
 
 ```php
 <?php
 return [
-    'paypal_client' => 'CLIENT_ID_DE_PAYPAL',
-    'paypal_secret' => 'SECRET_DE_PAYPAL',
-    'secret' => 'CLAVE_PRIVADA_BASE64',
-    'live' => false
+    'stripe_test' => 'sk_test_…',
+    'secret_test' => 'CLAVE_PRIVADA_DE_PRUEBA_BASE64',
 ];
 ```
 
-5. Ejecuta `php distribution/test-license.php`. Paga con una cuenta compradora de Sandbox, activa la clave en la app sin conexión y comprueba que una clave alterada falla. Para producción cambia a las credenciales Live y 'live' => true.
-6. La página pide un importe libre (mínimo 2 €, sugerido 3 €) y solo emite clave para pedidos creados por ella (referencia orbita-pro), cobrados y en euros, así que otras ventas de tu cuenta de PayPal no sirven. La clave aparece al terminar el pago y se puede volver a ver con cafe.php?order=ID mientras el pago no se devuelva. Si alguien la pierde, busca su pago en PayPal (el ID del pedido) y envíale ese enlace. No hay correos automáticos, límite de dispositivos ni anulación de una clave ya activada; para eso hará falta un servidor de activaciones.
+4. Mientras no haya claves reales, cafe.php funciona siempre en modo prueba y lo avisa con una franja amarilla. Paga con la tarjeta 4242 4242 4242 4242, cualquier fecha futura y CVC. Pega la clave en Ajustes → Licencia de una versión sin ORBITA_DIRECT: la app pasa a llamarse Órbita Pro. Ejecuta `php distribution/test-license.php` para las comprobaciones de firma.
+
+### Al lanzar: pagos reales
+
+1. Activa la cuenta de Stripe (datos fiscales y cuenta bancaria). En Ajustes → Métodos de pago activa tarjeta, Apple Pay y Google Pay; Bizum requiere solicitarlo y mostrar en la web tu NIF o número de registro.
+2. En un equipo privado ejecuta `php distribution/generate-keys.php "$HOME/orbita-ed25519-private.txt"` (en el Mac: `brew install php`). Haz copia cifrada de la privada y copia la pública en ProConfig.publicKey.
+3. Añade a orbita-private.php la clave real y la privada real (deja las de prueba, siguen sirviendo con cafe.php?prueba=1):
+
+```php
+    'stripe_live' => 'sk_live_…',
+    'secret' => 'CLAVE_PRIVADA_REAL_BASE64',
+```
+
+4. Compila con ORBITA_DIRECT: el botón abre cafe.php sin ?prueba y solo acepta claves reales.
+
+### Cómo funciona
+
+La página pide un importe libre (mínimo 2 €, sugerido 3 €) y crea una sesión de Stripe Checkout; el cobro se hace en la página de Stripe, sin JavaScript de terceros en la tuya. Al volver (cafe.php?session=cs_…) comprueba con la API que la sesión es de Órbita (metadata orbita=pro), está pagada, en euros, desde 2 € y sin devolución ni disputa, y entonces firma la clave. Esa misma dirección vuelve a mostrar la clave mientras el pago no se devuelva, así que es confidencial: configura el servidor para no registrar la cadena de consulta de cafe.php. Si alguien la pierde, busca su pago en Stripe (Pagos → sesión de Checkout, cs_…) y envíale cafe.php?session=ID. No hay correos automáticos, límite de dispositivos ni anulación de una clave ya activada; para eso hará falta un servidor de activaciones.
 
 ## Probar herramientas
 
