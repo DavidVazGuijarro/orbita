@@ -17,11 +17,7 @@ Colaborador se desbloquea desde 3 € en un solo pago: hasta tres proyectos simu
 
 Plus cuesta 8 €, con hasta diez proyectos y diez perfiles, fragmentos y plantillas. Pro cuesta 15 € e incluye historial local, tareas por proyecto y proyectos y perfiles ilimitados. La mejora desde Plus cuesta 7 €. El apoyo mensual opcional de 3 o 5 € concede Colaborador tras el primer pago.
 
-## Compilar
-
-Requiere macOS 14 o posterior y una versión reciente de Xcode. Abre `Orbita.xcodeproj`, espera a que se resuelvan las dependencias y pulsa ⌘R.
-
-Las modalidades de distribución y la configuración de Stripe/StoreKit están en [`distribution/README.md`](distribution/README.md). La web pública está en [`web/`](web/).
+Órbita es software propietario. Las dependencias de terceros conservan sus respectivas licencias.
 
 ## Privacidad
 
