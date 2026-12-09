@@ -9,8 +9,18 @@ VOL="Órbita"
 OUT="Orbita.dmg"
 [ -d "$APP" ] || { echo "No encuentro $APP. Compila primero con xcodebuild."; exit 1; }
 
+# Si ya hay un volumen "Órbita" montado (p. ej. de una prueba anterior), macOS montaría el nuevo como "Órbita 2"
+# y Finder se confundiría de disco. Se expulsan antes.
+for v in "/Volumes/$VOL"*; do
+  [ -d "$v" ] || continue
+  echo "Expulsando $v"
+  hdiutil detach "$v" >/dev/null 2>&1 || hdiutil detach "$v" -force >/dev/null
+done
+
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+MOUNT=""
+cleanup() { [ -n "$MOUNT" ] && hdiutil detach "$MOUNT" -force >/dev/null 2>&1; rm -rf "$WORK"; }
+trap cleanup EXIT
 SRC="$WORK/src"
 mkdir -p "$SRC/.background"
 cp -R "$APP" "$SRC/Orbita.app"
@@ -26,6 +36,7 @@ RW="$WORK/rw.dmg"
 hdiutil create -srcfolder "$SRC" -volname "$VOL" -fs HFS+ -format UDRW -ov "$RW" >/dev/null
 MOUNT="$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | grep -o '/Volumes/.*' | head -1)"
 echo "Montado en $MOUNT"
+[ "$MOUNT" = "/Volumes/$VOL" ] || { echo "El volumen no se montó como /Volumes/$VOL (se montó en $MOUNT). Expulsa los volúmenes Órbita y reintenta."; exit 1; }
 
 # Posición de los iconos y fondo (Finder pide permiso de automatización la primera vez).
 osascript <<OSA
@@ -51,6 +62,7 @@ OSA
 
 sync
 hdiutil detach "$MOUNT" >/dev/null || { sleep 3; hdiutil detach "$MOUNT" -force >/dev/null; }
+MOUNT=""
 rm -f "$OUT"
 hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -o "$OUT" >/dev/null
 echo "Listo: $OUT"
