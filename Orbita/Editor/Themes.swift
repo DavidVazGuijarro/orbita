@@ -142,7 +142,7 @@ extension EditorPalette {
 
     static let nebula = EditorPalette(
         id: "nebula-supporter",
-        name: String(localized: "Nebula · Supporter"),
+        name: String(localized: "Nebula · Pro"),
         isDark: true,
         foreground: hex(0xEDEBFF),
         background: hex(0x111225),
@@ -158,7 +158,7 @@ extension EditorPalette {
     )
 
     static let aurora = EditorPalette(
-        id: "aurora-supporter", name: String(localized: "Aurora · Collaborator"), isDark: true,
+        id: "aurora-supporter", name: String(localized: "Aurora · Pro"), isDark: true,
         foreground: hex(0xE9FFF9), background: hex(0x0B1F25), currentLine: hex(0x14343B), gutterText: hex(0x5D8585),
         colors: [.keyword: hex(0xFF79B0), .heading: hex(0xB49CFF), .type: hex(0x65E6D1),
                  .string: hex(0xB9F27C), .number: hex(0xFFD166), .comment: hex(0x62888A),
@@ -167,7 +167,7 @@ extension EditorPalette {
     )
 
     static let eclipse = EditorPalette(
-        id: "eclipse-supporter", name: String(localized: "Eclipse · Collaborator"), isDark: true,
+        id: "eclipse-supporter", name: String(localized: "Eclipse · Pro"), isDark: true,
         foreground: hex(0xF1EAF8), background: hex(0x16131C), currentLine: hex(0x292331), gutterText: hex(0x746A80),
         colors: [.keyword: hex(0xFF6B9E), .heading: hex(0xD6A4FF), .type: hex(0x9CCBFF),
                  .string: hex(0xF6D186), .number: hex(0xFF9E80), .comment: hex(0x776E82),
@@ -176,7 +176,7 @@ extension EditorPalette {
     )
 
     static let horizonte = EditorPalette(
-        id: "horizonte-supporter", name: String(localized: "Horizon · Collaborator"), isDark: false,
+        id: "horizonte-supporter", name: String(localized: "Horizon · Pro"), isDark: false,
         foreground: hex(0x40364A), background: hex(0xFFF7EE), currentLine: hex(0xF4E7DA), gutterText: hex(0xA08D9C),
         colors: [.keyword: hex(0xA43B76), .heading: hex(0x8B4DB5), .type: hex(0x236A8D),
                  .string: hex(0x3D7B5B), .number: hex(0xB65435), .comment: hex(0x92838C),

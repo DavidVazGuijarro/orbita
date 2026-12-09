@@ -297,7 +297,7 @@ final class Workspace {
     func requireProjectSlot() -> Bool {
         let license = OrbitaLicense.shared
         if license.canAddProject { return true }
-        license.requestUpgrade(for: license.projectLimit == 1 ? .supporter : .pro)
+        license.requestUpgrade(for: .pro)
         return false
     }
 

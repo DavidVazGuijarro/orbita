@@ -8,8 +8,8 @@ import IOKit
 #error("Choose one distribution channel")
 #endif
 
-/// Free remains useful forever. Collaborator is a one-time donation (from €3). Pro is a one-time purchase (€12.99)
-/// or stays active while a monthly contribution is active (direct channel only).
+/// Free remains useful forever. Pro is a one-time purchase (€12.99), or a key gifted by the developer.
+/// Collaborator (supporter) keys and monthly leases are no longer sold but keep working for those who already have them.
 enum ProConfig {
     static let legacyCoffees = ["es.davidvazguijarro.orbita.coffee2"]
     static let supporters = ["es.davidvazguijarro.orbita.supporter3"]
@@ -427,9 +427,6 @@ struct LicenseView: View {
                     if let url = ProConfig.link(ProConfig.lifetimeLink) {
                         Link(destination: url) { Label(String(localized: "Buy Órbita Pro (€12.99)"), systemImage: "infinity") }
                     }
-                    if let url = ProConfig.monthlySupportURL() {
-                        Link(destination: url) { Label(String(localized: "Pro with monthly support (from €3/month)"), systemImage: "heart") }
-                    }
                     if license.hasSubscription {
                         Text(String(localized: "Your monthly contribution is not active. If you cancelled it, Órbita is back to your other license.")).font(.caption).foregroundStyle(.secondary)
                     }
@@ -462,23 +459,6 @@ struct LicenseView: View {
                 }
             } header: { Text(String(localized: "License key")) }
             #endif
-
-            if license.tier == .free {
-                Section {
-                    Text(String(localized: "Collaborator unlocks up to 3 simultaneous projects, 3 server profiles, 4 exclusive themes, the theme creator, preference transfer and upload on save forever.")).foregroundStyle(.secondary)
-                    Text(String(localized: "From €3, paid once."))
-                        .font(.caption).foregroundStyle(.secondary)
-                    #if ORBITA_STORE
-                    ForEach(license.products.filter { ProConfig.supporters.contains($0.id) }, id: \.id) { product in
-                        Button { Task { await license.buy(product) } } label: { Label("\(product.displayName) · \(product.displayPrice)", systemImage: "cup.and.saucer") }
-                    }
-                    #else
-                    if let url = ProConfig.link(ProConfig.coffeeLink + "#colaborador") {
-                        Link(destination: url) { Label(String(localized: "Become a Collaborator (from €3)"), systemImage: "heart") }
-                    }
-                    #endif
-                } header: { Text(String(localized: "Collaborator")) }
-            }
         }
         .formStyle(.grouped)
         #if ORBITA_STORE

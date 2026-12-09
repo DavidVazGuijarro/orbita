@@ -72,7 +72,7 @@ struct CustomThemeControls: View {
         } header: {
             HStack {
                 Text(String(localized: "Custom themes"))
-                if !OrbitaLicense.shared.supporterUnlocked { UpgradeHint(tier: .supporter) }
+                if !OrbitaLicense.shared.supporterUnlocked { UpgradeHint(tier: .pro) }
             }
         }
     }
@@ -122,7 +122,7 @@ struct PreferenceTransfer: View {
         } header: {
             HStack {
                 Text(String(localized: "Share preferences"))
-                if !OrbitaLicense.shared.supporterUnlocked { UpgradeHint(tier: .supporter) }
+                if !OrbitaLicense.shared.supporterUnlocked { UpgradeHint(tier: .pro) }
             }
         }
     }
@@ -176,7 +176,7 @@ struct ServerPresets: View {
                 }
             }
             if profiles.count >= OrbitaLicense.shared.serverProfileLimit {
-                UpgradeHint(tier: OrbitaLicense.shared.serverProfileLimit == 1 ? .supporter : .pro)
+                UpgradeHint(tier: .pro)
             }
         }
     }

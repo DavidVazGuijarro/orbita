@@ -219,7 +219,7 @@ struct AppearanceSettingsView: View {
                                 Workspace.shared.licenseRequest += 1
                             }
                         }
-                        if supporterTheme && !OrbitaLicense.shared.supporterUnlocked { SupporterBadge() }
+                        if supporterTheme && !OrbitaLicense.shared.supporterUnlocked { ProBadge() }
                     }
                 }
             }

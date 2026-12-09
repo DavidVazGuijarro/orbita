@@ -38,7 +38,7 @@ struct FileTreeView: View {
 
     var body: some View {
         if let root = workspace.rootNode {
-            // Free muestra uno; Colaborador hasta tres; Pro, todos.
+            // Free muestra uno; Pro, todos.
             let projects = workspace.openProjects.isEmpty || OrbitaLicense.shared.projectLimit == 1
                 ? [root.url] : workspace.openProjects
             let activeKey = Workspace.projectKey(root.url)
@@ -72,7 +72,7 @@ struct FileTreeView: View {
                         Label("Add Project…", systemImage: "plus")
                             .foregroundStyle(.secondary)
                         if !OrbitaLicense.shared.canAddProject {
-                            UpgradeBadge(tier: OrbitaLicense.shared.projectLimit == 1 ? .supporter : .pro)
+                            UpgradeBadge(tier: .pro)
                         }
                     }
                 }

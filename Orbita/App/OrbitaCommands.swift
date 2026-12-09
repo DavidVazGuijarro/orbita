@@ -81,7 +81,7 @@ struct OrbitaCommands: Commands {
                     UploadOnSave.shared.toggle(workspace)
                 }
             } else {
-                Button(String(localized: "Upload on save · Collaborator")) { openWindow(id: "license") }
+                Button(String(localized: "Upload on save · Pro")) { openWindow(id: "license") }
             }
             Button("Deployment Settings…") { workspace.showDeploySettings = true }
                 .disabled(workspace.rootURL == nil)
