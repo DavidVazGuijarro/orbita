@@ -10,6 +10,7 @@ struct DeploySettingsView: View {
     @State private var isTesting = false
     @State private var testResult: (ok: Bool, message: String)?
     @State private var hasExistingProfile = false
+    @State private var zarpaURL: URL?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -51,6 +52,9 @@ struct DeploySettingsView: View {
                 Text("The project folder maps to the remote folder: “css/estilo.css” is uploaded to “\(remoteExample)”. The password is stored in the macOS Keychain.")
                 if profile.kind == .sftp {
                     Text("SFTP needs Homebrew’s curl (“brew install curl”); the macOS one doesn’t include it.")
+                }
+                if let zarpaURL {
+                    Link("Need a full FTP client? Try ZarpaFTP", destination: zarpaURL)
                 }
                 if let testResult {
                     Label(testResult.message, systemImage: testResult.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
@@ -98,6 +102,7 @@ struct DeploySettingsView: View {
         }
         .frame(width: 480)
         .onAppear(perform: load)
+        .task { zarpaURL = await WebStatus.zarpaURL() }
     }
 
     private var remoteExample: String {
