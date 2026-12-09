@@ -1,65 +1,8 @@
 <?php
 declare(strict_types=1);
 // Cafés opcionales y licencia perpetua de Órbita Pro con Stripe Checkout.
-// Configuración privada FUERA de la raíz web: ../orbita-private.php
-
-const ORBITA_MIN_CENTS = 300;
-const ORBITA_MAX_CENTS = 50000;
-const ORBITA_LIFE_CENTS = 1500;
-// La página vive en /proyectos/orbita/. El host antiguo sigue sirviendo la misma carpeta para las versiones ya instaladas de la app.
-define('ORBITA_PAGE', strtolower((string)($_SERVER['HTTP_HOST'] ?? '')) === 'orbita.davidvazguijarro.es'
-    ? 'https://orbita.davidvazguijarro.es/cafe.php'
-    : 'https://davidvazguijarro.es/proyectos/orbita/cafe.php');
-
-function orbitaStripePayment(array $session, bool $live, string $kind, ?int $exactAmount = null): bool {
-    $id = $session['id'] ?? '';
-    $intent = $session['payment_intent'] ?? null;
-    $charge = is_array($intent) ? ($intent['latest_charge'] ?? null) : null;
-    $amount = $session['amount_total'] ?? null;
-    return is_string($id) && preg_match('/^cs_'.($live ? 'live' : 'test').'_[A-Za-z0-9]{10,200}$/D', $id)
-        && ($session['object'] ?? '') === 'checkout.session'
-        && ($session['livemode'] ?? null) === $live
-        && ($session['status'] ?? '') === 'complete'
-        && ($session['payment_status'] ?? '') === 'paid'
-        && ($session['currency'] ?? '') === 'eur'
-        && is_int($amount) && ($exactAmount === null ? $amount >= 200 /* incluye cafés anteriores */ && $amount <= ORBITA_MAX_CENTS : $amount === $exactAmount)
-        && ($session['metadata']['orbita'] ?? '') === $kind
-        && is_array($intent) && ($intent['status'] ?? '') === 'succeeded'
-        && is_array($charge) && ($charge['paid'] ?? false) === true
-        && ($charge['refunded'] ?? true) === false && (int)($charge['amount_refunded'] ?? 1) === 0
-        && ($charge['disputed'] ?? true) === false;
-}
-
-function signedLicense(array $session, string $secret, bool $live, string $prefix): ?string {
-    if (strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
-    $body = $prefix.'.'.hash('sha256', ($live ? 'stripe:' : 'stripe-test:').$session['id']);
-    return $body.'.'.base64_encode(sodium_crypto_sign_detached($body, $secret));
-}
-
-function orbitaStripeLicense(array $session, string $secret, bool $live): ?string {
-    if (!orbitaStripePayment($session, $live, 'pro', ORBITA_LIFE_CENTS)
-        && !orbitaStripePayment($session, $live, 'pro', 1000)
-        && !orbitaStripePayment($session, $live, 'plus-upgrade', 700)) return null;
-    return signedLicense($session, $secret, $live, 'ORB1');
-}
-
-function plusLicense(array $session, string $secret, bool $live): ?string {
-    return orbitaStripePayment($session, $live, 'plus', 800) ? signedLicense($session, $secret, $live, 'ORBP') : null;
-}
-
-function validPlus(string $token, string $secret): bool {
-    if (!preg_match('/^(ORBP[.][0-9a-f]{64})[.]([A-Za-z0-9+\/=]{88})$/D', trim($token), $m)) return false;
-    $sig = base64_decode($m[2], true);
-    return is_string($sig) && strlen($sig) === 64
-        && sodium_crypto_sign_verify_detached($sig, $m[1], sodium_crypto_sign_publickey_from_secretkey($secret));
-}
-
-function orbitaStripeSupporter(array $session, string $secret, bool $live): ?string {
-    $coffee = orbitaStripePayment($session, $live, 'coffee') && $session['amount_total'] >= 300;
-    $monthly = in_array($session['amount_total'] ?? null, [300,500], true)
-        && ($session['mode'] ?? '') === 'subscription' && orbitaStripePayment($session, $live, 'monthly');
-    return $coffee || $monthly ? signedLicense($session, $secret, $live, 'ORBS') : null;
-}
+// Configuración privada FUERA de la raíz web: orbita-private.php
+require __DIR__.'/orbita-license.php';
 
 if (PHP_SAPI === 'cli') return;
 
@@ -74,24 +17,9 @@ header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
 
-$configPath = null;
-$docRoot = rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-foreach ([dirname(__DIR__), dirname($docRoot), dirname(__DIR__, 3)] as $dir) {
-    if ($dir === '' || $dir === '.' || $dir === '/') continue;
-    // Nunca se lee la configuración desde dentro de la raíz web.
-    if ($docRoot !== '' && ($dir === $docRoot || strpos($dir.'/', $docRoot.'/') === 0)) continue;
-    if (is_readable($dir.'/orbita-private.php')) { $configPath = $dir.'/orbita-private.php'; break; }
-}
+$configPath = orbita_config_path();
 $c = $configPath !== null ? require $configPath : [];
 if (!is_array($c)) $c = [];
-
-function stripe_mode(array $c, bool $live): ?array {
-    $api = (string)($c[$live ? 'stripe_live' : 'stripe_test'] ?? '');
-    $secret = base64_decode((string)($c[$live ? 'secret' : 'secret_test'] ?? ''), true);
-    if (!preg_match('/^[sr]k_'.($live ? 'live' : 'test').'_[A-Za-z0-9]{10,}$/D', $api)
-        || $secret === false || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
-    return ['api' => $api, 'secret' => $secret, 'live' => $live];
-}
 
 $extensions = extension_loaded('sodium') && extension_loaded('curl');
 $liveMode = $extensions ? stripe_mode($c, true) : null;
@@ -100,21 +28,6 @@ $sessionId = $_GET['session'] ?? '';
 $sessionId = is_string($sessionId) && preg_match('/^cs_(test|live)_[A-Za-z0-9]{10,200}$/D', $sessionId, $m) ? $sessionId : '';
 $wantsTest = $sessionId !== '' ? $m[1] === 'test' : (isset($_GET['prueba']) || isset($_POST['prueba']) || $liveMode === null);
 $mode = $wantsTest ? $testMode : $liveMode;
-
-function stripe(array $mode, string $method, string $path, array $params = []): ?array {
-    $url = 'https://api.stripe.com/v1'.$path;
-    $ch = curl_init($method === 'GET' && $params ? $url.'?'.http_build_query($params) : $url);
-    $options = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_CUSTOMREQUEST => $method, CURLOPT_USERPWD => $mode['api'].':',
-        CURLOPT_HTTPHEADER => ['Stripe-Version: 2024-06-20']];
-    if ($method !== 'GET') $options[CURLOPT_POSTFIELDS] = http_build_query($params);
-    curl_setopt_array($ch, $options);
-    $raw = curl_exec($ch);
-    $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    if (!$raw || $status < 200 || $status >= 300) return null;
-    $data = json_decode($raw, true);
-    return is_array($data) ? $data : null;
-}
 
 /** Eight checkout creations per IP and ten-minute window. */
 function checkoutRateLimited(): bool {
