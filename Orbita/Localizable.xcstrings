@@ -1,11 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Órbita Pro activated on this Mac. Thank you for testing!" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Órbita Pro activado en este Mac. ¡Gracias por probarlo!"}}}},
+    "Órbita Pro gifted to %@. Thank you for testing!" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Órbita Pro regalado a %@. ¡Gracias por probarlo!"}}}},
+    "License removed from this Mac." : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Licencia eliminada de este Mac."}}}},
+    "Paste your license key to activate it. A new key replaces the previous one. Monthly keys are checked online from time to time." : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Pega tu clave de licencia para activarla. Una clave nueva sustituye a la anterior. Las claves mensuales se comprueban por internet de vez en cuando."}}}},
+    "Device code" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Código de dispositivo"}}}},
+    "If you were given a key for testing, send this code to the developer: the key only works on this Mac." : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Si te han regalado una clave para probar Órbita, envía este código al desarrollador: la clave solo funciona en este Mac."}}}},
+    "Remove license from this Mac" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Quitar la licencia de este Mac"}}}},
+    "Copy" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Copiar"}}}},
     "Buy Órbita Pro (€12.99)" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Comprar Órbita Pro (12,99 €)"}}}},
     "Pro with monthly support (from €3/month)" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Pro con aportación mensual (desde 3 €/mes)"}}}},
     "Órbita Pro with monthly support" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Órbita Pro con aportación mensual"}}}},
-    "Pro, monthly or Collaborator key" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Clave Pro, mensual o Colaborador"}}}},
-    "Paste your web license to activate it. Monthly keys are checked online from time to time." : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Pega tu licencia de la web para activarla. Las claves mensuales se comprueban por internet de vez en cuando."}}}},
     "Local history, project tasks, unlimited projects and profiles, snippets and project templates." : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Historial local, tareas por proyecto, proyectos y perfiles ilimitados, fragmentos y plantillas de proyecto."}}}},
     "Órbita Pro is active with your monthly contribution." : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Órbita Pro está activo con tu aportación mensual."}}}},
     "Checking your subscription…" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Comprobando tu suscripción…"}}}},
@@ -5708,17 +5714,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuente y tamaño del texto (cualquier fuente monoespaciada instalada)."
-          }
-        }
-      }
-    },
-    "Test mode: payments are simulated and nothing is charged." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modo de prueba: los pagos son ficticios y no se cobra nada."
           }
         }
       }

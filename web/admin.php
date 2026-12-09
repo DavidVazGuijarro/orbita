@@ -111,10 +111,16 @@ if (empty($_SESSION['admin'])) {
 
 // ---------------------------------------------------------------- Panel
 $extensions = extension_loaded('sodium') && extension_loaded('curl');
-$modes = ['live' => $extensions ? stripe_mode($c, true) : null, 'test' => $extensions ? stripe_mode($c, false) : null];
-$sel = (string)($_GET['modo'] ?? '');
-if (!isset($modes[$sel])) $sel = $modes['live'] !== null ? 'live' : 'test';
-$mode = $modes[$sel];
+$mode = $extensions ? stripe_mode($c, true) : null;
+$sel = 'live';
+$secret = $mode['secret'] ?? (string)base64_decode((string)($c['secret'] ?? ''), true);
+
+// Clave regalada: Pro ligado a un Mac y a un correo. Se calcula al momento; no se guarda nada.
+$gift = null; $giftError = '';
+if ($post && $csrfOk && ($_POST['action'] ?? '') === 'gift') {
+    $gift = $extensions ? orbitaGiftLicense((string)($_POST['email'] ?? ''), (string)($_POST['device'] ?? ''), $secret) : null;
+    if ($gift === null) $giftError = 'Revisa el correo y el código de dispositivo (32 caracteres hexadecimales) y que la clave secreta esté configurada.';
+}
 
 $kinds = ['pro' => 'Pro', 'monthly' => 'Pro mensual', 'coffee' => 'Colaborador'];
 $subLabels = ['active' => 'activa', 'trialing' => 'en prueba', 'past_due' => 'pago pendiente', 'canceled' => 'cancelada', 'unpaid' => 'impagada', 'incomplete_expired' => 'caducada'];
@@ -124,7 +130,7 @@ $q = trim((string)($_GET['q'] ?? ''));
 
 $rows = []; $fetchError = '';
 if ($mode === null) {
-    $fetchError = 'Stripe no está configurado para este modo en orbita-private.php (clave y secret).';
+    $fetchError = 'Stripe no está configurado en orbita-private.php (stripe_live y secret).';
 } else {
     $sessions = orbitaAdminSessions($mode);
     if ($sessions === null) $fetchError = 'Stripe no responde o la clave no tiene permiso de lectura. Prueba de nuevo en un momento.';
@@ -165,11 +171,10 @@ if (($_GET['csv'] ?? '') === '1') {
     exit;
 }
 
-$qs = fn(array $over = []) => '?' . http_build_query(array_filter(array_merge(['modo' => $sel, 'tipo' => $fk, 'q' => $q], $over), fn($v) => $v !== ''));
+$qs = fn(array $over = []) => '?' . http_build_query(array_filter(array_merge(['tipo' => $fk, 'q' => $q], $over), fn($v) => $v !== ''));
 
-$body = '<div class="top"><div><h1>Licencias y pagos de Órbita</h1><span class="muted">Datos de Stripe · modo ' . ($sel === 'live' ? 'real' : 'prueba') . '</span></div>
+$body = '<div class="top"><div><h1>Licencias y pagos de Órbita</h1><span class="muted">Datos de Stripe</span></div>
 <form method="post" action="' . $h($self) . '"><input type="hidden" name="csrf" value="' . $h($_SESSION['csrf']) . '"><input type="hidden" name="action" value="logout"><button class="btn alt">Salir</button></form></div>';
-$body .= '<p>' . ($modes['live'] !== null ? '<a class="btn' . ($sel === 'live' ? '' : ' alt') . '" href="?modo=live">Real</a> ' : '') . ($modes['test'] !== null ? '<a class="btn' . ($sel === 'test' ? '' : ' alt') . '" href="?modo=test">Prueba</a>' : '') . '</p>';
 if ($fetchError !== '') $body .= '<p class="err" role="alert">' . $h($fetchError) . '</p>';
 else {
     $body .= '<div class="stats"><div class="stat"><span class="muted">Pagos válidos</span><b>' . $sum['n'] . '</b></div>
@@ -177,7 +182,7 @@ else {
 <div class="stat"><span class="muted">Últimos 30 días</span><b>' . $sum['n30'] . ' · ' . $h($eur($sum['c30'])) . '</b></div>';
     foreach ($kinds as $k => $nm) if (!empty($byKind[$k])) $body .= '<div class="stat"><span class="muted">' . $h($nm) . '</span><b>' . $byKind[$k] . '</b></div>';
     $body .= '</div><h2>Compras</h2>
-<form class="filters" method="get" action="' . $h($self) . '"><input type="hidden" name="modo" value="' . $h($sel) . '">
+<form class="filters" method="get" action="' . $h($self) . '">
 <label>Buscar por correo, nombre, sesión o clave<input name="q" value="' . $h($q) . '" maxlength="200"></label>
 <label>Tipo<select name="tipo"><option value="">Todos</option>';
     foreach ($kinds as $k => $nm) $body .= '<option value="' . $h($k) . '"' . ($fk === $k ? ' selected' : '') . '>' . $h($nm) . '</option>';
@@ -194,10 +199,17 @@ else {
     if (!$view) $body .= '<tr><td colspan="6" class="muted">No hay compras con estos filtros.</td></tr>';
     $body .= '</tbody></table></div>';
 }
+$body .= '<h2>Regalar una licencia Pro</h2><div class="card"><p class="muted">Pro sin caducidad, ligado al Mac de la persona. Pídele el código de dispositivo (Órbita → Ajustes → Licencia) y su correo. La clave solo funciona en ese Mac.</p>
+<form method="post" action="' . $h($self) . '#regalo" id="regalo"><input type="hidden" name="csrf" value="' . $h($_SESSION['csrf']) . '"><input type="hidden" name="action" value="gift">
+<label>Correo<input type="email" name="email" maxlength="120" required autocomplete="off" value="' . $h($gift !== null ? (string)($_POST['email'] ?? '') : '') . '"></label>
+<label>Código de dispositivo<input name="device" maxlength="48" required autocomplete="off" spellcheck="false" placeholder="32 caracteres" value="' . $h($gift !== null ? (string)($_POST['device'] ?? '') : '') . '"></label>
+<button>Generar clave</button></form>' .
+    ($giftError !== '' ? '<p class="err" role="alert">' . $h($giftError) . '</p>' : '') .
+    ($gift !== null ? '<p class="okmsg">Clave generada. Envíasela a la persona para que la pegue en Órbita → Ajustes → Licencia:</p><code>' . $h($gift) . '</code>' : '') . '</div>';
 $body .= '<h2>Cambiar la contraseña</h2><div class="card"><form method="post" action="' . $h($self) . '"><input type="hidden" name="csrf" value="' . $h($_SESSION['csrf']) . '"><input type="hidden" name="action" value="hash">
 <label>Contraseña nueva (mínimo 12 caracteres)<input type="password" name="password" minlength="12" autocomplete="new-password"></label><button class="btn alt">Generar línea para orbita-private.php</button></form>';
 if ($post && $csrfOk && ($_POST['action'] ?? '') === 'hash' && strlen((string)($_POST['password'] ?? '')) >= 12) {
     $body .= '<p class="okmsg">Sustituye la línea admin_hash de orbita-private.php por esta:</p><code>\'admin_hash\' =&gt; \'' . $h(str_replace("'", "\\'", password_hash((string)$_POST['password'], PASSWORD_DEFAULT))) . '\',</code>';
 }
-$body .= '</div><p class="muted">Las claves de licencia se calculan al momento con tu clave secreta y los pagos de Stripe; no se guarda nada en este servidor.</p>';
+$body .= '</div><p class="muted">Las claves de licencia se calculan al momento con tu clave secreta y los pagos de Stripe; no se guarda nada en este servidor. Una clave regalada se puede volver a generar con el mismo correo y código.</p>';
 adminPage('Panel', $body);

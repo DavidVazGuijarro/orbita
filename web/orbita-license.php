@@ -101,6 +101,39 @@ function orbitaLease(array $subscription, string $sub, string $secret, bool $liv
     return ['active' => true, 'until' => $until, 'sig' => base64_encode(sodium_crypto_sign_detached($body, $secret))];
 }
 
+// ---- Claves regaladas: Pro ligado a un Mac (código de dispositivo) y a un correo, sin caducidad ----
+// ORBG.<correo en base64url>.<código de dispositivo: 32 hex>.<firma>. No intervienen pagos ni Stripe.
+
+function orbitaGiftBody(string $email, string $device): string {
+    return 'ORBG.' . rtrim(strtr(base64_encode($email), '+/', '-_'), '=') . '.' . $device;
+}
+
+/** Normaliza el código que muestra la app (admite espacios y guiones). */
+function orbitaDeviceCode(string $input): ?string {
+    $code = strtolower(preg_replace('/[\s-]+/', '', $input) ?? '');
+    return preg_match('/^[0-9a-f]{32}$/D', $code) ? $code : null;
+}
+
+function orbitaGiftLicense(string $email, string $deviceInput, string $secret): ?string {
+    $email = strtolower(trim($email));
+    $device = orbitaDeviceCode($deviceInput);
+    if ($device === null || strlen($email) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) return null;
+    if (strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
+    $body = orbitaGiftBody($email, $device);
+    return $body . '.' . base64_encode(sodium_crypto_sign_detached($body, $secret));
+}
+
+/** Valida una clave ORBG con la clave secreta del servidor. Devuelve ['email' => ..., 'device' => ...]. */
+function orbitaParseGiftKey(string $token, string $secret): ?array {
+    $f = explode('.', trim($token));
+    if (count($f) !== 4 || $f[0] !== 'ORBG' || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
+    $email = base64_decode(strtr($f[1], '-_', '+/'), true);
+    $sig = base64_decode($f[3], true);
+    if (!is_string($email) || !is_string($sig) || !preg_match('/^[0-9a-f]{32}$/D', $f[2]) || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES) return null;
+    $ok = sodium_crypto_sign_verify_detached($sig, 'ORBG.' . $f[1] . '.' . $f[2], sodium_crypto_sign_publickey_from_secretkey($secret));
+    return $ok ? ['email' => $email, 'device' => $f[2]] : null;
+}
+
 /** Ruta de orbita-private.php: nunca se lee desde dentro de la raíz web. */
 function orbita_config_path(): ?string {
     $docRoot = rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');

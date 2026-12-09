@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import CryptoKit
 import StoreKit
+import IOKit
 
 #if ORBITA_STORE && ORBITA_DIRECT
 #error("Choose one distribution channel")
@@ -14,24 +15,11 @@ enum ProConfig {
     static let supporters = ["es.davidvazguijarro.orbita.supporter3"]
     static let lifetime = "es.davidvazguijarro.orbita.pro"
     // Only the PUBLIC Ed25519 key belongs in the app.
-    static let publicKey = ""
-    static let testPublicKey = "FmZq5muSV5t9eUbGde2xRoEg7PeIVx7LrGNbM9Bzd8A="
+    static let publicKey = "qFgkNekeWhcmFfgdzygSA4uUQxfmsJxqgAvGX+hSxF4="
 
-    #if DEBUG && !ORBITA_STORE && !ORBITA_DIRECT
-    private static let localTestPublicKey: String? = {
-        guard let url = Bundle.main.url(forResource: "OrbitaTestPublicKey", withExtension: "txt") else { return nil }
-        return try? String(contentsOf: url, encoding: .utf8)
-    }()
-    #endif
-
-    #if ORBITA_DIRECT
-    static let testMode = false
-    #else
-    static let testMode = true
-    #endif
     static var coffeeLink: String {
         let language = Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? "es" : "en"
-        return "https://davidvazguijarro.es/proyectos/orbita/cafe.php?lang=" + language + (testMode ? "&prueba=1" : "")
+        return "https://davidvazguijarro.es/proyectos/orbita/cafe.php?lang=" + language
     }
     static func monthlySupportURL() -> URL? {
         link(coffeeLink + "&monthly=1#monthly")
@@ -49,40 +37,38 @@ enum ProConfig {
     }
 
     static func acceptedPro(_ token: String) -> Bool {
-        accepted(token, prefix: "ORB1")
+        valid(token, prefix: "ORB1")
     }
 
     static func acceptedSupporter(_ token: String) -> Bool {
-        accepted(token, prefix: "ORBS")
-    }
-
-    static func accepted(_ token: String, prefix: String) -> Bool {
-        if valid(token, prefix: prefix) { return true }
-        guard testMode else { return false }
-        #if DEBUG && !ORBITA_STORE && !ORBITA_DIRECT
-        if let localTestPublicKey, valid(token, prefix: prefix, key: localTestPublicKey) { return true }
-        #endif
-        return valid(token, prefix: prefix, key: testPublicKey)
-    }
-
-    /// Public keys that may have signed a message for the given mode (live keys, or test keys in test builds).
-    private static func verifiers(live: Bool) -> [String] {
-        if live { return [publicKey] }
-        guard testMode else { return [] }
-        var keys = [testPublicKey]
-        #if DEBUG && !ORBITA_STORE && !ORBITA_DIRECT
-        if let localTestPublicKey { keys.insert(localTestPublicKey, at: 0) }
-        #endif
-        return keys
+        valid(token, prefix: "ORBS")
     }
 
     private static func verify(_ signature: String, for message: String, live: Bool) -> Bool {
-        guard let signature = Data(base64Encoded: signature) else { return false }
-        return verifiers(live: live).contains { key in
-            guard let bytes = Data(base64Encoded: key), bytes.count == 32,
-                  let verifier = try? Curve25519.Signing.PublicKey(rawRepresentation: bytes) else { return false }
-            return verifier.isValidSignature(signature, for: Data(message.utf8))
-        }
+        guard live, let signature = Data(base64Encoded: signature),
+              let bytes = Data(base64Encoded: publicKey), bytes.count == 32,
+              let verifier = try? Curve25519.Signing.PublicKey(rawRepresentation: bytes) else { return false }
+        return verifier.isValidSignature(signature, for: Data(message.utf8))
+    }
+
+    /// Code that identifies this Mac without exposing its hardware UUID (SHA-256 of the UUID, first 16 bytes).
+    static var deviceCode: String {
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPlatformExpertDevice"))
+        defer { if service != 0 { IOObjectRelease(service) } }
+        let uuid = (IORegistryEntryCreateCFProperty(service, "IOPlatformUUID" as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() as? String) ?? "unknown"
+        return SHA256.hash(data: Data(("es.davidvazguijarro.orbita:" + uuid).utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Validates a gifted key ORBG.<email base64url>.<device code>.<signature> for this Mac. Returns the email.
+    static func giftEmail(_ token: String) -> String? {
+        let fields = token.components(separatedBy: ".")
+        guard fields.count == 4, fields[0] == "ORBG", fields[2] == deviceCode,
+              verify(fields[3], for: "ORBG.\(fields[1]).\(fields[2])", live: true) else { return nil }
+        var base64 = fields[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while base64.count % 4 != 0 { base64 += "=" }
+        guard let data = Data(base64Encoded: base64), let email = String(data: data, encoding: .utf8) else { return nil }
+        return email
     }
 
     /// Splits `<l|t>_<subscription id>` and returns whether it is a live subscription, plus its id.
@@ -130,6 +116,8 @@ final class OrbitaLicense {
     private(set) var supporter = false
     /// Pro granted by an active monthly contribution (valid until the lease expires).
     private(set) var leased = false
+    /// Pro gifted to this Mac (key tied to the device code and an email).
+    private(set) var giftedTo: String?
     var lifetime: Bool { purchased }
     private(set) var products: [Product] = []
     private(set) var busy = false
@@ -137,6 +125,7 @@ final class OrbitaLicense {
     private let key = "orbita.direct.license.v1"
     private let supporterKey = "orbita.direct.supporter.v1"
     private let subscriptionKey = "orbita.direct.subscription.v1"
+    private let giftKey = "orbita.direct.gift.v1"
     private let leaseKey = "orbita.direct.lease.v1"
     private var lastLeaseCheck = Date.distantPast
 
@@ -152,7 +141,7 @@ final class OrbitaLicense {
         if simulatePro { return true }
         if simulateFree { return false }
         #endif
-        return purchased || leased
+        return purchased || leased || giftedTo != nil
     }
 
     var isSupporter: Bool { supporter && !isPro }
@@ -259,6 +248,7 @@ final class OrbitaLicense {
         #else
         purchased = ProConfig.acceptedPro(UserDefaults.standard.string(forKey: key) ?? "")
         supporter = ProConfig.acceptedSupporter(UserDefaults.standard.string(forKey: supporterKey) ?? "")
+        giftedTo = ProConfig.giftEmail(UserDefaults.standard.string(forKey: giftKey) ?? "")
         applyStoredLease()
         Task { await refreshLease(force: true) }
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
@@ -289,6 +279,10 @@ final class OrbitaLicense {
             UserDefaults.standard.set(token, forKey: key)
             purchased = true
             message = String(localized: "Órbita Pro is yours forever.")
+        } else if let email = ProConfig.giftEmail(token) {
+            UserDefaults.standard.set(token, forKey: giftKey)
+            giftedTo = email
+            message = String(localized: "Órbita Pro activated on this Mac. Thank you for testing!")
         } else if ProConfig.subscriptionID(token) != nil {
             UserDefaults.standard.set(token, forKey: subscriptionKey)
             UserDefaults.standard.removeObject(forKey: leaseKey)
@@ -306,6 +300,15 @@ final class OrbitaLicense {
             message = String(localized: "Check your license key.")
         }
     }
+
+    /// Removes every stored license key so another one can be entered (Free again until then).
+    func deactivate() {
+        for name in [key, supporterKey, subscriptionKey, leaseKey, giftKey] { UserDefaults.standard.removeObject(forKey: name) }
+        purchased = false; supporter = false; leased = false; giftedTo = nil
+        message = String(localized: "License removed from this Mac.")
+    }
+
+    var hasAnyKey: Bool { purchased || supporter || leased || giftedTo != nil || hasSubscription }
 
     var hasSubscription: Bool { ProConfig.subscriptionID(UserDefaults.standard.string(forKey: subscriptionKey) ?? "") != nil }
 
@@ -435,6 +438,8 @@ struct LicenseView: View {
                 if license.isPro {
                     if license.purchased || license.simulatePro {
                         Label(String(localized: "Órbita Pro is yours forever."), systemImage: "infinity").foregroundStyle(.secondary)
+                    } else if let email = license.giftedTo {
+                        Label(String(localized: "Órbita Pro gifted to \(email). Thank you for testing!"), systemImage: "gift").foregroundStyle(.secondary)
                     } else {
                         Label(String(localized: "Órbita Pro is active with your monthly contribution."), systemImage: "heart").foregroundStyle(.secondary)
                     }
@@ -452,12 +457,6 @@ struct LicenseView: View {
                     if let url = ProConfig.monthlySupportURL() {
                         Link(destination: url) { Label(String(localized: "Pro with monthly support (from €3/month)"), systemImage: "heart") }
                     }
-                    if ProConfig.testMode {
-                        Label(String(localized: "Test mode: payments are simulated and nothing is charged."), systemImage: "testtube.2").font(.caption).foregroundStyle(.orange)
-                    }
-                    SecureField(String(localized: "Pro, monthly or Collaborator key"), text: $token)
-                    Button(String(localized: "Activate license")) { license.activate(token); token = "" }.disabled(token.isEmpty)
-                    Text(String(localized: "Paste your web license to activate it. Monthly keys are checked online from time to time.")).font(.caption).foregroundStyle(.secondary)
                     if license.hasSubscription {
                         Text(String(localized: "Your monthly contribution is not active. If you cancelled it, Órbita is back to your other license.")).font(.caption).foregroundStyle(.secondary)
                     }
@@ -469,6 +468,27 @@ struct LicenseView: View {
                 if license.busy { ProgressView().controlSize(.small) }
                 if !license.message.isEmpty { Text(license.message).textSelection(.enabled) }
             } header: { Text(verbatim: "Órbita Pro") }.disabled(license.busy)
+
+            #if !ORBITA_STORE
+            Section {
+                SecureField(String(localized: "License key"), text: $token)
+                Button(String(localized: "Activate license")) { license.activate(token); token = "" }.disabled(token.isEmpty)
+                Text(String(localized: "Paste your license key to activate it. A new key replaces the previous one. Monthly keys are checked online from time to time.")).font(.caption).foregroundStyle(.secondary)
+                LabeledContent(String(localized: "Device code")) {
+                    HStack {
+                        Text(verbatim: ProConfig.deviceCode).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                        Button(String(localized: "Copy")) {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(ProConfig.deviceCode, forType: .string)
+                        }
+                    }
+                }
+                Text(String(localized: "If you were given a key for testing, send this code to the developer: the key only works on this Mac.")).font(.caption).foregroundStyle(.secondary)
+                if license.hasAnyKey {
+                    Button(String(localized: "Remove license from this Mac"), role: .destructive) { license.deactivate() }
+                }
+            } header: { Text(String(localized: "License key")) }
+            #endif
 
             if license.tier == .free {
                 Section {

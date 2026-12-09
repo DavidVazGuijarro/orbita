@@ -111,4 +111,18 @@ $ms['invoice'] = ['billing_reason' => 'subscription_create', 'paid' => true, 'su
 $ms['payment_intent'] = 'pi_x';
 $row = orbitaAdminRow($ms, $mode);
 if (!$row || $row['status'] !== 'paid' || $row['sub_status'] !== 'active' || $row['sub_until'] !== $now || strpos((string)$row['key'], 'ORBM.t_sub_') !== 0) exit(32);
-echo "OK: Pro 12,99 €, Colaborador desde 3 €, suscripción mensual con concesión y panel.\n";
+// Claves regaladas: ligadas a correo y Mac, sin Stripe ni caducidad
+$dev = str_repeat('ab12', 8);
+$g = orbitaGiftLicense('  Amigo@Example.com ', strtoupper(substr($dev, 0, 8)).'-'.substr($dev, 8), $sk);
+if ($g === null || strpos($g, 'ORBG.') !== 0 || count(explode('.', $g)) !== 4) exit(33);
+if ($g !== orbitaGiftLicense('amigo@example.com', $dev, $sk)) exit(34);                            // determinista y normalizada
+if (orbitaParseGiftKey($g, $sk) !== ['email' => 'amigo@example.com', 'device' => $dev]) exit(35);
+$gf = explode('.', $g);
+if (!sodium_crypto_sign_verify_detached(base64_decode($gf[3]), "ORBG.$gf[1].$gf[2]", $pk)) exit(36);  // la app verifica con la clave pública
+foreach ([['no-es-correo', $dev], ['a@b.co', 'abc'], ['a@b.co', str_repeat('zz', 16)], ['', $dev]] as [$e, $d]) if (orbitaGiftLicense($e, $d, $sk) !== null) exit(37);
+$t = $gf; $t[2] = str_repeat('cd34', 8); if (orbitaParseGiftKey(implode('.', $t), $sk) !== null) exit(38); // otro Mac: firma no vale
+$t = $gf; $t[1] = rtrim(strtr(base64_encode('otro@example.com'), '+/', '-_'), '='); if (orbitaParseGiftKey(implode('.', $t), $sk) !== null) exit(39);
+if (orbitaParseGiftKey($g, $otherSk) !== null || orbitaParseGiftKey('ORBG.x.y', $sk) !== null) exit(40);
+if ($make($session()) === $g || orbitaStripeSupporter($session(), $sk, false) === $g) exit(41);
+
+echo "OK: Pro 12,99 €, Colaborador desde 3 €, suscripción mensual con concesión, claves regaladas y panel.\n";
