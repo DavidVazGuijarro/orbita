@@ -30,6 +30,8 @@ enum AboutPanel {
 }
 
 struct AboutView: View {
+    @State private var giftOpen = false
+
     private var version: String {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -70,8 +72,12 @@ struct AboutView: View {
             .padding(.top, 22)
 
             #if !ORBITA_STORE
-            if let url = ProConfig.monthlySupportURL() {
-                Link(OrbitaLicense.shared.isPro ? "Support Órbita monthly" : "Órbita Pro with monthly support", destination: url).font(.caption).padding(.top, 8)
+            if !OrbitaLicense.shared.isPro {
+                if giftOpen, let url = ProConfig.giftURL() {
+                    Link("Free Pro licences available: redeem yours", destination: url).font(.caption).padding(.top, 8)
+                } else if let url = ProConfig.pricingURL() {
+                    Link("Get Órbita Pro", destination: url).font(.caption).padding(.top, 8)
+                }
             }
             #endif
             Text(copyright)
@@ -82,8 +88,37 @@ struct AboutView: View {
         }
         .padding(.horizontal, 36)
         .frame(width: 340)
+        #if !ORBITA_STORE
+        .task { giftOpen = await ProConfig.giftCampaignOpen() }
+        #endif
     }
 }
+
+#if !ORBITA_STORE
+extension ProConfig {
+    private static let projectBase = "https://davidvazguijarro.es/proyectos/orbita/"
+
+    /// Página de canje de licencias de campaña.
+    static func giftURL() -> URL? { link(projectBase + "canjear?lang=" + AppLanguage.webCode) }
+
+    /// Tabla de planes de la web, en el idioma de la app.
+    static func pricingURL() -> URL? {
+        let code = AppLanguage.webCode
+        return link(projectBase + (code == "es" ? "" : code + "/") + "#niveles")
+    }
+
+    /// Consulta si hay una campaña de licencias gratis con plazas libres. Sin conexión: false.
+    static func giftCampaignOpen() async -> Bool {
+        guard let url = URL(string: projectBase + "campana.php") else { return false }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 5
+        guard let (data, _) = try? await URLSession.shared.data(for: request),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let left = json["left"] as? Int else { return false }
+        return left > 0
+    }
+}
+#endif
 
 private struct AboutLink<Title: View>: View {
     let url: URL
