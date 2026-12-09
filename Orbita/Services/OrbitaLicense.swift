@@ -443,7 +443,7 @@ struct LicenseView: View {
             Section {
                 SecureField(String(localized: "License key"), text: $token)
                 Button(String(localized: "Activate license")) { license.activate(token); token = "" }.disabled(token.isEmpty)
-                Text(String(localized: "Paste your license key to activate it. A new key replaces the previous one. Monthly keys are checked online from time to time.")).font(.caption).foregroundStyle(.secondary)
+                Text(String(localized: "Paste your license key to activate it. A new key replaces the previous one.")).font(.caption).foregroundStyle(.secondary)
                 LabeledContent(String(localized: "Device code")) {
                     HStack {
                         Text(verbatim: ProConfig.deviceCode).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
