@@ -8,21 +8,22 @@ import StoreKit
 #error("Choose one distribution channel")
 #endif
 
-/// Órbita Pro se consigue invitando a un café (la voluntad, desde 1 €). Órbita nunca tendrá anuncios.
+/// Órbita Pro se consigue invitando a un café (la voluntad, desde 2 €). Órbita nunca tendrá anuncios.
+/// Fuera de la App Store se paga con PayPal en la web (cafe.php), que entrega una clave firmada.
 enum ProConfig {
     /// Cafés de la Mac App Store, no consumibles: cualquiera de ellos desbloquea Pro para siempre.
     static let coffees = [
-        "es.davidvazguijarro.orbita.coffee1",
+        "es.davidvazguijarro.orbita.coffee2",
         "es.davidvazguijarro.orbita.coffee3",
         "es.davidvazguijarro.orbita.coffee5"
     ]
     // Only the PUBLIC Ed25519 key belongs in this file.
     static let publicKey = ""
-    /// Enlace de pago de Stripe con importe libre (mínimo 1 €).
-    static let coffeeLink = ""
+    /// Página de la web para invitar a un café con PayPal (importe libre, mínimo 2 €).
+    static let coffeeLink = "https://orbita.davidvazguijarro.es/cafe.php"
     static func link(_ value: String) -> URL? {
         guard let url = URL(string: value), url.scheme == "https",
-              url.host == "buy.stripe.com", !url.path.isEmpty else { return nil }
+              url.host == "orbita.davidvazguijarro.es", !url.path.isEmpty else { return nil }
         return url
     }
     static var hasPublicKey: Bool { Data(base64Encoded: publicKey)?.count == 32 }
@@ -87,9 +88,9 @@ final class OrbitaLicense {
     static var appName: String { shared.isPro ? "Órbita Pro" : "Órbita" }
 
     private init() {
-        #if ORBITA_DIRECT
+        #if !ORBITA_STORE
         purchased = ProConfig.valid(UserDefaults.standard.string(forKey: key) ?? "")
-        #elseif ORBITA_STORE
+        #else
         Task {
             for await result in StoreKit.Transaction.updates {
                 await accept(result)
@@ -103,16 +104,14 @@ final class OrbitaLicense {
     var coffeeAvailable: Bool {
         #if ORBITA_STORE
         return true
-        #elseif ORBITA_DIRECT
-        return ProConfig.link(ProConfig.coffeeLink) != nil && ProConfig.hasPublicKey
         #else
-        return false
+        return ProConfig.link(ProConfig.coffeeLink) != nil
         #endif
     }
 
     func buyCoffee() {
-        #if ORBITA_DIRECT
-        if ProConfig.hasPublicKey, let url = ProConfig.link(ProConfig.coffeeLink) {
+        #if !ORBITA_STORE
+        if let url = ProConfig.link(ProConfig.coffeeLink) {
             NSWorkspace.shared.open(url)
         }
         #endif
@@ -120,7 +119,7 @@ final class OrbitaLicense {
         Workspace.shared.licenseRequest += 1
     }
 
-    #if ORBITA_DIRECT
+    #if !ORBITA_STORE
     func activate(_ input: String) {
         let token = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard ProConfig.valid(token) else {
@@ -222,7 +221,7 @@ struct LicenseView: View {
                     Label(String(localized: "Thanks for the coffee! Órbita Pro is yours forever."), systemImage: "heart.fill")
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(String(localized: "Buy me a coffee, whatever you like from €1, and Pro is yours forever."))
+                    Text(String(localized: "Buy me a coffee, whatever you like from €2, and Pro is yours forever."))
                         .foregroundStyle(.secondary)
                     #if ORBITA_STORE
                     ForEach(license.products, id: \.id) { product in
@@ -240,10 +239,10 @@ struct LicenseView: View {
                         Button(String(localized: "Load store")) { Task { await license.load() } }
                     }
                     Button(String(localized: "Restore purchases")) { Task { await license.restore() } }
-                    #elseif ORBITA_DIRECT
-                    if license.coffeeAvailable, let url = ProConfig.link(ProConfig.coffeeLink) {
+                    #else
+                    if let url = ProConfig.link(ProConfig.coffeeLink) {
                         Link(destination: url) {
-                            Label(String(localized: "Buy Me a Coffee (from €1)"), systemImage: "cup.and.saucer")
+                            Label(String(localized: "Buy Me a Coffee with PayPal (from €2)"), systemImage: "cup.and.saucer")
                         }
                     }
                     SecureField(String(localized: "License key"), text: $token)
@@ -252,11 +251,12 @@ struct LicenseView: View {
                     Text(String(localized: "After paying you’ll get a key. Paste it here to unlock Pro."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    #else
+                    #if !ORBITA_DIRECT
                     if license.unlocked {
                         Text(String(localized: "All features are free during launch. You will never be charged automatically."))
                             .foregroundStyle(.secondary)
                     }
+                    #endif
                     #endif
                 }
                 if license.busy { ProgressView().controlSize(.small) }

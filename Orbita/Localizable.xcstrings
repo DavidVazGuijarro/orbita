@@ -969,13 +969,13 @@
         }
       }
     },
-    "Buy Me a Coffee (from €1)" : {
+    "Buy Me a Coffee with PayPal (from €2)" : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invitarte a un café (desde 1 €)"
+            "value" : "Invitarte a un café con PayPal (desde 2 €)"
           }
         }
       }
@@ -991,13 +991,13 @@
         }
       }
     },
-    "Buy me a coffee, whatever you like from €1, and Pro is yours forever." : {
+    "Buy me a coffee, whatever you like from €2, and Pro is yours forever." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invítame a un café, la voluntad desde 1 €, y Pro es tuyo para siempre."
+            "value" : "Invítame a un café, la voluntad desde 2 €, y Pro es tuyo para siempre."
           }
         }
       }
@@ -6821,13 +6821,13 @@
         }
       }
     },
-    "Órbita is free and I build it in my spare time. Buy me a coffee, whatever you like from €1, and you’ll get Órbita Pro forever." : {
+    "Órbita is free and I build it in my spare time. Buy me a coffee, whatever you like from €2, and you’ll get Órbita Pro forever." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Órbita es gratis y la hago en mis ratos libres. Invítame a un café, la voluntad desde 1 €, y tendrás Órbita Pro para siempre."
+            "value" : "Órbita es gratis y la hago en mis ratos libres. Invítame a un café, la voluntad desde 2 €, y tendrás Órbita Pro para siempre."
           }
         }
       }

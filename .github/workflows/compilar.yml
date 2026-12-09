@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Probar la emisión de licencias
         run: |
-          php -l web/licencia.php
+          php -l web/cafe.php
           php -l distribution/generate-keys.php
           php distribution/test-license.php
   xcode:
