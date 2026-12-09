@@ -18,6 +18,5 @@ jobs:
         run: |
           php -l web/cafe.php
           php -l web/orbita-license.php
-          php -l web/admin.php
           php -l distribution/generate-keys.php
           php distribution/test-license.php

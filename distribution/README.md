@@ -50,7 +50,7 @@ Guarda y cifra la clave privada; nunca debe entrar en Git. Copia únicamente la 
 - `orbita=monthly`: 3, 5 o 10 €/mes (Checkout en modo suscripción). Produce una clave `ORBM` que identifica la suscripción. La app la renueva con `POST cafe.php check=1&key=...`: el servidor consulta la suscripción en Stripe y devuelve una concesión firmada (`until` = fin del periodo pagado + 3 días). Si la suscripción se cancela o deja de pagarse, la concesión no se renueva y Órbita vuelve a Free (o a Colaborador). Si Stripe no responde, el servidor devuelve 503 y la app conserva su concesión vigente. Configura el enlace del portal de clientes (`portal_live` / `portal_test`) y prueba compra, renovación y cancelación.
 - `orbita=coffee` desde 3 € produce una clave permanente `ORBS` para Colaborador. Nunca produce `ORB1` ni activa Pro.
 
-- Claves regaladas `ORBG` (sin Stripe, sin caducidad): se generan en el panel (`admin.php` → Regalar una licencia Pro) con el correo y el código de dispositivo que muestra la app en Ajustes → Licencia. La clave solo funciona en ese Mac. Se pueden regenerar con los mismos datos; el panel no guarda nada.
+- Claves regaladas `ORBG` (sin Stripe, sin caducidad): se generan en el panel (panel unificado en `/proyectos/admin/` → Regalar una licencia Pro; vive en el repositorio de la web) con el correo y el código de dispositivo que muestra la app en Ajustes → Licencia. La clave solo funciona en ese Mac. Se pueden regenerar con los mismos datos; el panel no guarda nada.
 
 La página valida modo, estado, importe, moneda, devolución y disputa; limita la creación de sesiones por IP y no expone rutas internas. Ejecuta:
 
