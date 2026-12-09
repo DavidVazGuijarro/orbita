@@ -1,6 +1,6 @@
 # Distribución de Órbita
 
-Órbita Free es útil para siempre y nunca muestra anuncios ni avisos automáticos de pago. Colaborador se desbloquea desde 3 € y Plus cuesta 8 € y Pro cuesta 15 €, todos en un único pago.
+Órbita Free es útil para siempre y nunca muestra anuncios ni avisos automáticos de pago. Colaborador es una donación única desde 3 €. Pro cuesta 12,99 € una sola vez, o se mantiene mientras haya una aportación mensual activa (solo en la versión directa).
 
 ## Modalidades
 
@@ -16,9 +16,7 @@ Free incluye editor dividido, Git, terminal, SQLite, un proyecto y un perfil gua
 
 Configura estos productos en App Store Connect y en el archivo StoreKit local:
 
-- `es.davidvazguijarro.orbita.pro`: no consumible, 15 €. Mantén este ID para respetar las compras anteriores.
-- `es.davidvazguijarro.orbita.plus`: no consumible, 8 €.
-- `es.davidvazguijarro.orbita.plus-to-pro`: mejora no consumible, 7 €. Requiere Plus.
+- `es.davidvazguijarro.orbita.pro`: no consumible, 12,99 €. Mantén este ID para respetar las compras anteriores.
 - `es.davidvazguijarro.orbita.supporter3`: no consumible de 3 €, desbloquea Colaborador.
 
 Prueba compra, cancelación, compra pendiente, restauración y revocación. Colaborador debe restaurar todas sus ventajas, pero nunca activar Pro. No debe aparecer ningún aviso promocional al arrancar.
@@ -52,9 +50,8 @@ Guarda y cifra la clave privada; nunca debe entrar en Git. Copia únicamente la 
 
 `cafe.php` usa metadatos separados:
 
-- `orbita=pro` por 15 € (también reconoce las compras anteriores de 10 €): produce una clave perpetua `ORB1`.
-- `orbita=plus`: 8 €, clave ORBP. La mejora web de 7 € exige esta clave y entrega ORB1.
-- `orbita=monthly`: 3 o 5 €/mes. El primer pago verificado concede ORBS permanente. Configura primero el enlace del portal de clientes en el modo correspondiente y habilita la cancelación en Stripe. Prueba compra, recuperación de la licencia y cancelación.
+- `orbita=pro` por 12,99 € (también reconoce las compras anteriores de 10 € y 15 €): produce una clave perpetua `ORB1`.
+- `orbita=monthly`: 3, 5 o 10 €/mes (Checkout en modo suscripción). Produce una clave `ORBM` que identifica la suscripción. La app la renueva con `POST cafe.php check=1&key=...`: el servidor consulta la suscripción en Stripe y devuelve una concesión firmada (`until` = fin del periodo pagado + 3 días). Si la suscripción se cancela o deja de pagarse, la concesión no se renueva y Órbita vuelve a Free (o a Colaborador). Si Stripe no responde, el servidor devuelve 503 y la app conserva su concesión vigente. Configura el enlace del portal de clientes (`portal_live` / `portal_test`) y prueba compra, renovación y cancelación.
 - `orbita=coffee` desde 3 € produce una clave permanente `ORBS` para Colaborador. Nunca produce `ORB1` ni activa Pro.
 
 La página valida modo, estado, importe, moneda, devolución y disputa; limita la creación de sesiones por IP y no expone rutas internas. Ejecuta:
@@ -71,7 +68,7 @@ Selecciona el esquema **Orbita App Store** en Xcode, asigna tu equipo de Apple y
 ## Comprobaciones manuales
 
 - Free: editor dividido disponible; el segundo proyecto ofrece Colaborador de forma discreta.
-- Colaborador: admite tres proyectos y perfiles; el cuarto ofrece Plus.
+- Colaborador: admite tres proyectos y perfiles; el cuarto ofrece Pro.
 - Pro: proyectos y perfiles ilimitados conservan pestañas y cambios sin guardar al alternar.
 - Nombres de archivo: se rechazan `.`, `..`, `/`, `:`, `\\` y controles.
 - Perfiles: las contraseñas permanecen en el llavero de macOS.

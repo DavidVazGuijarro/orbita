@@ -108,11 +108,11 @@ struct OrbitaCommands: Commands {
 
         CommandMenu("Project tools") {
             Button("Save selected snippet…") { ProjectTools.saveSnippet(workspace) }
-                .disabled(!OrbitaLicense.shared.plusUnlocked || workspace.activeEditor == nil)
+                .disabled(!OrbitaLicense.shared.unlocked || workspace.activeEditor == nil)
             Button("Insert snippet…") { ProjectTools.insertSnippet(workspace) }
-                .disabled(!OrbitaLicense.shared.plusUnlocked || workspace.activeEditor == nil)
+                .disabled(!OrbitaLicense.shared.unlocked || workspace.activeEditor == nil)
             Button("New project from template…") { ProjectTools.template(workspace) }
-                .disabled(!OrbitaLicense.shared.plusUnlocked)
+                .disabled(!OrbitaLicense.shared.unlocked)
             Divider()
             Button("Open local history…") { ProjectTools.history(workspace) }
                 .disabled(!OrbitaLicense.shared.unlocked || workspace.selectedDocument?.url == nil)

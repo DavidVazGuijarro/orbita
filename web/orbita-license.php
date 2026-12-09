@@ -3,9 +3,12 @@ declare(strict_types=1);
 // Núcleo compartido de Órbita: reglas de pago, licencias firmadas y acceso a Stripe.
 // Lo usan cafe.php (compra) y admin.php (panel). No se sirve directamente.
 // Configuración privada FUERA de la raíz web: orbita-private.php
-const ORBITA_MIN_CENTS = 300;
+const ORBITA_MIN_CENTS = 300;                    // Donación mínima: activa Colaborador.
 const ORBITA_MAX_CENTS = 50000;
-const ORBITA_LIFE_CENTS = 1500;
+const ORBITA_PRO_CENTS = 1299;                   // Pro de pago único.
+const ORBITA_PRO_ACCEPTED = [1299, 1500, 1000];  // Importes de Pro que dan clave (incluye compras anteriores).
+const ORBITA_MONTHLY_CENTS = [300, 500, 1000];   // Donación mensual: da Pro mientras la suscripción siga activa.
+const ORBITA_LEASE_GRACE = 3 * 86400;            // Margen tras el fin del periodo pagado (reintentos de cobro).
 // La página vive en /proyectos/orbita/. El host antiguo sigue sirviendo la misma carpeta para las versiones ya instaladas de la app.
 define('ORBITA_PAGE', strtolower((string)($_SERVER['HTTP_HOST'] ?? '')) === 'orbita.davidvazguijarro.es'
     ? 'https://orbita.davidvazguijarro.es/cafe.php'
@@ -37,28 +40,65 @@ function signedLicense(array $session, string $secret, bool $live, string $prefi
 }
 
 function orbitaStripeLicense(array $session, string $secret, bool $live): ?string {
-    if (!orbitaStripePayment($session, $live, 'pro', ORBITA_LIFE_CENTS)
-        && !orbitaStripePayment($session, $live, 'pro', 1000)
-        && !orbitaStripePayment($session, $live, 'plus-upgrade', 700)) return null;
-    return signedLicense($session, $secret, $live, 'ORB1');
+    foreach (ORBITA_PRO_ACCEPTED as $cents) {
+        if (orbitaStripePayment($session, $live, 'pro', $cents)) return signedLicense($session, $secret, $live, 'ORB1');
+    }
+    return null;
 }
 
-function plusLicense(array $session, string $secret, bool $live): ?string {
-    return orbitaStripePayment($session, $live, 'plus', 800) ? signedLicense($session, $secret, $live, 'ORBP') : null;
-}
-
-function validPlus(string $token, string $secret): bool {
-    if (!preg_match('/^(ORBP[.][0-9a-f]{64})[.]([A-Za-z0-9+\/=]{88})$/D', trim($token), $m)) return false;
-    $sig = base64_decode($m[2], true);
-    return is_string($sig) && strlen($sig) === 64
-        && sodium_crypto_sign_verify_detached($sig, $m[1], sodium_crypto_sign_publickey_from_secretkey($secret));
-}
-
+/** Colaborador: donación única desde 3 €. */
 function orbitaStripeSupporter(array $session, string $secret, bool $live): ?string {
-    $coffee = orbitaStripePayment($session, $live, 'coffee') && $session['amount_total'] >= 300;
-    $monthly = in_array($session['amount_total'] ?? null, [300,500], true)
-        && ($session['mode'] ?? '') === 'subscription' && orbitaStripePayment($session, $live, 'monthly');
-    return $coffee || $monthly ? signedLicense($session, $secret, $live, 'ORBS') : null;
+    $coffee = orbitaStripePayment($session, $live, 'coffee') && $session['amount_total'] >= ORBITA_MIN_CENTS;
+    return $coffee ? signedLicense($session, $secret, $live, 'ORBS') : null;
+}
+
+// ---- Suscripción mensual: Pro mientras siga activa ----------------------------------------------
+// La clave ORBM.<l|t>_<sub_id>.<firma> identifica la suscripción. La app la renueva contra
+// cafe.php (POST check=1), que responde con una concesión firmada y con fecha de fin.
+
+function orbitaSubscriptionBody(string $sub, bool $live): string {
+    return 'ORBM.' . ($live ? 'l' : 't') . '_' . $sub;
+}
+
+function signedSubscription(string $sub, string $secret, bool $live): ?string {
+    if (strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
+    $body = orbitaSubscriptionBody($sub, $live);
+    return $body . '.' . base64_encode(sodium_crypto_sign_detached($body, $secret));
+}
+
+/** Clave de suscripción tras el primer pago (se comprueba como cualquier otro pago de Órbita). */
+function orbitaStripeSubscription(array $session, string $secret, bool $live): ?string {
+    $sub = $session['subscription'] ?? null;
+    if (!is_string($sub) || !preg_match('/^sub_[A-Za-z0-9]{6,100}$/D', $sub)) return null;
+    if (($session['mode'] ?? '') !== 'subscription' || !in_array($session['amount_total'] ?? null, ORBITA_MONTHLY_CENTS, true)) return null;
+    if (!orbitaStripePayment($session, $live, 'monthly')) return null;
+    return signedSubscription($sub, $secret, $live);
+}
+
+/** Valida la firma de una clave ORBM con la clave secreta del servidor. Devuelve ['sub' => ..., 'live' => ...]. */
+function orbitaParseSubscriptionKey(string $token, string $secret, bool $live): ?array {
+    if (strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
+    $f = explode('.', trim($token));
+    if (count($f) !== 3 || $f[0] !== 'ORBM' || !preg_match('/^([lt])_(sub_[A-Za-z0-9]{6,100})$/D', $f[1], $m)) return null;
+    if (($m[1] === 'l') !== $live) return null;
+    $sig = base64_decode($f[2], true);
+    if (!is_string($sig) || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES) return null;
+    $ok = sodium_crypto_sign_verify_detached($sig, 'ORBM.' . $f[1], sodium_crypto_sign_publickey_from_secretkey($secret));
+    return $ok ? ['sub' => $m[2], 'live' => $live] : null;
+}
+
+/** Concesión firmada si la suscripción sigue activa. Devuelve null si ya no da derecho a Pro. */
+function orbitaLease(array $subscription, string $sub, string $secret, bool $live, ?int $now = null): ?array {
+    $now ??= time();
+    if (($subscription['id'] ?? '') !== $sub || ($subscription['metadata']['orbita'] ?? '') !== 'monthly') return null;
+    if (($subscription['livemode'] ?? null) !== $live) return null;
+    if (!in_array($subscription['status'] ?? '', ['active', 'trialing', 'past_due'], true)) return null;
+    $end = $subscription['current_period_end'] ?? null;
+    if (!is_int($end)) return null;
+    $until = $end + ORBITA_LEASE_GRACE;
+    if ($until <= $now || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
+    $body = 'ORBL.' . ($live ? 'l' : 't') . '_' . $sub . '.' . $until;
+    return ['active' => true, 'until' => $until, 'sig' => base64_encode(sodium_crypto_sign_detached($body, $secret))];
 }
 
 /** Ruta de orbita-private.php: nunca se lee desde dentro de la raíz web. */
@@ -101,20 +141,30 @@ function stripe(array $mode, string $method, string $path, array $params = []): 
 function orbitaAdminRow(array $s, array $mode): ?array {
     $kind = (string)($s['metadata']['orbita'] ?? '');
     // Otros usos de la misma cuenta de Stripe no son de Órbita.
-    if (!in_array($kind, ['pro', 'plus', 'plus-upgrade', 'coffee', 'monthly'], true)) return null;
+    if (!in_array($kind, ['pro', 'coffee', 'monthly'], true)) return null;
     $live = $mode['live']; $secret = $mode['secret'];
-    // Apoyo mensual: el pago que cuenta es el de la primera factura.
-    if ($kind === 'monthly' && is_array($s['invoice'] ?? null)) {
-        $inv = $s['invoice'];
-        if (($inv['billing_reason'] ?? '') === 'subscription_create' && ($inv['paid'] ?? false)
-            && ($inv['subscription'] ?? null) === ($s['subscription'] ?? '')
-            && ($inv['amount_paid'] ?? null) === ($s['amount_total'] ?? 0)) {
-            $s['payment_intent'] = $inv['payment_intent'] ?? null;
+    $subStatus = ''; $subUntil = 0;
+    if ($kind === 'monthly') {
+        // La suscripción puede venir expandida: se guarda su estado y se deja el id como texto.
+        if (is_array($s['subscription'] ?? null)) {
+            $obj = $s['subscription'];
+            $subStatus = (string)($obj['status'] ?? '');
+            $subUntil = is_int($obj['current_period_end'] ?? null) ? $obj['current_period_end'] : 0;
+            $s['subscription'] = (string)($obj['id'] ?? '');
+        }
+        // El pago que cuenta es el de la primera factura.
+        if (is_array($s['invoice'] ?? null)) {
+            $inv = $s['invoice'];
+            if (($inv['billing_reason'] ?? '') === 'subscription_create' && ($inv['paid'] ?? false)
+                && ($inv['subscription'] ?? null) === ($s['subscription'] ?? '')
+                && ($inv['amount_paid'] ?? null) === ($s['amount_total'] ?? 0)) {
+                $s['payment_intent'] = $inv['payment_intent'] ?? null;
+            }
         }
     }
     $key = match ($kind) {
-        'pro', 'plus-upgrade' => orbitaStripeLicense($s, $secret, $live),
-        'plus' => plusLicense($s, $secret, $live),
+        'pro' => orbitaStripeLicense($s, $secret, $live),
+        'monthly' => orbitaStripeSubscription($s, $secret, $live),
         default => orbitaStripeSupporter($s, $secret, $live),
     };
     $intent = $s['payment_intent'] ?? null;
@@ -127,7 +177,7 @@ function orbitaAdminRow(array $s, array $mode): ?array {
     return [
         'id' => (string)($s['id'] ?? ''), 'created' => (int)($s['created'] ?? 0), 'kind' => $kind,
         'cents' => (int)($s['amount_total'] ?? 0), 'email' => (string)($d['email'] ?? ''), 'name' => (string)($d['name'] ?? ''),
-        'status' => $status, 'key' => $key,
+        'status' => $status, 'key' => $key, 'sub_status' => $subStatus, 'sub_until' => $subUntil,
     ];
 }
 
@@ -136,7 +186,7 @@ function orbitaAdminSessions(array $mode): ?array {
     $all = []; $after = null;
     for ($page = 0; $page < 5; $page++) {
         $params = ['limit' => 100, 'status' => 'complete',
-            'expand' => ['data.payment_intent.latest_charge', 'data.invoice.payment_intent.latest_charge']];
+            'expand' => ['data.payment_intent.latest_charge', 'data.invoice.payment_intent.latest_charge', 'data.subscription']];
         if ($after !== null) $params['starting_after'] = $after;
         $r = stripe($mode, 'GET', '/checkout/sessions', $params);
         if ($r === null) return $page === 0 ? null : $all;

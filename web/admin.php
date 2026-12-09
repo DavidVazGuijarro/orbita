@@ -116,7 +116,8 @@ $sel = (string)($_GET['modo'] ?? '');
 if (!isset($modes[$sel])) $sel = $modes['live'] !== null ? 'live' : 'test';
 $mode = $modes[$sel];
 
-$kinds = ['pro' => 'Pro', 'plus' => 'Plus', 'plus-upgrade' => 'Mejora a Pro', 'coffee' => 'Colaborador', 'monthly' => 'Apoyo mensual'];
+$kinds = ['pro' => 'Pro', 'monthly' => 'Pro mensual', 'coffee' => 'Colaborador'];
+$subLabels = ['active' => 'activa', 'trialing' => 'en prueba', 'past_due' => 'pago pendiente', 'canceled' => 'cancelada', 'unpaid' => 'impagada', 'incomplete_expired' => 'caducada'];
 $statuses = ['paid' => 'Pagado', 'refunded' => 'Devuelto', 'disputed' => 'Disputado', 'unverified' => 'Sin verificar'];
 $fk = (string)($_GET['tipo'] ?? '');
 $q = trim((string)($_GET['q'] ?? ''));
@@ -186,7 +187,8 @@ else {
     foreach ($view as $r) {
         $body .= '<tr><td>' . $h(date('d/m/Y H:i', $r['created'])) . '</td><td><span class="tag">' . $h($kinds[$r['kind']] ?? $r['kind']) . '</span></td><td>' . $h($eur($r['cents'])) . '</td><td>' .
             ($r['name'] !== '' ? $h($r['name']) . '<br>' : '') . ($r['email'] !== '' ? $h($r['email']) : '<span class="muted">sin correo</span>') . '<br><small class="muted">' . $h($r['id']) . '</small></td>' .
-            '<td><span class="tag ' . $h($r['status']) . '">' . $h($statuses[$r['status']] ?? $r['status']) . '</span></td><td>' .
+            '<td><span class="tag ' . $h($r['status']) . '">' . $h($statuses[$r['status']] ?? $r['status']) . '</span>' .
+            ($r['kind'] === 'monthly' && $r['sub_status'] !== '' ? '<br><small class="muted">Suscripción ' . $h($subLabels[$r['sub_status']] ?? $r['sub_status']) . ($r['sub_until'] > 0 ? ' · hasta ' . $h(date('d/m/Y', $r['sub_until'])) : '') . '</small>' : '') . '</td><td>' .
             ($r['key'] !== null ? '<details><summary>Ver clave</summary><code>' . $h($r['key']) . '</code></details>' : '<span class="muted">—</span>') . '</td></tr>';
     }
     if (!$view) $body .= '<tr><td colspan="6" class="muted">No hay compras con estos filtros.</td></tr>';

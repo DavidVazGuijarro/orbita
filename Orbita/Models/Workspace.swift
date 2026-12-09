@@ -185,7 +185,7 @@ final class Workspace {
         let license = OrbitaLicense.shared
         if !alreadyOpen, openProjects.count >= license.projectLimit, let rootURL {
             if license.projectLimit > 1 {
-                license.requestUpgrade(for: license.projectLimit == 3 ? .plus : .pro)
+                license.requestUpgrade(for: .pro)
                 return
             }
             // Free: un proyecto a la vez. La carpeta nueva sustituye a la actual.
@@ -297,7 +297,7 @@ final class Workspace {
     func requireProjectSlot() -> Bool {
         let license = OrbitaLicense.shared
         if license.canAddProject { return true }
-        license.requestUpgrade(for: license.projectLimit == 1 ? .supporter : (license.projectLimit == 3 ? .plus : .pro))
+        license.requestUpgrade(for: license.projectLimit == 1 ? .supporter : .pro)
         return false
     }
 

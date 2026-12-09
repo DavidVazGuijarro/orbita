@@ -7,13 +7,12 @@ import StoreKit
 #error("Choose one distribution channel")
 #endif
 
-/// Free remains useful forever. Pro is a single lifetime purchase; coffees are optional tips.
+/// Free remains useful forever. Collaborator is a one-time donation (from €3). Pro is a one-time purchase (€12.99)
+/// or stays active while a monthly contribution is active (direct channel only).
 enum ProConfig {
     static let legacyCoffees = ["es.davidvazguijarro.orbita.coffee2"]
     static let supporters = ["es.davidvazguijarro.orbita.supporter3"]
     static let lifetime = "es.davidvazguijarro.orbita.pro"
-    static let plusProduct = "es.davidvazguijarro.orbita.plus"
-    static let upgradeProduct = "es.davidvazguijarro.orbita.plus-to-pro"
     // Only the PUBLIC Ed25519 key belongs in the app.
     static let publicKey = ""
     static let testPublicKey = "FmZq5muSV5t9eUbGde2xRoEg7PeIVx7LrGNbM9Bzd8A="
@@ -34,10 +33,12 @@ enum ProConfig {
         let language = Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? "es" : "en"
         return "https://davidvazguijarro.es/proyectos/orbita/cafe.php?lang=" + language + (testMode ? "&prueba=1" : "")
     }
-    static func monthlySupportURL(forPro: Bool) -> URL? {
-        link(coffeeLink + "&monthly=1" + (forPro ? "&from=pro" : "") + "#monthly")
+    static func monthlySupportURL() -> URL? {
+        link(coffeeLink + "&monthly=1#monthly")
     }
     static var lifetimeLink: String { coffeeLink + "#vida" }
+    /// Endpoint where the app renews a monthly Pro lease.
+    static let leaseURL = URL(string: "https://davidvazguijarro.es/proyectos/orbita/cafe.php")!
 
     static func link(_ value: String) -> URL? {
         guard let url = URL(string: value), url.scheme == "https", !url.path.isEmpty else { return nil }
@@ -64,7 +65,52 @@ enum ProConfig {
         return valid(token, prefix: prefix, key: testPublicKey)
     }
 
-    /// Validates ORB1/ORBS.<payment hash>.<Ed25519 signature>. Expiring keys are deliberately unsupported.
+    /// Public keys that may have signed a message for the given mode (live keys, or test keys in test builds).
+    private static func verifiers(live: Bool) -> [String] {
+        if live { return [publicKey] }
+        guard testMode else { return [] }
+        var keys = [testPublicKey]
+        #if DEBUG && !ORBITA_STORE && !ORBITA_DIRECT
+        if let localTestPublicKey { keys.insert(localTestPublicKey, at: 0) }
+        #endif
+        return keys
+    }
+
+    private static func verify(_ signature: String, for message: String, live: Bool) -> Bool {
+        guard let signature = Data(base64Encoded: signature) else { return false }
+        return verifiers(live: live).contains { key in
+            guard let bytes = Data(base64Encoded: key), bytes.count == 32,
+                  let verifier = try? Curve25519.Signing.PublicKey(rawRepresentation: bytes) else { return false }
+            return verifier.isValidSignature(signature, for: Data(message.utf8))
+        }
+    }
+
+    /// Splits `<l|t>_<subscription id>` and returns whether it is a live subscription, plus its id.
+    private static func subscriptionField(_ field: String) -> (live: Bool, id: String)? {
+        let parts = field.components(separatedBy: "_")
+        guard parts.count >= 3, parts[0] == "l" || parts[0] == "t", parts[1] == "sub",
+              (6...100).contains(parts[2...].joined().count),
+              field.dropFirst(2).allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" }) else { return nil }
+        return (parts[0] == "l", String(field.dropFirst(2)))
+    }
+
+    /// Validates ORBM.<l|t>_<subscription id>.<Ed25519 signature>; returns the subscription id.
+    static func subscriptionID(_ token: String) -> String? {
+        let fields = token.components(separatedBy: ".")
+        guard fields.count == 3, fields[0] == "ORBM", let sub = subscriptionField(fields[1]),
+              verify(fields[2], for: "ORBM.\(fields[1])", live: sub.live) else { return nil }
+        return sub.id
+    }
+
+    /// Validates a lease `ORBL.<l|t>_<subscription id>.<until>` signed by the server and still in force.
+    static func leaseValid(token: String, until: Int, signature: String, now: Date = Date()) -> Bool {
+        let fields = token.components(separatedBy: ".")
+        guard fields.count == 3, fields[0] == "ORBM", let sub = subscriptionField(fields[1]),
+              Double(until) > now.timeIntervalSince1970 else { return false }
+        return verify(signature, for: "ORBL.\(fields[1]).\(until)", live: sub.live)
+    }
+
+    /// Validates ORB1/ORBS.<payment hash>.<Ed25519 signature>. These keys do not expire.
     static func valid(_ token: String, prefix: String, key: String = publicKey) -> Bool {
         let fields = token.components(separatedBy: ".")
         guard fields.count == 3, fields[0] == prefix, fields[1].count == 64,
@@ -78,18 +124,21 @@ enum ProConfig {
 
 @MainActor @Observable
 final class OrbitaLicense {
-    enum Tier: Equatable { case free, supporter, plus, pro }
+    enum Tier: Equatable { case free, supporter, pro }
     static let shared = OrbitaLicense()
     private(set) var purchased = false
     private(set) var supporter = false
-    private(set) var plus = false
-    var plusUnlocked: Bool { unlocked || tier == .plus }
+    /// Pro granted by an active monthly contribution (valid until the lease expires).
+    private(set) var leased = false
     var lifetime: Bool { purchased }
     private(set) var products: [Product] = []
     private(set) var busy = false
     var message = ""
     private let key = "orbita.direct.license.v1"
     private let supporterKey = "orbita.direct.supporter.v1"
+    private let subscriptionKey = "orbita.direct.subscription.v1"
+    private let leaseKey = "orbita.direct.lease.v1"
+    private var lastLeaseCheck = Date.distantPast
 
     var simulateFree = UserDefaults.standard.bool(forKey: "orbita.debug.simulateFree") {
         didSet { UserDefaults.standard.set(simulateFree, forKey: "orbita.debug.simulateFree"); if simulateFree { simulatePro = false } }
@@ -103,7 +152,7 @@ final class OrbitaLicense {
         if simulatePro { return true }
         if simulateFree { return false }
         #endif
-        return purchased
+        return purchased || leased
     }
 
     var isSupporter: Bool { supporter && !isPro }
@@ -113,7 +162,6 @@ final class OrbitaLicense {
         if simulateFree { return .free }
         #endif
         if isPro { return .pro }
-        if plus { return .plus }
         if supporter { return .supporter }
         return .free
     }
@@ -142,7 +190,6 @@ final class OrbitaLicense {
             #else
             return .max
             #endif
-        case .plus: return 10
         case .supporter: return 3
         case .pro: return .max
         }
@@ -157,7 +204,6 @@ final class OrbitaLicense {
         #else
         switch tier {
         case .free: return 1
-        case .plus: return 10
         case .supporter: return 3
         case .pro: return .max
         }
@@ -167,7 +213,7 @@ final class OrbitaLicense {
     var localHistoryLimit: Int {
         switch tier {
         case .free: return 0
-        case .plus, .supporter: return 10
+        case .supporter: return 10
         case .pro: return .max
         }
     }
@@ -175,7 +221,7 @@ final class OrbitaLicense {
     var savedWorkspaceLimit: Int {
         switch tier {
         case .free: return 0
-        case .plus, .supporter: return 1
+        case .supporter: return 1
         case .pro: return .max
         }
     }
@@ -187,7 +233,7 @@ final class OrbitaLicense {
     func requestUpgrade(for requiredTier: Tier) {
         message = requiredTier == .pro
             ? String(localized: "This feature requires Órbita Pro.")
-            : requiredTier == .plus ? String(localized: "This feature requires Plus or Pro.") : String(localized: "This feature requires Collaborator or Pro.")
+            : String(localized: "This feature requires Collaborator or Pro.")
         Workspace.shared.licenseRequest += 1
     }
 
@@ -212,8 +258,12 @@ final class OrbitaLicense {
         Task { await refresh() }
         #else
         purchased = ProConfig.acceptedPro(UserDefaults.standard.string(forKey: key) ?? "")
-        plus = ProConfig.accepted(UserDefaults.standard.string(forKey: "orbita.direct.plus") ?? "", prefix: "ORBP")
         supporter = ProConfig.acceptedSupporter(UserDefaults.standard.string(forKey: supporterKey) ?? "")
+        applyStoredLease()
+        Task { await refreshLease(force: true) }
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in await OrbitaLicense.shared.refreshLease() }
+        }
         #endif
     }
 
@@ -239,10 +289,15 @@ final class OrbitaLicense {
             UserDefaults.standard.set(token, forKey: key)
             purchased = true
             message = String(localized: "Órbita Pro is yours forever.")
-        } else if ProConfig.accepted(token, prefix: "ORBP") {
-            UserDefaults.standard.set(token, forKey: "orbita.direct.plus")
-            plus = true
-            message = String(localized: "Plus activated")
+        } else if ProConfig.subscriptionID(token) != nil {
+            UserDefaults.standard.set(token, forKey: subscriptionKey)
+            UserDefaults.standard.removeObject(forKey: leaseKey)
+            message = String(localized: "Checking your subscription…")
+            Task {
+                await refreshLease(force: true)
+                if leased { message = String(localized: "Órbita Pro is active with your monthly contribution.") }
+                else if message == String(localized: "Checking your subscription…") { message = String(localized: "This subscription is no longer active.") }
+            }
         } else if ProConfig.acceptedSupporter(token) {
             UserDefaults.standard.set(token, forKey: supporterKey)
             supporter = true
@@ -251,34 +306,59 @@ final class OrbitaLicense {
             message = String(localized: "Check your license key.")
         }
     }
+
+    var hasSubscription: Bool { ProConfig.subscriptionID(UserDefaults.standard.string(forKey: subscriptionKey) ?? "") != nil }
+
+    /// Reads the stored lease; it is valid only while its signed end date has not passed.
+    private func applyStoredLease() {
+        guard let token = UserDefaults.standard.string(forKey: subscriptionKey),
+              let lease = UserDefaults.standard.dictionary(forKey: leaseKey),
+              let until = lease["until"] as? Int, let signature = lease["sig"] as? String else { leased = false; return }
+        leased = ProConfig.leaseValid(token: token, until: until, signature: signature)
+    }
+
+    /// Renews the monthly lease. Only an explicit "inactive" answer from the server removes it;
+    /// without a connection the current lease keeps working until its end date.
+    func refreshLease(force: Bool = false) async {
+        guard let token = UserDefaults.standard.string(forKey: subscriptionKey), ProConfig.subscriptionID(token) != nil else { return }
+        guard force || Date().timeIntervalSince(lastLeaseCheck) > 6 * 3600 else { return }
+        lastLeaseCheck = Date()
+        var form = CharacterSet.alphanumerics; form.insert(charactersIn: "-._~")
+        var request = URLRequest(url: ProConfig.leaseURL, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data(("check=1&key=" + (token.addingPercentEncoding(withAllowedCharacters: form) ?? "")).utf8)
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { applyStoredLease(); return }
+        if json["active"] as? Bool == true, let until = json["until"] as? Int, let sig = json["sig"] as? String,
+           ProConfig.leaseValid(token: token, until: until, signature: sig) {
+            UserDefaults.standard.set(["until": until, "sig": sig], forKey: leaseKey)
+        } else if json["active"] as? Bool == false {
+            UserDefaults.standard.removeObject(forKey: leaseKey)
+        }
+        applyStoredLease()
+    }
     #endif
 
     #if ORBITA_STORE
     private func refresh() async {
         var ownsPro = false
         var supports = false
-        var ownsPlus = false
-        var ownsUpgrade = false
         for await entry in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let transaction) = entry, transaction.revocationDate == nil else { continue }
-            if transaction.productID == ProConfig.plusProduct { ownsPlus = true }
-            if transaction.productID == ProConfig.upgradeProduct { ownsUpgrade = true }
             if transaction.productID == ProConfig.lifetime { ownsPro = true }
             if ProConfig.supporters.contains(transaction.productID) { supports = true }
         }
-        plus = ownsPlus
-        purchased = ownsPro || (ownsPlus && ownsUpgrade)
+        purchased = ownsPro
         supporter = supports
     }
 
     private func accept(_ result: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let transaction) = result else { message = String(localized: "Could not verify the purchase."); return }
         guard ProConfig.legacyCoffees.contains(transaction.productID) || ProConfig.supporters.contains(transaction.productID)
-                || [ProConfig.lifetime, ProConfig.plusProduct, ProConfig.upgradeProduct].contains(transaction.productID) else { return }
-        if transaction.productID == ProConfig.plusProduct {
-            await refresh()
-            message = String(localized: "Plus activated")
-        } else if [ProConfig.lifetime, ProConfig.upgradeProduct].contains(transaction.productID) {
+                || transaction.productID == ProConfig.lifetime else { return }
+        if transaction.productID == ProConfig.lifetime {
             await refresh()
             message = String(localized: "Órbita Pro is yours forever.")
         } else if ProConfig.supporters.contains(transaction.productID) {
@@ -295,7 +375,7 @@ final class OrbitaLicense {
         busy = true
         defer { busy = false }
         do {
-            products = try await Product.products(for: ProConfig.supporters + [ProConfig.lifetime, ProConfig.plusProduct, ProConfig.upgradeProduct])
+            products = try await Product.products(for: ProConfig.supporters + [ProConfig.lifetime])
                 .filter { $0.id == ProConfig.lifetime || $0.priceFormatStyle.currencyCode != "EUR" || $0.price >= 3 }
                 .sorted { $0.price < $1.price }
             message = products.isEmpty ? String(localized: "Store unavailable.") : ""
@@ -324,7 +404,7 @@ final class OrbitaLicense {
         do {
             try await AppStore.sync()
             await refresh()
-            message = (purchased || plus || supporter) ? String(localized: "Purchase restored.") : String(localized: "No previous license purchase found.")
+            message = (purchased || supporter) ? String(localized: "Purchase restored.") : String(localized: "No previous license purchase found.")
         } catch { message = error.localizedDescription }
     }
     #endif
@@ -351,26 +431,34 @@ struct LicenseView: View {
             }
 
             Section {
-                Text(String(localized: "Local history, project tasks, unlimited projects and profiles, and everything in Plus."))
-                if license.isPro {
+                Text(String(localized: "Local history, project tasks, unlimited projects and profiles, snippets and project templates."))
+                if license.purchased {
                     Label(String(localized: "Órbita Pro is yours forever."), systemImage: "infinity").foregroundStyle(.secondary)
+                } else if license.leased {
+                    Label(String(localized: "Órbita Pro is active with your monthly contribution."), systemImage: "heart").foregroundStyle(.secondary)
                 } else {
                     #if ORBITA_STORE
-                    ForEach(license.products.filter { $0.id == (license.plus ? ProConfig.upgradeProduct : ProConfig.lifetime) }, id: \.id) { product in
+                    ForEach(license.products.filter { $0.id == ProConfig.lifetime }, id: \.id) { product in
                         Button { Task { await license.buy(product) } } label: { Label("\(product.displayName) · \(product.displayPrice)", systemImage: "infinity") }
                     }
                     if license.products.isEmpty { Button(String(localized: "Load store")) { Task { await license.load() } } }
                     Button(String(localized: "Restore purchases")) { Task { await license.restore() } }
                     #else
-                    if let url = ProConfig.link(license.plus ? ProConfig.coffeeLink + "#upgrade" : ProConfig.lifetimeLink) {
-                        Link(destination: url) { Label(license.plus ? String(localized: "Upgrade to Pro (€7)") : String(localized: "Buy Órbita Pro (€15)"), systemImage: "infinity") }
+                    if let url = ProConfig.link(ProConfig.lifetimeLink) {
+                        Link(destination: url) { Label(String(localized: "Buy Órbita Pro (€12.99)"), systemImage: "infinity") }
+                    }
+                    if let url = ProConfig.monthlySupportURL() {
+                        Link(destination: url) { Label(String(localized: "Pro with monthly support (from €3/month)"), systemImage: "heart") }
                     }
                     if ProConfig.testMode {
                         Label(String(localized: "Test mode: payments are simulated and nothing is charged."), systemImage: "testtube.2").font(.caption).foregroundStyle(.orange)
                     }
-                    SecureField(String(localized: "Pro, Plus or Supporter key"), text: $token)
+                    SecureField(String(localized: "Pro, monthly or Collaborator key"), text: $token)
                     Button(String(localized: "Activate license")) { license.activate(token); token = "" }.disabled(token.isEmpty)
-                    Text(String(localized: "Paste your web license to activate it permanently.")).font(.caption).foregroundStyle(.secondary)
+                    Text(String(localized: "Paste your web license to activate it. Monthly keys are checked online from time to time.")).font(.caption).foregroundStyle(.secondary)
+                    if license.hasSubscription {
+                        Text(String(localized: "Your monthly contribution is not active. If you cancelled it, Órbita is back to your other license.")).font(.caption).foregroundStyle(.secondary)
+                    }
                     #if !ORBITA_DIRECT
                     if license.unlocked { Text(String(localized: "All features are free during launch. You will never be charged automatically.")).foregroundStyle(.secondary) }
                     #endif
@@ -379,25 +467,6 @@ struct LicenseView: View {
                 if license.busy { ProgressView().controlSize(.small) }
                 if !license.message.isEmpty { Text(license.message).textSelection(.enabled) }
             } header: { Text(verbatim: "Órbita Pro") }.disabled(license.busy)
-
-            if !license.isPro {
-                Section("Plus") {
-                    Text("Ten projects and server profiles, reusable snippets and project templates.")
-                    if license.tier == .plus {
-                        Label("Included", systemImage: "checkmark")
-                    } else {
-                        #if ORBITA_STORE
-                        ForEach(license.products.filter { $0.id == ProConfig.plusProduct }, id: \.id) { product in
-                            Button(product.displayPrice) { Task { await license.buy(product) } }
-                        }
-                        #else
-                        if let url = ProConfig.link(ProConfig.coffeeLink + "#plus") {
-                            Link("Buy Plus (€8)", destination: url)
-                        }
-                        #endif
-                    }
-                }
-            }
 
             if license.tier == .free {
                 Section {
@@ -415,16 +484,6 @@ struct LicenseView: View {
                     #endif
                 } header: { Text(String(localized: "Collaborator")) }
             }
-            #if !ORBITA_STORE
-            if license.isPro, let url = ProConfig.monthlySupportURL(forPro: true) {
-                Section {
-                    Link(destination: url) { Label("Support Órbita monthly", systemImage: "heart") }
-                    Text("Optional support for development. Your Pro license is permanent.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            #endif
-
             #if DEBUG
             Section {
                 Toggle(String(localized: "Simulate Órbita Free"), isOn: Binding(get: { license.simulateFree }, set: { license.simulateFree = $0 }))
@@ -475,7 +534,7 @@ struct UpgradeBadge: View {
     let tier: OrbitaLicense.Tier
     var body: some View {
         Label {
-            Text(verbatim: tier == .pro ? "Pro" : tier == .plus ? "Plus" : String(localized: "Collaborator"))
+            Text(verbatim: tier == .pro ? "Pro" : String(localized: "Collaborator"))
         } icon: {
             Image(systemName: tier == .pro ? "lock.fill" : "heart.fill")
         }
