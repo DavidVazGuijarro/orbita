@@ -449,7 +449,15 @@ struct LicenseView: View {
 
             #if !ORBITA_STORE
             Section {
-                SecureField(String(localized: "License key"), text: $token)
+                SecureField("", text: $token, prompt: Text(String(localized: "Paste your key here")))
+                    .textFieldStyle(.plain)
+                    .labelsHidden()
+                    .font(.system(.body, design: .monospaced))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.45), lineWidth: 1))
+                    .accessibilityLabel(String(localized: "License key"))
                 Button(String(localized: "Activate license")) { license.activate(token); token = "" }.disabled(token.isEmpty)
                 Text(String(localized: "Paste your license key to activate it. A new key replaces the previous one.")).font(.caption).foregroundStyle(.secondary)
                 LabeledContent(String(localized: "Device code")) {
