@@ -14,8 +14,8 @@ struct OrbitaCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
-            Button("About Órbita") { AboutPanel.show() }
-            Button(OrbitaLicense.shared.unlocked ? String(localized: "License…") :
+            Button(String(localized: "About \(OrbitaLicense.appName)")) { AboutPanel.show() }
+            Button(OrbitaLicense.shared.isPro ? String(localized: "License…") :
                     String(localized: "Get Órbita Pro…")) { openWindow(id: "license") }
         }
 

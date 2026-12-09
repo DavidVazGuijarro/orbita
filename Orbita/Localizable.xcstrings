@@ -595,13 +595,13 @@
         }
       }
     },
-    "About Órbita" : {
+    "About %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca de Órbita"
+            "value" : "Acerca de %@"
           }
         }
       }
@@ -745,6 +745,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añade una fila con los valores por defecto"
+          }
+        }
+      }
+    },
+    "After paying you’ll get a key. Paste it here to unlock Pro." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al pagar recibirás una clave. Pégala aquí para desbloquear Pro."
           }
         }
       }
@@ -958,13 +969,13 @@
         }
       }
     },
-    "Buy Pro · One-time payment" : {
+    "Buy Me a Coffee (from €1)" : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comprar Pro · Pago único"
+            "value" : "Invitarte a un café (desde 1 €)"
           }
         }
       }
@@ -980,24 +991,13 @@
         }
       }
     },
-    "Buy me a coffee · %@" : {
+    "Buy me a coffee, whatever you like from €1, and Pro is yours forever." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invítame a un café · %@"
-          }
-        }
-      }
-    },
-    "Buy me a coffee · Optional" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invítame a un café · Opcional"
+            "value" : "Invítame a un café, la voluntad desde 1 €, y Pro es tuyo para siempre."
           }
         }
       }
@@ -1849,17 +1849,6 @@
         }
       }
     },
-    "Custom themes, reusable server profiles, upload on save and shared preferences." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temas propios, perfiles de servidor reutilizables, subida al guardar y preferencias compartidas."
-          }
-        }
-      }
-    },
     "Customize the editor, appearance and behavior." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2245,13 +2234,13 @@
         }
       }
     },
-    "Editor, Git, terminal, SQLite and one server per project. No ads or file limits." : {
+    "Editor, Git, terminal, SQLite and one server per project, free and without file limits." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editor, Git, terminal, SQLite y un servidor por proyecto. Sin anuncios ni límites de archivos."
+            "value" : "Editor, Git, terminal, SQLite y un servidor por proyecto, gratis y sin límite de archivos."
           }
         }
       }
@@ -3499,6 +3488,17 @@
         }
       }
     },
+    "Neither in the free version nor in Pro. Órbita will never show ads or sell your data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ni en la versión gratuita ni en Pro. Órbita nunca mostrará anuncios ni venderá tus datos."
+          }
+        }
+      }
+    },
     "New (untracked)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3675,17 +3675,6 @@
         }
       }
     },
-    "No Pro purchase found." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontró una compra de Pro."
-          }
-        }
-      }
-    },
     "No Results" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3697,6 +3686,17 @@
         }
       }
     },
+    "No ads. Ever." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin anuncios. Nunca."
+          }
+        }
+      }
+    },
     "No matching commands" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3704,6 +3704,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ningún comando coincide"
+          }
+        }
+      }
+    },
+    "No previous coffee found." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado ningún café anterior."
           }
         }
       }
@@ -3785,24 +3796,13 @@
         }
       }
     },
-    "One-time purchase · %@" : {
+    "Only in builds run from Xcode. Lets you try the app as a Free user or as someone who already bought you a coffee." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pago único · %@"
-          }
-        }
-      }
-    },
-    "Only in builds run from Xcode. Locks the Pro features so you can try the app as a Free user." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo en las compilaciones que ejecutas desde Xcode. Bloquea las funciones Pro para probar la app como un usuario Free."
+            "value" : "Solo en las compilaciones que ejecutas desde Xcode. Permite probar la app como usuario Free o como alguien que ya te ha invitado a un café."
           }
         }
       }
@@ -4023,17 +4023,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir desde fuera"
-          }
-        }
-      }
-    },
-    "Optional tip. Does not unlock Pro." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aportación opcional. No desbloquea Pro."
           }
         }
       }
@@ -5028,6 +5017,17 @@
         }
       }
     },
+    "Several projects at once, split editor, custom themes, reusable server profiles, upload on save and shared preferences." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varios proyectos a la vez, editor dividido, temas propios, perfiles de servidor reutilizables, subida al guardar y preferencias compartidas."
+          }
+        }
+      }
+    },
     "Share preferences" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5255,6 +5255,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Simular Órbita Free"
+          }
+        }
+      }
+    },
+    "Simulate Órbita Pro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simular Órbita Pro"
           }
         }
       }
@@ -5655,13 +5666,13 @@
         }
       }
     },
-    "Thanks for the coffee!" : {
+    "Thanks for the coffee! Órbita Pro is yours forever." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Gracias por el café!"
+            "value" : "¡Gracias por el café! Órbita Pro es tuyo para siempre."
           }
         }
       }
@@ -6766,17 +6777,6 @@
         }
       }
     },
-    "Órbita" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Órbita"
-          }
-        }
-      }
-    },
     "Órbita (automatic)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6821,13 +6821,13 @@
         }
       }
     },
-    "Órbita is free and I build it in my spare time. If it saves you time, you can buy me a coffee." : {
+    "Órbita is free and I build it in my spare time. Buy me a coffee, whatever you like from €1, and you’ll get Órbita Pro forever." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Órbita es gratis y la hago en mis ratos libres. Si te ahorra tiempo, puedes invitarme a un café."
+            "value" : "Órbita es gratis y la hago en mis ratos libres. Invítame a un café, la voluntad desde 1 €, y tendrás Órbita Pro para siempre."
           }
         }
       }

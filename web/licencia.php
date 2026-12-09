@@ -9,7 +9,7 @@ function orbitaLicense(array $session, string $price, string $link, string $secr
         || ($session['payment_link'] ?? '') !== $link
         || ($session['status'] ?? '') !== 'complete'
         || ($session['payment_status'] ?? '') !== 'paid'
-        || ($session['amount_total'] ?? 0) <= 0
+        || ($session['amount_total'] ?? 0) < 100
         || ($session['line_items']['has_more'] ?? true) !== false
         || count($items) !== 1 || ($items[0]['quantity'] ?? 0) !== 1
         || ($items[0]['price']['id'] ?? '') !== $price
@@ -52,6 +52,6 @@ if ($license === null) unavailable(403);
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tu licencia de Órbita Pro</title>
 <style>body{font:18px/1.6 system-ui;margin:10vh auto;max-width:620px;padding:24px;color:#191732;background:#f5f4ff}textarea{width:100%;padding:12px;box-sizing:border-box;font:16px monospace;border:1px solid #7366cc;border-radius:12px}a{color:#513dd1}</style>
-<h1>Gracias por apoyar Órbita.</h1><p>Copia tu clave en <strong>Órbita → Ajustes → Licencia</strong> y pulsa Activar licencia. Guarda una copia privada para reinstalar la aplicación.</p>
+<h1>Gracias por el café.</h1><p>Copia tu clave en <strong>Órbita → Ajustes → Licencia</strong> y pulsa Activar licencia. Guarda una copia privada para reinstalar la aplicación.</p>
 <textarea rows="6" readonly aria-label="Clave de Órbita Pro"><?=htmlspecialchars($license,ENT_QUOTES,'UTF-8')?></textarea>
 <p>Esta clave es para la descarga directa de Mac. No compartas la clave ni el enlace de esta página.</p><a href="/">Volver a Órbita</a></html>

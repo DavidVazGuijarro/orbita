@@ -121,7 +121,7 @@ final class Workspace {
     }
 
     var windowTitle: String {
-        selectedDocument?.displayName ?? rootURL?.lastPathComponent ?? "Órbita"
+        selectedDocument?.displayName ?? rootURL?.lastPathComponent ?? OrbitaLicense.appName
     }
 
     /// Editor activo: el del panel derecho si tiene el foco; si no, el de la pestaña activa.

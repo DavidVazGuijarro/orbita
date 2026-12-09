@@ -11,7 +11,7 @@ $token = $make($s);
 [$prefix,$hash,$sig] = explode('.',$token);
 if (!sodium_crypto_sign_verify_detached(base64_decode($sig),$prefix.'.'.$hash,$pk) || $make($s)!==$token) exit(1);
 foreach (['payment_status'=>'unpaid','mode'=>'subscription','status'=>'open','payment_link'=>'plink_coffee',
-          'livemode'=>true,'amount_total'=>0,'line_items'=>[]] as $field=>$value) {
+          'livemode'=>true,'amount_total'=>99,'line_items'=>[]] as $field=>$value) {
     if ($make(array_replace($s,[$field=>$value])) !== null) exit(2);
 }
 if (orbitaLicense($s,'price_other','plink_pro',$sk,false)!==null) exit(3);

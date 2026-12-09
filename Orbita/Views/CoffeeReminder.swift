@@ -59,7 +59,7 @@ enum CoffeeReminder {
         let defaults = UserDefaults.standard
         let launches = defaults.integer(forKey: launchesKey)
         let now = Date()
-        guard isEnabled, !OrbitaLicense.shared.purchased,
+        guard isEnabled, !OrbitaLicense.shared.isPro,
               launches >= minimumLaunches,
               let first = defaults.object(forKey: firstLaunchKey) as? Date,
               now.timeIntervalSince(first) >= minimumAge else { return false }
@@ -130,11 +130,14 @@ private struct CoffeeView: View {
             Text("Enjoying Órbita?")
                 .font(.title2.bold())
                 .padding(.top, 14)
-            Text("Órbita is free and I build it in my spare time. If it saves you time, you can buy me a coffee.")
+            Text("Órbita is free and I build it in my spare time. Buy me a coffee, whatever you like from €1, and you’ll get Órbita Pro forever.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
+
+            NoAdsBanner()
+                .padding(.top, 16)
 
             Button {
                 license.buyCoffee()

@@ -20,7 +20,7 @@ struct WelcomeView: View {
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable()
                         .frame(width: 84, height: 84)
-                    Text("Órbita")
+                    Text(verbatim: OrbitaLicense.appName)
                         .font(.system(size: 30, weight: .semibold, design: .rounded))
                     Text(workspace.rootURL == nil
                          ? String(localized: "Open a folder to get started")

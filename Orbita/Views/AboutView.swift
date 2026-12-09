@@ -12,7 +12,7 @@ enum AboutPanel {
             let panel = NSWindow(contentRect: .zero,
                                  styleMask: [.titled, .closable, .fullSizeContentView],
                                  backing: .buffered, defer: false)
-            panel.title = String(localized: "About Órbita")
+            panel.title = String(localized: "About \(OrbitaLicense.appName)")
             panel.titleVisibility = .hidden
             panel.titlebarAppearsTransparent = true
             panel.isMovableByWindowBackground = true
@@ -50,7 +50,7 @@ struct AboutView: View {
                 .shadow(color: .black.opacity(0.2), radius: 10, y: 5)
                 .padding(.top, 32)
 
-            Text(verbatim: "Órbita")
+            Text(verbatim: OrbitaLicense.appName)
                 .font(.system(size: 26, weight: .bold))
                 .padding(.top, 16)
             Text(version)
