@@ -116,10 +116,11 @@ $sel = 'live';
 $secret = $mode['secret'] ?? (string)base64_decode((string)($c['secret'] ?? ''), true);
 
 // Clave regalada: Pro ligado a un Mac y a un correo. Se calcula al momento; no se guarda nada.
-$gift = null; $giftError = '';
+$gift = null; $giftError = ''; $giftMail = '';
 if ($post && $csrfOk && ($_POST['action'] ?? '') === 'gift') {
     $gift = $extensions ? orbitaGiftLicense((string)($_POST['email'] ?? ''), (string)($_POST['device'] ?? ''), $secret) : null;
     if ($gift === null) $giftError = 'Revisa el correo y el código de dispositivo (32 caracteres hexadecimales) y que la clave secreta esté configurada.';
+    elseif (!empty($_POST['send'])) $giftMail = orbitaSendGiftMail((string)($_POST['email'] ?? ''), $gift) ? 'ok' : 'fail';
 }
 
 $kinds = ['pro' => 'Pro', 'monthly' => 'Pro mensual', 'coffee' => 'Colaborador'];
@@ -203,9 +204,10 @@ $body .= '<h2>Regalar una licencia Pro</h2><div class="card"><p class="muted">Pr
 <form method="post" action="' . $h($self) . '#regalo" id="regalo"><input type="hidden" name="csrf" value="' . $h($_SESSION['csrf']) . '"><input type="hidden" name="action" value="gift">
 <label>Correo<input type="email" name="email" maxlength="120" required autocomplete="off" value="' . $h($gift !== null ? (string)($_POST['email'] ?? '') : '') . '"></label>
 <label>Código de dispositivo<input name="device" maxlength="48" required autocomplete="off" spellcheck="false" placeholder="32 caracteres" value="' . $h($gift !== null ? (string)($_POST['device'] ?? '') : '') . '"></label>
+<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" name="send" value="1" style="width:auto"' . (($gift === null || !empty($_POST['send'])) ? ' checked' : '') . '> Enviar la clave por correo a esa dirección</label>
 <button>Generar clave</button></form>' .
     ($giftError !== '' ? '<p class="err" role="alert">' . $h($giftError) . '</p>' : '') .
-    ($gift !== null ? '<p class="okmsg">Clave generada. Envíasela a la persona para que la pegue en Órbita → Ajustes → Licencia:</p><code>' . $h($gift) . '</code>' : '') . '</div>';
+    ($gift !== null ? '<p class="okmsg">Clave generada.' . ($giftMail === 'ok' ? ' Enviada por correo a ' . $h(strtolower(trim((string)($_POST['email'] ?? '')))) . '.' : ($giftMail === 'fail' ? '</p><p class="err" role="alert">No se ha podido enviar el correo (mail() ha fallado). Cópiala y envíasela tú.' : ' Envíasela a la persona para que la pegue en Órbita → Ajustes → Licencia.')) . '</p><code>' . $h($gift) . '</code>' : '') . '</div>';
 $body .= '<h2>Cambiar la contraseña</h2><div class="card"><form method="post" action="' . $h($self) . '"><input type="hidden" name="csrf" value="' . $h($_SESSION['csrf']) . '"><input type="hidden" name="action" value="hash">
 <label>Contraseña nueva (mínimo 12 caracteres)<input type="password" name="password" minlength="12" autocomplete="new-password"></label><button class="btn alt">Generar línea para orbita-private.php</button></form>';
 if ($post && $csrfOk && ($_POST['action'] ?? '') === 'hash' && strlen((string)($_POST['password'] ?? '')) >= 12) {

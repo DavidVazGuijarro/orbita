@@ -134,6 +134,25 @@ function orbitaParseGiftKey(string $token, string $secret): ?array {
     return $ok ? ['email' => $email, 'device' => $f[2]] : null;
 }
 
+/** Envía la clave regalada por correo (texto plano UTF-8). Devuelve false si mail() falla o los datos no son válidos. */
+function orbitaSendGiftMail(string $email, string $key, string $replyTo = 'vazguijarro@gmail.com'): bool {
+    $email = strtolower(trim($email));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $email . $key)) return false;
+    $subject = '=?UTF-8?B?' . base64_encode('Tu licencia de Órbita Pro') . '?=';
+    $body = "Hola,\n\nGracias por probar Órbita. Aquí tienes tu licencia Pro, sin caducidad y ligada a tu Mac:\n\n"
+        . $key . "\n\nCómo activarla:\n1. Abre Órbita y entra en Ajustes → Licencia.\n2. Pega la clave en el campo \"Clave de licencia\" y pulsa \"Activar licencia\".\n\n"
+        . "La clave solo funciona en el Mac cuyo código de dispositivo me enviaste. Si cambias de Mac, escríbeme y te genero otra.\n"
+        . "Si encuentras fallos o tienes sugerencias, respóndeme a este correo.\n\nDavid\n";
+    $headers = implode("\r\n", [
+        'From: =?UTF-8?B?' . base64_encode('Órbita') . '?= <noreply@davidvazguijarro.es>',
+        'Reply-To: ' . $replyTo,
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+    ]);
+    return @mail($email, $subject, $body, $headers);
+}
+
 /** Ruta de orbita-private.php: nunca se lee desde dentro de la raíz web. */
 function orbita_config_path(): ?string {
     $docRoot = rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
