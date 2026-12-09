@@ -43,6 +43,10 @@ case "$MOUNT" in
   *" "[0-9]) echo "El volumen se montó como $MOUNT (hay otro volumen Órbita montado). Expúlsalo y reintenta."; exit 1 ;;
 esac
 
+# Carpetas internas fuera de la vista aunque el usuario tenga activado "mostrar archivos ocultos".
+rm -rf "$MOUNT/.fseventsd"
+command -v SetFile >/dev/null 2>&1 && SetFile -a V "$MOUNT/.background" || true
+
 # Posición de los iconos y fondo (Finder pide permiso de automatización la primera vez).
 osascript >/dev/null <<OSA
 tell application "Finder"
@@ -56,8 +60,14 @@ tell application "Finder"
     set arrangement of opts to not arranged
     set icon size of opts to 128
     set background picture of opts to file ".background:background.tiff"
-    set position of item "Orbita.app" of container window to {170, 200}
-    set position of item "Applications" of container window to {490, 200}
+    set position of item "Orbita.app" of container window to {170, 155}
+    set position of item "Applications" of container window to {490, 155}
+    try
+      set position of item ".background" of container window to {1200, 1200}
+    end try
+    try
+      set position of item ".fseventsd" of container window to {1200, 1200}
+    end try
     update without registering applications
     delay 2
     close
