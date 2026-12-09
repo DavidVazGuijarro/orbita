@@ -6,7 +6,10 @@ declare(strict_types=1);
 const ORBITA_MIN_CENTS = 300;
 const ORBITA_MAX_CENTS = 50000;
 const ORBITA_LIFE_CENTS = 1500;
-const ORBITA_PAGE = 'https://orbita.davidvazguijarro.es/cafe.php';
+// La página vive en /proyectos/orbita/. El host antiguo sigue sirviendo la misma carpeta para las versiones ya instaladas de la app.
+define('ORBITA_PAGE', strtolower((string)($_SERVER['HTTP_HOST'] ?? '')) === 'orbita.davidvazguijarro.es'
+    ? 'https://orbita.davidvazguijarro.es/cafe.php'
+    : 'https://davidvazguijarro.es/proyectos/orbita/cafe.php');
 
 function orbitaStripePayment(array $session, bool $live, string $kind, ?int $exactAmount = null): bool {
     $id = $session['id'] ?? '';
@@ -72,8 +75,12 @@ header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; 
 header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
 
 $configPath = null;
-foreach ([dirname(__DIR__), dirname(rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/'))] as $dir) {
-    if ($dir !== '' && is_readable($dir.'/orbita-private.php')) { $configPath = $dir.'/orbita-private.php'; break; }
+$docRoot = rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
+foreach ([dirname(__DIR__), dirname($docRoot), dirname(__DIR__, 3)] as $dir) {
+    if ($dir === '' || $dir === '.' || $dir === '/') continue;
+    // Nunca se lee la configuración desde dentro de la raíz web.
+    if ($docRoot !== '' && ($dir === $docRoot || strpos($dir.'/', $docRoot.'/') === 0)) continue;
+    if (is_readable($dir.'/orbita-private.php')) { $configPath = $dir.'/orbita-private.php'; break; }
 }
 $c = $configPath !== null ? require $configPath : [];
 if (!is_array($c)) $c = [];
@@ -245,7 +252,7 @@ footer{margin-top:22px}.checks{list-style:none;padding:0}.ok{color:#17643e}.ko,#
 @media(max-width:640px){.plans{grid-template-columns:1fr}}
 </style>
 </head><body><main>
-<nav><a class="brand" href="<?= $en ? '/en/' : '/' ?>">Órbita</a><a href="?<?= $h(http_build_query(array_merge(array_intersect_key($_GET,array_flip(['session','prueba','monthly','from'])),['lang'=>$en?'es':'en']))) ?>"><?= $en ? 'Español' : 'English' ?></a></nav>
+<nav><a class="brand" href="<?= $en ? 'https://davidvazguijarro.es/proyectos/orbita/en/' : 'https://davidvazguijarro.es/proyectos/orbita/' ?>">Órbita</a><a href="?<?= $h(http_build_query(array_merge(array_intersect_key($_GET,array_flip(['session','prueba','monthly','from'])),['lang'=>$en?'es':'en']))) ?>"><?= $en ? 'Español' : 'English' ?></a></nav>
 <?php if ($supportPage): ?><header><h1><?= $t('Apoyar el desarrollo de Órbita','Support Órbita development') ?></h1></header><?php else: ?>
 <header><h1><?= $t('Licencias de Órbita','Órbita licenses') ?></h1><p><?= $t('Un pago por licencia. Free es gratis para siempre.','Pay once for a license. Free stays free.') ?></p></header><?php endif; ?>
 <?php if ($test): ?><p class="test"><?= $t('Modo de prueba. Usa 4242 4242 4242 4242, una fecha futura y cualquier CVC.', 'Test mode. Use 4242 4242 4242 4242, a future expiry and any CVC.') ?></p><?php endif; ?>
@@ -267,5 +274,5 @@ footer{margin-top:22px}.checks{list-style:none;padding:0}.ok{color:#17643e}.ko,#
 <?php if ($monthlyEnabled): ?><p><?= $fromPro ? $t('Aportación voluntaria. Tu licencia Pro es permanente. Puedes cancelar en Stripe.', 'Support is optional. Your Pro license is permanent. Cancel in Stripe.') : $t('La aportación es voluntaria. Si ya tienes Pro, conservas todas sus funciones aunque canceles. Si usas Free, el primer pago activa Colaborador. Puedes cancelar en Stripe.', 'Support is optional. If you have Pro, you keep every feature even after cancelling. If you use Free, your first payment unlocks Supporter. Cancel in Stripe.') ?></p><form method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="monthly"><label><?= $t('Aportación mensual','Monthly contribution') ?> <select name="amount"><option value="3">3 €</option><option value="5">5 €</option></select></label><button><?= $t('Continuar en Stripe','Continue to Stripe') ?></button></form>
 <?php else: ?><p><?= $t('Las aportaciones mensuales aún no están disponibles.', 'Monthly support is not available yet.') ?></p><?php endif; ?></details>
 <?php endif; ?>
-<footer><a href="<?= $en?'/en/privacy.html':'/privacidad.html' ?>"><?= $t('Privacidad','Privacy') ?></a><?php if ($monthlyEnabled): ?><a href="<?= $h($portal) ?>"><?= $t('Gestionar aportación mensual','Manage monthly support') ?></a><?php endif; ?></footer>
+<footer><a href="<?= $en?'https://davidvazguijarro.es/proyectos/orbita/en/privacy.html':'https://davidvazguijarro.es/proyectos/orbita/privacidad.html' ?>"><?= $t('Privacidad','Privacy') ?></a><?php if ($monthlyEnabled): ?><a href="<?= $h($portal) ?>"><?= $t('Gestionar aportación mensual','Manage monthly support') ?></a><?php endif; ?></footer>
 </main></body></html>

@@ -21,7 +21,7 @@ Plus cuesta 8 €, con hasta diez proyectos y diez perfiles, fragmentos y planti
 
 ## Privacidad
 
-Los proyectos y preferencias permanecen en el Mac. Órbita no incluye analítica ni publicidad. Consulta [`web/privacidad.html`](web/privacidad.html) y el manifiesto [`Orbita/PrivacyInfo.xcprivacy`](Orbita/PrivacyInfo.xcprivacy).
+Los proyectos y preferencias permanecen en el Mac. Órbita no incluye analítica ni publicidad. Consulta [la política de privacidad](https://davidvazguijarro.es/proyectos/orbita/privacidad.html) y el manifiesto [`Orbita/PrivacyInfo.xcprivacy`](Orbita/PrivacyInfo.xcprivacy).
 
 ## Autor
 

@@ -25,7 +25,7 @@ Prueba compra, cancelación, compra pendiente, restauración y revocación. Cola
 
 ## Stripe directo
 
-Hay modos de prueba y real separados. Publica el contenido completo de `web/`, incluida la carpeta `en/`, con HTTPS, PHP 8.2+, cURL y Sodium. Crea `orbita-private.php` fuera de la raíz pública:
+Hay modos de prueba y real separados. `web/cafe.php` se publica en `/proyectos/orbita/` de davidvazguijarro.es (el resto de la web vive en el repositorio de la web unificada), con HTTPS, PHP 8.2+, cURL y Sodium. Crea `orbita-private.php` fuera de la raíz pública:
 
 ```php
 <?php
