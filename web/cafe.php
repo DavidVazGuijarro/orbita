@@ -63,9 +63,16 @@ if (($_POST['check'] ?? '') === '1') {
     $reply(200, ['active' => false]);
 }
 
-$en = ($_GET['lang'] ?? $_POST['lang'] ?? '') === 'en';
-$t = fn(string $es, string $english): string => $en ? $english : $es;
-$lang = $en ? 'en' : 'es';
+require dirname(__DIR__).'/_site.php';
+$lang = (string)($_GET['lang'] ?? $_POST['lang'] ?? 'es');
+if (!isset(SITE_LANGS[$lang])) $lang = 'es';
+$C = site_section($lang, 'cafe');
+$cur = (string)(site_section($lang, 'orbita')['cur'] ?? '{n} €'); $dec = (string)(site_section($lang, 'orbita')['dec'] ?? ',');
+$money = fn(float $v, int $d = 0): string => str_replace('{n}', number_format($v, $d, $dec, ''), $cur);
+$ctx = ['{min}' => $money(3), '{max}' => $money(500), '{pro}' => $money(12.99, 2)];
+$t = fn(string $k): string => strtr((string)($C[$k] ?? ''), $ctx);
+$stripeLocale = in_array($lang, ['ca', 'gl'], true) ? 'auto' : $lang; // Stripe no ofrece catalán ni gallego
+$orbitaHome = 'https://davidvazguijarro.es/proyectos/orbita/'.($lang === 'es' ? '' : $lang.'/');
 $supportPage = ($_GET['monthly'] ?? '') === '1';
 $base = ORBITA_PAGE.'?lang='.$lang.($supportPage ? '&monthly=1' : '');
 $portal = (string)($c['portal_live'] ?? '');
@@ -82,29 +89,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         default => preg_match('/^[0-9]{1,3}(?:[.][0-9]{1,2})?$/D', $raw) ? (int)round((float)$raw * 100) : 0
     };
     if ($mode === null) {
-        $error = $t('Ahora mismo no se pueden aceptar pagos. Vuelve a intentarlo más tarde.', 'Payments are unavailable. Try again later.');
+        $error = $t('pay_off');
     } elseif (!in_array($site, ['same-origin', 'none'], true)) {
-        $error = $t('Solicitud no válida. Vuelve a cargar la página.', 'Invalid request. Reload the page.');
+        $error = $t('bad_req');
     } elseif (checkoutRateLimited()) {
         http_response_code(429);
-        $error = $t('Demasiados intentos. Espera unos minutos antes de volver a probar.', 'Too many attempts. Try again in a few minutes.');
+        $error = $t('rate');
     } elseif ($plan === 'coffee' && ($cents < ORBITA_MIN_CENTS || $cents > ORBITA_MAX_CENTS)) {
-        $error = $t('El mínimo son 3 € y el máximo 500 €.', 'Choose an amount between €3 and €500.');
+        $error = $t('amount');
     } elseif (!in_array($plan, ['pro','coffee','monthly'], true)) {
-        $error = $t('Nivel desconocido.', 'Unknown plan.');
+        $error = $t('plan_unknown');
     } elseif ($plan === 'monthly' && (!$monthlyEnabled || !in_array($cents, ORBITA_MONTHLY_CENTS, true))) {
-        $error = $t('Aportación mensual no disponible.', 'Monthly support is unavailable.');
+        $error = $t('monthly_off');
     } else {
         $monthly = $plan === 'monthly';
         $name = match ($plan) {
             'pro' => 'Órbita Pro',
-            'monthly' => $t('Órbita Pro mensual','Órbita Pro monthly'),
-            default => $t('Órbita Colaborador','Órbita Supporter')
+            'monthly' => $t('n_monthly'),
+            default => $t('n_supporter')
         };
         $price = ['currency' => 'eur', 'unit_amount' => $cents, 'product_data' => ['name' => $name]];
         if ($monthly) $price['recurring'] = ['interval' => 'month'];
         $params = [
-            'mode' => $monthly ? 'subscription' : 'payment', 'locale' => $lang,
+            'mode' => $monthly ? 'subscription' : 'payment', 'locale' => $stripeLocale,
             'line_items' => [['quantity' => 1, 'price_data' => $price]],
             'metadata' => ['orbita' => $plan],
             'success_url' => $base.'&session={CHECKOUT_SESSION_ID}',
@@ -114,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $session = stripe($mode, 'POST', '/checkout/sessions', $params);
         $url = $session['url'] ?? '';
         if (is_string($url) && str_starts_with($url, 'https://checkout.stripe.com/')) { header('Location: '.$url, true, 303); exit; }
-        $error = $t('Stripe no responde. Prueba de nuevo en un momento; no se te ha cobrado nada.', 'Stripe is unavailable. Try again in a moment.');
+        $error = $t('stripe_down');
     }
 }
 
@@ -139,18 +146,19 @@ if ($sessionId !== '' && $mode !== null) {
         $supporterKey = orbitaStripeSupporter($session, $mode['secret'], $mode['live']);
         $subKey = orbitaStripeSubscription($session, $mode['secret'], $mode['live']);
     }
-    if ($shownKey === null && $subKey === null && $supporterKey === null && !$coffeePaid) $error = $t('Este pago no está completado o se ha devuelto. Si acabas de pagar, recarga la página en unos segundos.', 'Payment could not be verified. If you have just paid, reload in a few seconds.');
+    if ($shownKey === null && $subKey === null && $supporterKey === null && !$coffeePaid) $error = $t('not_paid');
 }
 
 $h = fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 ?>
-<!doctype html><html lang="<?= $lang ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= $t('Licencias','Licenses') ?> · Órbita</title>
+<!doctype html><html lang="<?= $h(site_html_lang($lang)) ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= $t('title_lic') ?> · Órbita</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#242138;background:radial-gradient(ellipse at top right,#e5e1fc,transparent 58%),#f7f7fb;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
 main{width:min(100% - 32px,920px);margin:auto;padding:24px 0 42px}
 nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
 nav{padding-bottom:18px;border-bottom:1px solid #dcd9e8}
+.langsel{position:relative}.langsel summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid #cfcbe4;border-radius:20px;padding:5px 12px}.langsel summary::-webkit-details-marker{display:none}.langsel .flag{flex:none;border-radius:2px}.langsel ul{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid #dcd9e8;border-radius:12px;list-style:none;margin:0;padding:6px;min-width:176px;max-height:70vh;overflow:auto;box-shadow:0 12px 32px #1b184b2e;z-index:20}.langsel li a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;white-space:nowrap;color:inherit;text-decoration:none}.langsel li a:hover{background:#f1efff}.langsel a[aria-current]{font-weight:700}@media(max-width:560px){.langsel summary span{display:none}}
 a{color:#493aa8;text-underline-offset:.2em}
 .brand{font-weight:750;color:#211d36;text-decoration:none;font-size:21px}
 .brand::before{content:"";display:inline-block;width:18px;height:18px;border:4px solid #7153d8;border-radius:50%;vertical-align:-3px;margin-right:8px}
@@ -176,24 +184,26 @@ footer{margin-top:22px}.checks{list-style:none;padding:0}.ok{color:#17643e}.ko,#
 @media(max-width:640px){.plans{grid-template-columns:1fr}}
 </style>
 </head><body><main>
-<nav><a class="brand" href="<?= $en ? 'https://davidvazguijarro.es/proyectos/orbita/en/' : 'https://davidvazguijarro.es/proyectos/orbita/' ?>">Órbita</a><a href="?<?= $h(http_build_query(array_merge(array_intersect_key($_GET,array_flip(['session','monthly'])),['lang'=>$en?'es':'en']))) ?>"><?= $en ? 'Español' : 'English' ?></a></nav>
-<?php if ($supportPage): ?><header><h1><?= $t('Órbita Pro con aportación mensual','Órbita Pro with monthly support') ?></h1></header><?php else: ?>
-<header><h1><?= $t('Licencias de Órbita','Órbita licenses') ?></h1><p><?= $t('Free es gratis para siempre. Pro, una sola vez o con una aportación mensual.','Free is free forever. Pro as a one-time purchase or with monthly support.') ?></p></header><?php endif; ?>
+<nav><a class="brand" href="<?= $h($orbitaHome) ?>">Órbita</a><details class="langsel"><summary aria-label="Idioma / Language"><?= site_flag($lang) ?><span><?= $h(SITE_LANGS[$lang]) ?></span></summary><ul>
+<?php foreach (SITE_LANGS as $lc => $nm): ?><li><a href="?<?= $h(http_build_query(array_merge(array_intersect_key($_GET, array_flip(['session', 'monthly'])), ['lang' => $lc]))) ?>" hreflang="<?= $h($lc) ?>"<?= $lc === $lang ? ' aria-current="true"' : '' ?>><?= site_flag($lc) ?><span><?= $h($nm) ?></span></a></li>
+<?php endforeach; ?></ul></details></nav>
+<?php if ($supportPage): ?><header><h1><?= $t('h_monthly') ?></h1></header><?php else: ?>
+<header><h1><?= $t('h_main') ?></h1><p><?= $t('sub_main') ?></p></header><?php endif; ?>
 <?php if ($error): ?><p role="alert" id="error"><?= $h($error) ?></p><?php endif; ?>
 <?php if ($shownKey || $subKey || $supporterKey): ?>
-<section class="card"><h2><?= ($shownKey || $subKey) ? 'Órbita Pro' : $t('Colaborador','Supporter') ?></h2><p><?= $t('Guarda tu clave y pégala en Órbita → Ajustes → Licencia.', 'Save your key and paste it into Órbita → Settings → License.') ?></p><textarea readonly rows="4" aria-label="License"><?= $h($shownKey ?? $subKey ?? $supporterKey) ?></textarea>
-<?php if ($subKey): ?><p class="muted"><?= $t('Pro sigue activo mientras la aportación mensual esté al día. Si la cancelas desde Stripe, conservas Pro hasta el final del periodo pagado y después Órbita vuelve a Free. Órbita comprueba la suscripción por internet de vez en cuando.', 'Pro stays active while your monthly support is up to date. If you cancel in Stripe, you keep Pro until the end of the paid period, then Órbita goes back to Free. Órbita checks the subscription online from time to time.') ?></p><?php endif; ?></section>
-<?php elseif ($coffeePaid): ?><p><?= $t('Gracias por tu apoyo.','Thank you for supporting Órbita.') ?></p>
-<?php elseif (!$mode): ?><section class="card"><?= $t('Los pagos no están disponibles.','Payments are unavailable.') ?>
+<section class="card"><h2><?= ($shownKey || $subKey) ? 'Órbita Pro' : $t('supporter') ?></h2><p><?= $t('save_key') ?></p><textarea readonly rows="4" aria-label="License"><?= $h($shownKey ?? $subKey ?? $supporterKey) ?></textarea>
+<?php if ($subKey): ?><p class="muted"><?= $t('sub_note') ?></p><?php endif; ?></section>
+<?php elseif ($coffeePaid): ?><p><?= $t('thanks') ?></p>
+<?php elseif (!$mode): ?><section class="card"><?= $t('pay_unavail') ?>
 </section>
 <?php else: $action = $h($base); ?>
 <div class="plans">
-<form class="card" id="vida" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="pro"><h2>Órbita Pro</h2><p class="price">12,99 €</p><p><?= $t('Pago único, para siempre. Proyectos y perfiles ilimitados, historial local, tareas por proyecto, fragmentos y plantillas.', 'One-time payment, forever. Unlimited projects and profiles, local history, project tasks, snippets and templates.') ?></p><button class="pay"><?= $t('Comprar Pro','Buy Pro') ?> · 12,99 €</button></form>
-<form class="card" id="monthly" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="monthly"><h2><?= $t('Pro con aportación mensual','Pro with monthly support') ?></h2><p><?= $t('Todo Pro mientras la aportación esté activa. Puedes cancelar cuando quieras desde Stripe.', 'Everything in Pro while your monthly support is active. Cancel any time in Stripe.') ?></p>
-<?php if ($monthlyEnabled): ?><p><label><?= $t('Aportación mensual','Monthly contribution') ?> <select name="amount"><option value="3">3 €</option><option value="5">5 €</option><option value="10">10 €</option></select></label></p><button class="pay"><?= $t('Continuar en Stripe','Continue to Stripe') ?></button>
-<?php else: ?><p class="muted"><?= $t('Las aportaciones mensuales aún no están disponibles.', 'Monthly support is not available yet.') ?></p><?php endif; ?></form>
-<form class="card" id="colaborador" method="post" action="<?= $action ?>"><h2><?= $t('Colaborador','Supporter') ?></h2><p><?= $t('Donación única desde 3 €, para siempre. Tres proyectos y perfiles, cuatro temas, personalización y subida al guardar.', 'One-time donation from €3, forever. Three projects and profiles, four themes, customization and upload on save.') ?></p><p><label><?= $t('Aportación única','One-time contribution') ?> (€) <input name="amount" type="number" min="3" max="500" step=".01" value="3" required></label></p><button class="pay"><?= $t('Activar Colaborador','Activate Supporter') ?></button></form>
+<form class="card" id="vida" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="pro"><h2>Órbita Pro</h2><p class="price"><?= $h($money(12.99, 2)) ?></p><p><?= $t('pro_desc') ?></p><button class="pay"><?= $t('buy_pro') ?> · <?= $h($money(12.99, 2)) ?></button></form>
+<form class="card" id="monthly" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="monthly"><h2><?= $t('mo_h') ?></h2><p><?= $t('mo_desc') ?></p>
+<?php if ($monthlyEnabled): ?><p><label><?= $t('mo_label') ?> <select name="amount"><option value="3"><?= $h($money(3)) ?></option><option value="5"><?= $h($money(5)) ?></option><option value="10"><?= $h($money(10)) ?></option></select></label></p><button class="pay"><?= $t('continue') ?></button>
+<?php else: ?><p class="muted"><?= $t('mo_notyet') ?></p><?php endif; ?></form>
+<form class="card" id="colaborador" method="post" action="<?= $action ?>"><h2><?= $t('supporter') ?></h2><p><?= $t('sup_desc') ?></p><p><label><?= $t('sup_label') ?> (€) <input name="amount" type="number" min="3" max="500" step=".01" value="3" required></label></p><button class="pay"><?= $t('sup_cta') ?></button></form>
 </div>
 <?php endif; ?>
-<footer><a href="<?= $en?'https://davidvazguijarro.es/proyectos/orbita/en/privacy.html':'https://davidvazguijarro.es/proyectos/orbita/privacidad.html' ?>"><?= $t('Privacidad','Privacy') ?></a><?php if ($monthlyEnabled): ?><a href="<?= $h($portal) ?>"><?= $t('Gestionar aportación mensual','Manage monthly support') ?></a><?php endif; ?></footer>
+<footer><a href="<?= $h($orbitaHome.'privacidad') ?>"><?= $t('privacy') ?></a><?php if ($monthlyEnabled): ?><a href="<?= $h($portal) ?>"><?= $t('manage') ?></a><?php endif; ?></footer>
 </main></body></html>

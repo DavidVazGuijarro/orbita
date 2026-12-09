@@ -12,6 +12,18 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case system
     case spanish = "es"
     case english = "en"
+    case catalan = "ca"
+    case german = "de"
+    case french = "fr"
+    case italian = "it"
+    case galician = "gl"
+    case portuguese = "pt-PT"
+    case dutch = "nl"
+    case polish = "pl"
+    case russian = "ru"
+    case turkish = "tr"
+    case japanese = "ja"
+    case chinese = "zh-Hans"
 
     var id: String { rawValue }
 
@@ -22,6 +34,18 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .system: return String(localized: "Same as system")
         case .spanish: return "Español"
         case .english: return "English"
+        case .catalan: return "Català"
+        case .german: return "Deutsch"
+        case .french: return "Français"
+        case .italian: return "Italiano"
+        case .galician: return "Galego"
+        case .portuguese: return "Português"
+        case .dutch: return "Nederlands"
+        case .polish: return "Polski"
+        case .russian: return "Русский"
+        case .turkish: return "Türkçe"
+        case .japanese: return "日本語"
+        case .chinese: return "简体中文"
         }
     }
 
@@ -29,9 +53,15 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     static var current: AppLanguage {
         guard let languages = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[key] as? [String],
               let first = languages.first else { return .system }
-        if first.hasPrefix("en") { return .english }
-        if first.hasPrefix("es") { return .spanish }
-        return .system
+        return allCases.first { $0 != .system && first.hasPrefix($0.rawValue) } ?? .system
+    }
+
+    /// Código de idioma de la web de Órbita (14 idiomas; por defecto inglés).
+    static var webCode: String {
+        let supported = ["es", "en", "ca", "de", "fr", "it", "gl", "pt", "nl", "pl", "ru", "tr", "ja", "zh"]
+        let first = Bundle.main.preferredLocalizations.first ?? "en"
+        let code = String(first.prefix(2)).lowercased()
+        return supported.contains(code) ? code : "en"
     }
 
     /// Guarda el idioma; se aplica al volver a abrir Órbita.

@@ -18,8 +18,7 @@ enum ProConfig {
     static let publicKey = "qFgkNekeWhcmFfgdzygSA4uUQxfmsJxqgAvGX+hSxF4="
 
     static var coffeeLink: String {
-        let language = Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? "es" : "en"
-        return "https://davidvazguijarro.es/proyectos/orbita/cafe.php?lang=" + language
+        "https://davidvazguijarro.es/proyectos/orbita/cafe.php?lang=" + AppLanguage.webCode
     }
     static func monthlySupportURL() -> URL? {
         link(coffeeLink + "&monthly=1#monthly")

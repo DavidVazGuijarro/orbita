@@ -335,7 +335,7 @@ enum HelpTopic: String, CaseIterable, Identifiable {
                     "Open settings with **⌘,** or from **Órbita › Settings**. Changes apply right away to every tab."
                 ]),
                 HelpSection(heading: "General", paragraphs: [], bullets: [
-                    "Interface language: Spanish, English or the same as the system (applied when Órbita restarts).",
+                    "Interface language: choose one or follow the system (applied when Órbita restarts).",
                     "Reopen the last folder and restore tabs at launch.",
                     "Reload files changed outside Órbita.",
                     "Show hidden files in the tree.",
