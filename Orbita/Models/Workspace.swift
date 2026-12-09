@@ -36,6 +36,8 @@ final class Workspace {
     var compareSession: CompareSession?
     /// Se incrementa para pedir que se abra la ventana de comparación.
     var compareRequest = 0
+    /// Se incrementa para abrir la ventana de licencia al tocar una función Pro bloqueada.
+    var licenseRequest = 0
     /// Archivo marcado en el árbol para compararlo con otro.
     var compareMark: URL?
     let terminal = TerminalSession()
@@ -139,6 +141,7 @@ final class Workspace {
         if splitDocumentID != nil {
             splitDocumentID = nil
         } else if let selectedDocument, selectedDocument.unsupportedReason == nil {
+            guard requirePro() else { return }
             splitDocumentID = selectedDocument.id
         } else {
             NSSound.beep()
@@ -168,7 +171,21 @@ final class Workspace {
     /// Las pestañas del proyecto anterior se guardan, sin cerrarlas, para cuando se vuelva a él.
     func openFolder(_ url: URL) {
         if let rootURL, Workspace.projectKey(rootURL) == Workspace.projectKey(url) { return }
-        parkCurrentProject()
+        if !OrbitaLicense.shared.unlocked, let rootURL {
+            // Free: un proyecto a la vez. La carpeta nueva sustituye a la actual.
+            guard confirmCloseAll() else { return }
+            let key = Workspace.projectKey(rootURL)
+            openProjects.removeAll { Workspace.projectKey($0) == key }
+            saveOpenProjects()
+            splitDocumentID = nil
+            documents.removeAll()
+            selectedDocumentID = nil
+            sidebarSelection = nil
+            compareMark = nil
+            search.clear()
+        } else {
+            parkCurrentProject()
+        }
         setRoot(url)
         restoreProjectTabs(url)
         persistSession()
@@ -251,6 +268,13 @@ final class Workspace {
         } else {
             persistSession()
         }
+    }
+
+    /// true si Pro está desbloqueado; si no, abre la ventana de licencia.
+    func requirePro() -> Bool {
+        if OrbitaLicense.shared.unlocked { return true }
+        licenseRequest += 1
+        return false
     }
 
     func closeCurrentProject() {

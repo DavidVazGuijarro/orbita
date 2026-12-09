@@ -67,6 +67,26 @@ final class OrbitaLicense {
         #endif
     }
 
+    /// Hay un destino configurado para «Invítame a un café».
+    var coffeeAvailable: Bool {
+        #if ORBITA_STORE
+        return true
+        #else
+        return ProConfig.link(ProConfig.coffeeLink) != nil
+        #endif
+    }
+
+    func buyCoffee() {
+        #if ORBITA_STORE
+        Task {
+            await load()
+            if let tip = products.first(where: { $0.id == ProConfig.coffee }) { await buy(tip) }
+        }
+        #else
+        if let url = ProConfig.link(ProConfig.coffeeLink) { NSWorkspace.shared.open(url) }
+        #endif
+    }
+
     #if ORBITA_DIRECT
     func activate(_ input: String) {
         let token = input.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -148,6 +168,7 @@ final class OrbitaLicense {
 struct LicenseView: View {
     private let license = OrbitaLicense.shared
     @State private var token = ""
+    @AppStorage(CoffeeReminder.enabledKey) private var coffeeReminder = true
     var body: some View {
         Form {
             Section {
@@ -198,6 +219,18 @@ struct LicenseView: View {
                 if !license.message.isEmpty { Text(license.message).textSelection(.enabled) }
             }
             .disabled(license.busy)
+            if !license.purchased {
+                Section {
+                    Toggle(String(localized: "Show the coffee reminder"), isOn: $coffeeReminder)
+                    Text(coffeeReminder
+                         ? String(localized: "Every few launches Órbita reminds you that you can buy me a coffee.")
+                         : String(localized: "Okay, I won’t insist. If you change your mind, it’s right here."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    Text(String(localized: "Buy me a coffee"))
+                }
+            }
             #if DEBUG
             Section {
                 Toggle(String(localized: "Simulate Órbita Free"), isOn: Binding(
@@ -206,6 +239,7 @@ struct LicenseView: View {
                 Text(String(localized: "Only in builds run from Xcode. Locks the Pro features so you can try the app as a Free user."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Button(String(localized: "Show the coffee reminder now")) { CoffeeReminder.show() }
             } header: {
                 Text(String(localized: "Testing"))
             }
@@ -218,20 +252,25 @@ struct LicenseView: View {
     }
 }
 
-/// Etiqueta «Pro» con candado junto a una función bloqueada. Abre la ventana de licencia.
+/// Etiqueta «Pro» con candado (solo dibujo).
+struct ProBadge: View {
+    var body: some View {
+        Label { Text(verbatim: "Pro") } icon: { Image(systemName: "lock.fill") }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(.quaternary))
+            .help(String(localized: "Requires Órbita Pro"))
+    }
+}
+
+/// Etiqueta «Pro» junto a una función bloqueada. Abre la ventana de licencia.
 struct ProHint: View {
     @Environment(\.openWindow) private var openWindow
     var body: some View {
-        Button { openWindow(id: "license") } label: {
-            Label { Text(verbatim: "Pro") } icon: { Image(systemName: "lock.fill") }
-                .font(.caption2.weight(.semibold))
-                .padding(.horizontal, 7)
-                .padding(.vertical, 2)
-                .background(Capsule().fill(.quaternary))
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
-        .help(String(localized: "Requires Órbita Pro"))
+        Button { openWindow(id: "license") } label: { ProBadge() }
+            .buttonStyle(.plain)
     }
 }
 

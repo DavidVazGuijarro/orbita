@@ -38,7 +38,9 @@ struct FileTreeView: View {
 
     var body: some View {
         if let root = workspace.rootNode {
-            let projects = workspace.openProjects.isEmpty ? [root.url] : workspace.openProjects
+            // En Free solo se ve el proyecto activo (varios proyectos es Pro).
+            let projects = workspace.openProjects.isEmpty || !OrbitaLicense.shared.unlocked
+                ? [root.url] : workspace.openProjects
             let activeKey = Workspace.projectKey(root.url)
             List(selection: $workspace.sidebarSelection) {
                 ForEach(projects, id: \.self) { url in
@@ -64,10 +66,13 @@ struct FileTreeView: View {
                     }
                 }
                 Button {
-                    workspace.openFolderPanel()
+                    if workspace.requirePro() { workspace.openFolderPanel() }
                 } label: {
-                    Label("Add Project…", systemImage: "plus")
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        Label("Add Project…", systemImage: "plus")
+                            .foregroundStyle(.secondary)
+                        if !OrbitaLicense.shared.unlocked { ProBadge() }
+                    }
                 }
                 .buttonStyle(.borderless)
                 .selectionDisabled()

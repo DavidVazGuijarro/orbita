@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppSettings.shared.applyAppearance()
         _ = OrbitaLicense.shared
+        CoffeeReminder.noteLaunch()
         // Si una herramienta (prettier, php…) termina antes de leer lo que le enviamos, que no cierre Órbita.
         signal(SIGPIPE, SIG_IGN)
         // Lee el PATH del usuario en segundo plano (git, php, node… de Homebrew).

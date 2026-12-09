@@ -78,6 +78,9 @@ struct ContentView: View {
         .onChange(of: workspace.compareRequest) { _, _ in
             openWindow(id: "compare")
         }
+        .onChange(of: workspace.licenseRequest) { _, _ in
+            openWindow(id: "license")
+        }
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(\.isFileURL)
             guard !files.isEmpty else { return false }

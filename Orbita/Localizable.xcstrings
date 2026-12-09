@@ -947,6 +947,17 @@
         }
       }
     },
+    "Buy Me a Coffee" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitarte a un café"
+          }
+        }
+      }
+    },
     "Buy Pro · One-time payment" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -954,6 +965,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comprar Pro · Pago único"
+          }
+        }
+      }
+    },
+    "Buy me a coffee" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invítame a un café"
           }
         }
       }
@@ -2080,6 +2102,17 @@
         }
       }
     },
+    "Don’t Show This Again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No volver a mostrar"
+          }
+        }
+      }
+    },
     "Double-click a cell to edit it · “NULL” stores a null" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2234,6 +2267,17 @@
         }
       }
     },
+    "Enjoying Órbita?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Te gusta Órbita?"
+          }
+        }
+      }
+    },
     "Enter a number between 1 and %lld." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2241,6 +2285,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe un número entre 1 y %lld."
+          }
+        }
+      }
+    },
+    "Every few launches Órbita reminds you that you can buy me a coffee." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada pocas aperturas, Órbita te recuerda que puedes invitarme a un café."
           }
         }
       }
@@ -3675,6 +3730,17 @@
         }
       }
     },
+    "Not Now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        }
+      }
+    },
     "Not installed · %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3693,6 +3759,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada que comparar"
+          }
+        }
+      }
+    },
+    "Okay, I won’t insist. If you change your mind, it’s right here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vale, no insistiré más. Si cambias de idea, está aquí."
           }
         }
       }
@@ -5101,6 +5178,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver a mostrar la bienvenida"
+          }
+        }
+      }
+    },
+    "Show the coffee reminder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el recordatorio del café"
+          }
+        }
+      }
+    },
+    "Show the coffee reminder now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el recordatorio del café ahora"
           }
         }
       }
@@ -6718,6 +6817,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Órbita es un editor de código nativo para macOS, ligero y rápido, pensado para trabajar con carpetas de proyecto: webs en PHP, JavaScript, HTML y CSS, scripts, apps en Swift o Kotlin y archivos de configuración."
+          }
+        }
+      }
+    },
+    "Órbita is free and I build it in my spare time. If it saves you time, you can buy me a coffee." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órbita es gratis y la hago en mis ratos libres. Si te ahorra tiempo, puedes invitarme a un café."
           }
         }
       }
