@@ -11,11 +11,11 @@ OUT="Orbita.dmg"
 
 # Si ya hay un volumen "Órbita" montado (p. ej. de una prueba anterior), macOS montaría el nuevo como "Órbita 2"
 # y Finder se confundiría de disco. Se expulsan antes.
-for v in "/Volumes/$VOL"*; do
-  [ -d "$v" ] || continue
+# (macOS guarda los nombres con otra normalización de Unicode, así que se busca con `mount` en vez de con un glob.)
+mount | sed -n 's|^.* on \(/Volumes/.*\) (.*$|\1|p' | grep -i 'rbita' | while IFS= read -r v; do
   echo "Expulsando $v"
-  hdiutil detach "$v" >/dev/null 2>&1 || hdiutil detach "$v" -force >/dev/null
-done
+  hdiutil detach "$v" >/dev/null 2>&1 || hdiutil detach "$v" -force >/dev/null 2>&1 || true
+done || true
 
 WORK="$(mktemp -d)"
 MOUNT=""
