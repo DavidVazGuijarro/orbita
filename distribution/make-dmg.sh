@@ -36,7 +36,9 @@ RW="$WORK/rw.dmg"
 hdiutil create -srcfolder "$SRC" -volname "$VOL" -fs HFS+ -format UDRW -ov "$RW" >/dev/null
 MOUNT="$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | grep -o '/Volumes/.*' | head -1)"
 echo "Montado en $MOUNT"
-[ "$MOUNT" = "/Volumes/$VOL" ] || { echo "El volumen no se montó como /Volumes/$VOL (se montó en $MOUNT). Expulsa los volúmenes Órbita y reintenta."; exit 1; }
+case "$MOUNT" in
+  *" "[0-9]) echo "El volumen se montó como $MOUNT (hay otro volumen Órbita montado). Expúlsalo y reintenta."; exit 1 ;;
+esac
 
 # Posición de los iconos y fondo (Finder pide permiso de automatización la primera vez).
 osascript <<OSA
