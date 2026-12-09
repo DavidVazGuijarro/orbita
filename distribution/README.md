@@ -1,6 +1,6 @@
 # Distribución de Órbita
 
-Órbita Free es útil para siempre y nunca muestra anuncios ni avisos automáticos de pago. Colaborador se desbloquea desde 3 € y Pro cuesta 10 €, ambos en un único pago. Una aportación de 2 € es una propina sencilla sin cambio de nivel.
+Órbita Free es útil para siempre y nunca muestra anuncios ni avisos automáticos de pago. Colaborador se desbloquea desde 3 € y Pro cuesta 10 €, ambos en un único pago.
 
 ## Modalidades
 
@@ -8,7 +8,7 @@ Usa como máximo una condición en `Swift Active Compilation Conditions`:
 
 - Sin condición comercial: compilación de desarrollo. Mantiene las herramientas Pro abiertas y usa Stripe en modo de prueba.
 - `ORBITA_DIRECT`: distribución directa. La compra Pro en `web/cafe.php` entrega una clave Ed25519 `ORB1` que se verifica sin conexión.
-- `ORBITA_STORE`: Mac App Store con StoreKit 2. Pro y los packs Colaborador son no consumibles; el café de 2 € es consumible.
+- `ORBITA_STORE`: Mac App Store con StoreKit 2. Pro y los packs Colaborador son no consumibles.
 
 Free incluye editor dividido, Git, terminal, SQLite, un proyecto y un perfil guardado. Colaborador amplía a tres proyectos y tres perfiles, añade cuatro temas exclusivos, creador de temas, transferencia de preferencias, subida al guardar e insignia. Pro incluye todo lo anterior sin límites de proyectos ni perfiles.
 
@@ -17,7 +17,6 @@ Free incluye editor dividido, Git, terminal, SQLite, un proyecto y un perfil gua
 Configura estos productos en App Store Connect y en el archivo StoreKit local:
 
 - `es.davidvazguijarro.orbita.pro`: no consumible, 10 €.
-- `es.davidvazguijarro.orbita.coffee2`: consumible de 2 €, sin privilegios.
 - `es.davidvazguijarro.orbita.supporter3`: no consumible de 3 €, desbloquea Colaborador.
 
 Prueba compra, cancelación, compra pendiente, restauración y revocación. Colaborador debe restaurar todas sus ventajas, pero nunca activar Pro. No debe aparecer ningún aviso promocional al arrancar.
@@ -49,7 +48,7 @@ Guarda y cifra la clave privada; nunca debe entrar en Git. Copia únicamente la 
 `cafe.php` usa metadatos separados:
 
 - `orbita=pro` y exactamente 10 €: produce una clave perpetua `ORB1`.
-- `orbita=coffee` con 2 €: muestra agradecimiento sin clave; desde 3 € produce una clave permanente `ORBS` para Colaborador. Nunca produce `ORB1` ni activa Pro.
+- `orbita=coffee` desde 3 € produce una clave permanente `ORBS` para Colaborador. Nunca produce `ORB1` ni activa Pro.
 
 La página valida modo, estado, importe, moneda, devolución y disputa; limita la creación de sesiones por IP y no expone rutas internas. Ejecuta:
 

@@ -7305,13 +7305,13 @@
         }
       }
     },
-    "From €3. A €2 coffee remains a simple optional tip and does not unlock a level." : {
+    "From €3, paid once." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde 3 €. Un café de 2 € sigue siendo una propina opcional sencilla y no desbloquea ningún nivel."
+            "value" : "Desde 3 €, en un único pago."
           }
         }
       }

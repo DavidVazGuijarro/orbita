@@ -3,7 +3,7 @@ declare(strict_types=1);
 // Cafés opcionales y licencia perpetua de Órbita Pro con Stripe Checkout.
 // Configuración privada FUERA de la raíz web: ../orbita-private.php
 
-const ORBITA_MIN_CENTS = 200;
+const ORBITA_MIN_CENTS = 300;
 const ORBITA_MAX_CENTS = 50000;
 const ORBITA_LIFE_CENTS = 1000;
 const ORBITA_PAGE = 'https://orbita.davidvazguijarro.es/cafe.php';
@@ -19,7 +19,7 @@ function orbitaStripePayment(array $session, bool $live, string $kind, ?int $exa
         && ($session['status'] ?? '') === 'complete'
         && ($session['payment_status'] ?? '') === 'paid'
         && ($session['currency'] ?? '') === 'eur'
-        && is_int($amount) && ($exactAmount === null ? $amount >= ORBITA_MIN_CENTS && $amount <= ORBITA_MAX_CENTS : $amount === $exactAmount)
+        && is_int($amount) && ($exactAmount === null ? $amount >= 200 /* incluye cafés anteriores */ && $amount <= ORBITA_MAX_CENTS : $amount === $exactAmount)
         && ($session['metadata']['orbita'] ?? '') === $kind
         && is_array($intent) && ($intent['status'] ?? '') === 'succeeded'
         && is_array($charge) && ($charge['paid'] ?? false) === true
@@ -38,7 +38,7 @@ function orbitaStripeLicense(array $session, string $secret, bool $live): ?strin
 /** A voluntary contribution of at least €3 unlocks the permanent cosmetic Supporter pack. */
 function orbitaStripeSupporter(array $session, string $secret, bool $live): ?string {
     if (!orbitaStripePayment($session, $live, 'coffee')
-        || (int)($session['amount_total'] ?? 0) < 300
+        || (int)($session['amount_total'] ?? 0) < ORBITA_MIN_CENTS
         || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
     $body = 'ORBS.'.hash('sha256', ($live ? 'stripe:' : 'stripe-test:').$session['id']);
     return $body.'.'.base64_encode(sodium_crypto_sign_detached($body, $secret));
@@ -118,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $plan = ($_POST['plan'] ?? '') === 'vida' ? 'pro' : 'coffee';
     $raw = trim(str_replace(',', '.', (string)($_POST['custom'] ?? '')));
     if ($raw === '') $raw = (string)($_POST['amount'] ?? '');
-    $cents = $plan === 'pro' ? ORBITA_LIFE_CENTS : (is_numeric($raw) ? (int)round((float)$raw * 100) : 0);
+    $cents = $plan === 'pro' ? ORBITA_LIFE_CENTS : (preg_match('/^[0-9]{1,3}(?:[.][0-9]{1,2})?$/D', $raw) ? (int)round((float)$raw * 100) : 0);
     if ($mode === null) {
         $error = 'Ahora mismo no se pueden aceptar pagos. Vuelve a intentarlo más tarde.';
     } elseif (!in_array($site, ['same-origin', 'none'], true)) {
@@ -127,12 +127,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(429);
         $error = 'Demasiados intentos. Espera unos minutos antes de volver a probar.';
     } elseif ($plan === 'coffee' && ($cents < ORBITA_MIN_CENTS || $cents > ORBITA_MAX_CENTS)) {
-        $error = 'El mínimo son 2 € y el máximo 500 €.';
+        $error = 'El mínimo son 3 € y el máximo 500 €.';
     } else {
         $name = $plan === 'pro' ? 'Órbita Pro · Licencia para siempre'
-            : ($cents >= 300 ? 'Órbita · Nivel Colaborador' : 'Órbita · Café voluntario');
+            : 'Órbita · Nivel Colaborador';
         $description = $plan === 'pro' ? 'Desbloquea Órbita Pro para siempre.'
-            : ($cents >= 300 ? 'Desbloquea el nivel Colaborador para siempre.' : 'Apoyo voluntario sin desbloqueo de nivel.');
+            : 'Desbloquea el nivel Colaborador para siempre.';
         $session = stripe($mode, 'POST', '/checkout/sessions', [
             'mode' => 'payment', 'locale' => 'auto',
             'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'eur', 'unit_amount' => $cents,
@@ -165,13 +165,39 @@ $test = $mode !== null && !$mode['live'];
 $h = fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 ?>
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apoya Órbita · Órbita Pro</title>
+<title>Licencias · Órbita</title>
 <style>
-*{box-sizing:border-box}body{font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;margin:0;color:#191732;background:#f5f4ff}main{max-width:560px;margin:6vh auto;padding:24px}h1{font-size:34px;line-height:1.15;margin:0 0 10px}p{margin:0 0 14px}.muted{color:#5d5a78}.noads{display:inline-flex;gap:8px;margin:6px 0 22px;padding:8px 14px;border-radius:999px;background:#e8e2ff;color:#3d2ca0}.test,.card{padding:18px;border-radius:16px;background:#fff;border:1px solid #e3e0f5;margin-top:12px}.test{background:#fff4d6;border-color:#f0d58a;color:#6b4e00}.amounts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.amounts input{position:absolute;opacity:0}.amounts label{padding:8px 16px;border-radius:999px;border:1px solid #cfc8f3;cursor:pointer}.amounts input:checked+label{background:#5d43dc;color:#fff}.field{font-size:15px;color:#5d5a78}input[type=text]{font:inherit;width:130px;padding:8px 12px;border:1px solid #cfc8f3;border-radius:10px;margin-left:8px}.pay{width:100%;margin-top:16px;padding:13px;border:0;border-radius:999px;background:#5d43dc;color:#fff;font:600 17px inherit;cursor:pointer}textarea{width:100%;padding:12px;font:15px ui-monospace,Menlo,monospace;border:1px solid #7366cc;border-radius:12px;resize:none}a{color:#513dd1}h2{font-size:20px;margin:0 0 10px}#vida:target{border-color:#5d43dc;box-shadow:0 0 0 3px #e8e2ff}#error{color:#b3261e}.checks{list-style:none;padding:0}.ok{color:#1b7a3a}.ko{color:#b3261e;font-weight:600}
+*{box-sizing:border-box}
+body{margin:0;color:#242138;background:radial-gradient(ellipse at top right,#e5e1fc,transparent 58%),#f7f7fb;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(100% - 32px,920px);margin:auto;padding:24px 0 42px}
+nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{padding-bottom:18px;border-bottom:1px solid #dcd9e8}
+a{color:#493aa8;text-underline-offset:.2em}
+.brand{font-weight:750;color:#211d36;text-decoration:none;font-size:21px}
+.brand::before{content:"";display:inline-block;width:18px;height:18px;border:4px solid #7153d8;border-radius:50%;vertical-align:-3px;margin-right:8px}
+header{margin:clamp(28px,6vw,64px) 0 24px}h1{font-size:clamp(32px,6vw,56px);line-height:1.04;letter-spacing:-.05em;margin:0 0 12px}
+h2{font-size:24px;margin:0}p{margin:8px 0 14px}.muted,small{color:#59566c}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card,.test{padding:clamp(20px,3vw,32px);border:1px solid #dcd9e8;border-radius:20px;background:#fff}
+form.card{display:flex;flex-direction:column;scroll-margin-top:16px}
+#vida{background:linear-gradient(145deg,#2c254c,#201b36);color:white}
+#vida .price small,#vida li{color:#e1dded}
+.price{font-size:38px;letter-spacing:-.04em;font-weight:700;margin:4px 0}
+.price small{font-size:14px;letter-spacing:normal;font-weight:500}
+ul{padding-left:20px;margin:12px 0 20px}li+li{margin-top:5px}
+fieldset{border:0;margin:0;padding:0}legend,.field{font-weight:600;font-size:14px}
+.amounts{display:flex;gap:8px;margin:6px 0 12px}.amounts input{position:absolute;opacity:0}
+.amounts label,input[type=text]{border:1px solid #bdb8d3;border-radius:9px;padding:7px 14px}
+.amounts label{cursor:pointer}.amounts input:checked+label{background:#e8e3ff;color:#35258a;border-color:#6852c6}.amounts input:focus-visible+label,:focus-visible{outline:3px solid #9975ef;outline-offset:3px}
+input[type=text]{font:inherit;width:85px;margin-left:6px}.pay{margin-top:auto;width:100%;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:650;cursor:pointer;background:#5140ae;color:white}
+#vida .pay{background:#e8e2ff;color:#302557}.pay:hover{filter:brightness(.94)}
+.test{padding:12px 18px;background:#fff7de;color:#624911;margin:12px 0}
+textarea{width:100%;padding:12px;border-radius:10px;font:14px/1.5 ui-monospace,monospace}
+footer{margin-top:22px}.checks{list-style:none;padding:0}.ok{color:#17643e}.ko,#error{color:#a12729}
+@media(max-width:640px){.plans{grid-template-columns:1fr}}
 </style></head><body><main>
-<h1>Elige tu nivel de Órbita.</h1>
-<p class="muted"><strong>Free</strong> seguirá siendo útil para siempre. <strong>Colaborador</strong> se desbloquea desde 3 € y <strong>Pro</strong> cuesta 10 €. Todo es un único pago: sin suscripciones, presión ni ventanas que interrumpan tu trabajo.</p>
-<div class="noads"><strong>Sin anuncios. Nunca.</strong></div>
+<nav aria-label="Navegación"><a class="brand" href="/">Órbita</a><a href="/#niveles">Comparar niveles</a></nav>
+<header><h1>Licencias de Órbita</h1><p class="muted">Free es gratis para siempre. Colaborador y Pro se activan con un único pago.</p></header>
 <?php if ($test): ?><div class="test"><strong>Modo de prueba: pagos ficticios.</strong> Usa <code>4242 4242 4242 4242</code>, una fecha futura y cualquier CVC.</div><?php endif; ?>
 
 <?php if ($shownKey !== null): ?>
@@ -193,20 +219,24 @@ $h = fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
     "'secret_test' contiene una clave privada válida" => $testSecret !== false && strlen($testSecret) === 64]; ?>
 <ul class="checks"><?php foreach ($checks as $label => $ok): ?><li class="<?= $ok ? 'ok' : 'ko' ?>"><?= $ok ? 'Bien' : 'Falla' ?> · <?= $h($label) ?></li><?php endforeach; ?></ul><?php endif; ?></div>
 <?php else: ?>
+<div class="plans">
+<form class="card" id="colaborador" method="post" action="<?= $h(ORBITA_PAGE) ?>">
+  <?php if ($test): ?><input type="hidden" name="prueba" value="1"><?php endif; ?>
+  <h2>Colaborador</h2><p class="price"><small>Desde</small> 3 €</p>
+  <ul><li>Hasta 3 proyectos y 3 perfiles de servidor</li><li>4 temas exclusivos, creador de temas e insignia</li><li>Transferencia de preferencias y subida al guardar</li></ul>
+  <fieldset><legend>Elige tu aportación</legend><div class="amounts"><?php foreach ([3,5] as $value): ?>
+    <input type="radio" name="amount" id="a<?= $value ?>" value="<?= $value ?>"<?= $value === 3 ? ' checked' : '' ?>><label for="a<?= $value ?>"><?= $value ?> €</label><?php endforeach; ?>
+  </div></fieldset><p><label class="field" for="custom">O escribe otro importe</label> <input id="custom" name="custom" type="text" inputmode="decimal" placeholder="3–500" autocomplete="off"> €</p>
+  <button class="pay" type="submit">Activar Colaborador</button>
+</form>
 <form class="card" id="vida" method="post" action="<?= $h(ORBITA_PAGE) ?>">
   <?php if ($test): ?><input type="hidden" name="prueba" value="1"><?php endif; ?><input type="hidden" name="plan" value="vida">
-  <h2>Órbita Pro · para siempre</h2><p class="muted">10 €. Un solo pago. Incluye todo Colaborador, proyectos y perfiles ilimitados, y las futuras herramientas profesionales.</p>
-  <button class="pay" type="submit">Comprar Órbita Pro · 10 €</button>
+  <h2>Órbita Pro</h2><p class="price">10 € <small>para siempre</small></p>
+  <ul><li>Todo lo que incluye Colaborador</li><li>Proyectos simultáneos ilimitados</li><li>Perfiles de servidor ilimitados</li><li>Acceso a las futuras herramientas profesionales</li></ul>
+  <button class="pay" type="submit">Comprar Pro · 10 €</button>
 </form>
-<form class="card" method="post" action="<?= $h(ORBITA_PAGE) ?>">
-  <?php if ($test): ?><input type="hidden" name="prueba" value="1"><?php endif; ?>
-  <h2>Colaborador · para siempre</h2><p class="muted">Desde 3 €. Incluye 3 proyectos, 3 perfiles, 4 temas exclusivos, creador de temas, preferencias transferibles, subida al guardar e insignia. Con 2 € es solo una propina y no desbloquea el nivel.</p>
-  <div class="amounts" role="radiogroup" aria-label="Importe"><?php foreach ([2,3,5] as $value): ?>
-    <input type="radio" name="amount" id="a<?= $value ?>" value="<?= $value ?>"<?= $value === 3 ? ' checked' : '' ?>><label for="a<?= $value ?>"><?= $value ?> €</label><?php endforeach; ?>
-  </div><label class="field" for="custom">Otro importe</label><input id="custom" name="custom" type="text" inputmode="decimal" placeholder="Ej. 4" autocomplete="off"> €
-  <button class="pay" type="submit">Desbloquear Colaborador</button>
-</form>
+</div>
 <?php endif; ?>
 <?php if ($error !== ''): ?><p id="error" role="alert"><?= $h($error) ?></p><?php endif; ?>
-<p class="muted" style="margin-top:22px"><a href="/">Volver a Órbita</a> · <a href="/privacidad.html">Privacidad</a></p>
+<footer><a href="/">Volver a Órbita</a><a href="/privacidad.html">Privacidad</a></footer>
 </main></body></html>

@@ -9,7 +9,7 @@ import StoreKit
 
 /// Free remains useful forever. Pro is a single lifetime purchase; coffees are optional tips.
 enum ProConfig {
-    static let coffees = ["es.davidvazguijarro.orbita.coffee2"]
+    static let legacyCoffees = ["es.davidvazguijarro.orbita.coffee2"]
     static let supporters = ["es.davidvazguijarro.orbita.supporter3"]
     static let lifetime = "es.davidvazguijarro.orbita.pro"
     static let lifetimePrice = 10
@@ -247,7 +247,7 @@ final class OrbitaLicense {
 
     private func accept(_ result: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let transaction) = result else { message = String(localized: "Could not verify the purchase."); return }
-        guard ProConfig.coffees.contains(transaction.productID) || ProConfig.supporters.contains(transaction.productID)
+        guard ProConfig.legacyCoffees.contains(transaction.productID) || ProConfig.supporters.contains(transaction.productID)
                 || transaction.productID == ProConfig.lifetime else { return }
         if transaction.productID == ProConfig.lifetime {
             await refresh()
@@ -266,8 +266,8 @@ final class OrbitaLicense {
         busy = true
         defer { busy = false }
         do {
-            products = try await Product.products(for: ProConfig.coffees + ProConfig.supporters + [ProConfig.lifetime])
-                .filter { $0.id == ProConfig.lifetime || $0.priceFormatStyle.currencyCode != "EUR" || $0.price >= 2 }
+            products = try await Product.products(for: ProConfig.supporters + [ProConfig.lifetime])
+                .filter { $0.id == ProConfig.lifetime || $0.priceFormatStyle.currencyCode != "EUR" || $0.price >= 3 }
                 .sorted { $0.price < $1.price }
             message = products.isEmpty ? String(localized: "Store unavailable.") : ""
         } catch { message = error.localizedDescription }
@@ -351,11 +351,11 @@ struct LicenseView: View {
 
             Section {
                 Text(String(localized: "Collaborator unlocks up to 3 simultaneous projects, 3 server profiles, 4 exclusive themes, the theme creator, preference transfer and upload on save forever.")).foregroundStyle(.secondary)
-                Text(String(localized: "From €3. A €2 coffee remains a simple optional tip and does not unlock a level."))
+                Text(String(localized: "From €3, paid once."))
                     .font(.caption).foregroundStyle(.secondary)
                 if license.isSupporter { SupporterBadge() }
                 #if ORBITA_STORE
-                ForEach(license.products.filter { ProConfig.coffees.contains($0.id) || ProConfig.supporters.contains($0.id) }, id: \.id) { product in
+                ForEach(license.products.filter { ProConfig.supporters.contains($0.id) }, id: \.id) { product in
                     Button { Task { await license.buy(product) } } label: { Label("\(product.displayName) · \(product.displayPrice)", systemImage: "cup.and.saucer") }
                 }
                 #else
