@@ -45,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UpdateChecker.checkInBackground()
         #if !ORBITA_STORE
         GiftNotice.checkInBackground()
+        ReviewReminder.checkInBackground()
         #endif
         // Si una herramienta (prettier, php…) termina antes de leer lo que le enviamos, que no cierre Órbita.
         signal(SIGPIPE, SIG_IGN)

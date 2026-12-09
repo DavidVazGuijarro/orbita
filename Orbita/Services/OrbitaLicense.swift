@@ -257,6 +257,9 @@ final class OrbitaLicense {
         } else if let email = ProConfig.giftEmail(token) {
             UserDefaults.standard.set(token, forKey: giftKey)
             giftedTo = email
+            #if !ORBITA_STORE
+            ReviewReminder.noteActivation()
+            #endif
             message = String(localized: "Órbita Pro activated on this Mac. Thank you for testing!")
         } else if ProConfig.subscriptionID(token) != nil {
             UserDefaults.standard.set(token, forKey: subscriptionKey)
@@ -488,6 +491,12 @@ struct LicenseView: View {
         #else
         .task { giftLeft = await ProConfig.giftCampaignLeft() }
         .sheet(isPresented: $showReview) { GiftReviewSheet() }
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: ReviewReminder.openKey) {
+                UserDefaults.standard.removeObject(forKey: ReviewReminder.openKey)
+                showReview = true
+            }
+        }
         #endif
     }
 }

@@ -81,7 +81,7 @@ struct GiftCampaignCard: View {
                 if busy { ProgressView().controlSize(.small) }
             }
             if !error.isEmpty { Text(error).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
-            Text(String(localized: "We only use your email and this Mac's device code to generate your licence and send it to you."))
+            Text(String(localized: "We keep your email and this Mac's device code to generate your licence, help you recover it and ask you once for a review by email, 7 days after you redeem it. We never publish your email."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Link(String(localized: "Redeem my free licence"), destination: url).font(.caption)
         }

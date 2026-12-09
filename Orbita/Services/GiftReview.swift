@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 #if !ORBITA_STORE
 /// Reseña de quien ha recibido una licencia gratuita. Va ligada al canje (clave de licencia y, por tanto, correo y Mac).
@@ -54,6 +55,55 @@ enum GiftReviewAPI {
         request.timeoutInterval = 20
         guard let (data, _) = try? await URLSession.shared.data(for: request) else { return nil }
         return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    }
+}
+
+/// Pide la reseña a quien usa una licencia gratuita: a los 5 días de activarla y, si dice «Más tarde», una segunda vez 7 días después.
+/// No pregunta si ya envió la reseña ni si pulsó «No volver a preguntar». También se pide por correo una sola vez (lo hace el servidor).
+@MainActor
+enum ReviewReminder {
+    static let openKey = "orbita.review.open"
+    private static let sinceKey = "orbita.gift.since", askedKey = "orbita.review.asked", lastKey = "orbita.review.lastAsk", stopKey = "orbita.review.stop"
+
+    /// Se llama al activar una licencia de regalo: fija el día desde el que se cuentan los 5 días.
+    static func noteActivation() {
+        let d = UserDefaults.standard
+        if d.object(forKey: sinceKey) == nil { d.set(Date().timeIntervalSince1970, forKey: sinceKey) }
+    }
+
+    static func checkInBackground() {
+        let license = OrbitaLicense.shared
+        let d = UserDefaults.standard
+        guard license.giftedTo != nil, let token = license.giftToken, !d.bool(forKey: stopKey) else { return }
+        let now = Date().timeIntervalSince1970
+        guard d.object(forKey: sinceKey) != nil else { d.set(now, forKey: sinceKey); return }
+        let asked = d.integer(forKey: askedKey)
+        guard now - d.double(forKey: sinceKey) >= 5 * 86_400, asked < 2,
+              asked == 0 || now - d.double(forKey: lastKey) >= 7 * 86_400 else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(12))
+            // Sin conexión no se pregunta; si ya envió la reseña, no se vuelve a pedir.
+            let (loaded, _) = await GiftReviewAPI.load(license: token)
+            guard let loaded else { return }
+            if loaded.rating > 0 { d.set(true, forKey: stopKey); return }
+            d.set(asked + 1, forKey: askedKey)
+            d.set(Date().timeIntervalSince1970, forKey: lastKey)
+            let alert = NSAlert()
+            alert.messageText = String(localized: "How is Órbita working for you?")
+            alert.informativeText = String(localized: "Tell us in a short review. It only takes a minute.")
+            alert.addButton(withTitle: String(localized: "Write a review"))
+            alert.addButton(withTitle: String(localized: "Later"))
+            alert.addButton(withTitle: String(localized: "Don't ask again"))
+            NSApp.activate(ignoringOtherApps: true)
+            switch alert.runModal() {
+            case .alertFirstButtonReturn:
+                d.set(true, forKey: openKey)
+                Workspace.shared.licenseRequest += 1
+            case .alertThirdButtonReturn:
+                d.set(true, forKey: stopKey)
+            default: break
+            }
+        }
     }
 }
 
