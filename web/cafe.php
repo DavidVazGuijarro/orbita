@@ -1,14 +1,19 @@
 <?php
 declare(strict_types=1);
-// Órbita Pro: «invítame a un café» con Stripe Checkout. La voluntad, desde 2 €.
+// Órbita Pro con Stripe Checkout. Un café (la voluntad, desde 2 €): Pro durante un mes.
+// La licencia (10 €), o un café de 10 € o más: Pro para siempre.
 // Configuración privada (claves de Stripe y de firma) FUERA de la raíz web: ../orbita-private.php
 // Modo prueba (pagos ficticios): cafe.php?prueba=1, o siempre mientras no haya claves live.
 
 const ORBITA_MIN_CENTS = 200;
 const ORBITA_MAX_CENTS = 50000;
+const ORBITA_LIFE_CENTS = 1000;
 const ORBITA_PAGE = 'https://orbita.davidvazguijarro.es/cafe.php';
 
-/** Clave de Órbita Pro si la sesión de Checkout es de Órbita, está cobrada, en euros, llega al mínimo y no se ha devuelto. */
+/**
+ * Clave de Órbita Pro si la sesión de Checkout es de Órbita, está cobrada, en euros, llega al mínimo y no se ha devuelto.
+ * Desde 10 €: ORB1.<hash>.<firma>, para siempre. Por debajo: ORBM.<hash>.<caduca>.<firma>, un mes desde el pago.
+ */
 function orbitaStripeLicense(array $session, string $secret, bool $live): ?string {
     $id = $session['id'] ?? '';
     $intent = $session['payment_intent'] ?? null;
@@ -20,6 +25,7 @@ function orbitaStripeLicense(array $session, string $secret, bool $live): ?strin
         || ($session['payment_status'] ?? '') !== 'paid'
         || ($session['currency'] ?? '') !== 'eur'
         || (int)($session['amount_total'] ?? 0) < ORBITA_MIN_CENTS
+        || !is_int($session['created'] ?? null) || $session['created'] <= 0
         // Solo sesiones creadas por esta página, no otras ventas de la misma cuenta de Stripe.
         || ($session['metadata']['orbita'] ?? '') !== 'pro'
         || !is_array($intent) || ($intent['status'] ?? '') !== 'succeeded'
@@ -28,13 +34,20 @@ function orbitaStripeLicense(array $session, string $secret, bool $live): ?strin
         || ($charge['refunded'] ?? true) !== false || (int)($charge['amount_refunded'] ?? 1) !== 0
         || ($charge['disputed'] ?? true) !== false
         || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
-    $body = 'ORB1.'.hash('sha256', ($live ? 'stripe:' : 'stripe-test:').$id);
+    $hash = hash('sha256', ($live ? 'stripe:' : 'stripe-test:').$id);
+    if ((int)$session['amount_total'] >= ORBITA_LIFE_CENTS) {
+        $body = 'ORB1.'.$hash;
+    } else {
+        $until = (new DateTimeImmutable('@'.$session['created']))->modify('+1 month')->getTimestamp();
+        $body = 'ORBM.'.$hash.'.'.$until;
+    }
     return $body.'.'.base64_encode(sodium_crypto_sign_detached($body, $secret));
 }
 
 if (PHP_SAPI === 'cli') return;
 
 ini_set('display_errors', '0');
+date_default_timezone_set('Europe/Madrid');
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 header('X-Robots-Tag: noindex, nofollow');
@@ -84,23 +97,26 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $raw = trim(str_replace(',', '.', (string)($_POST['custom'] ?? '')));
     if ($raw === '') $raw = (string)($_POST['amount'] ?? '');
+    if (($_POST['plan'] ?? '') === 'vida') $raw = (string)(ORBITA_LIFE_CENTS / 100);
     $cents = is_numeric($raw) ? (int)round((float)$raw * 100) : 0;
     if ($mode === null) {
         $error = 'Ahora mismo no se pueden aceptar cafés. Vuelve a intentarlo más tarde.';
     } elseif ($cents < ORBITA_MIN_CENTS || $cents > ORBITA_MAX_CENTS) {
         $error = 'El mínimo son 2 € (y el máximo 500 €).';
     } else {
+        $life = $cents >= ORBITA_LIFE_CENTS;
+        $name = $life ? 'Órbita Pro · Licencia para siempre' : 'Órbita Pro · Un café';
         $session = stripe($mode, 'POST', '/checkout/sessions', [
             'mode' => 'payment',
             'locale' => 'auto',
             'line_items' => [[
                 'quantity' => 1,
                 'price_data' => ['currency' => 'eur', 'unit_amount' => $cents,
-                    'product_data' => ['name' => 'Órbita Pro · Un café',
-                        'description' => 'Órbita Pro para siempre. Sin anuncios, nunca.']],
+                    'product_data' => ['name' => $name,
+                        'description' => ($life ? 'Órbita Pro para siempre.' : 'Órbita Pro durante un mes.').' Sin anuncios, nunca.']],
             ]],
             'metadata' => ['orbita' => 'pro'],
-            'payment_intent_data' => ['metadata' => ['orbita' => 'pro'], 'description' => 'Órbita Pro · Un café'],
+            'payment_intent_data' => ['metadata' => ['orbita' => 'pro'], 'description' => $name],
             'success_url' => ORBITA_PAGE.'?session={CHECKOUT_SESSION_ID}',
             'cancel_url' => ORBITA_PAGE.($mode['live'] ? '' : '?prueba=1'),
         ]);
@@ -122,6 +138,9 @@ if ($sessionId !== '' && $mode !== null) {
 }
 
 $test = $mode !== null && !$mode['live'];
+// Qué da la clave mostrada: null (para siempre) o la fecha en que acaba el mes.
+$shownUntil = null;
+if ($shownKey !== null && str_starts_with($shownKey, 'ORBM.')) $shownUntil = (int)explode('.', $shownKey)[2];
 $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 header('Content-Type: text/html; charset=utf-8');
 ?>
@@ -145,11 +164,12 @@ main{max-width:560px;margin:8vh auto;padding:24px}h1{font-size:34px;line-height:
 .pay:hover{background:#4d35c4}.methods{text-align:center;font-size:14px;margin:10px 0 0}
 #error{color:#b3261e;margin-top:12px}
 textarea{width:100%;padding:12px;font:15px ui-monospace,Menlo,monospace;border:1px solid #7366cc;border-radius:12px;resize:none}
-a{color:#513dd1}
+a{color:#513dd1}h2{font-size:20px;margin:0 0 10px}h2 .muted{font-weight:400}
+#vida:target{border-color:#5d43dc;box-shadow:0 0 0 3px #e8e2ff}
 </style></head>
 <body><main>
 <h1>Invítame a un café.</h1>
-<p class="muted">Órbita es gratis y la hago en mis ratos libres. Con un café, la voluntad desde 2&nbsp;€, tienes <strong>Órbita Pro para siempre</strong>: varios proyectos a la vez, editor dividido, temas propios, perfiles de servidor, subida al guardar y preferencias compartidas.</p>
+<p class="muted">Órbita es gratis y la hago en mis ratos libres. Con un café, la voluntad desde 2&nbsp;€, tienes <strong>Órbita Pro durante un mes</strong>; con la licencia de 10&nbsp;€, <strong>para siempre</strong>. Pro es: varios proyectos a la vez, editor dividido, temas propios, perfiles de servidor, subida al guardar y preferencias compartidas.</p>
 <div class="noads"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><span><strong>Sin anuncios. Nunca.</strong></span></div>
 
 <?php if ($test): ?>
@@ -158,7 +178,7 @@ a{color:#513dd1}
 <?php endif; ?>
 
 <?php if ($shownKey !== null): ?>
-<div class="card"><p><strong>¡Gracias por el café!</strong> Esta es tu clave de Órbita Pro:</p>
+<div class="card"><p><strong>¡Gracias por el café!</strong> Esta es tu clave de Órbita Pro <?= $shownUntil === null ? '<strong>para siempre</strong>' : 'hasta el <strong>'.$h(date('j/n/Y', $shownUntil)).'</strong>' ?>:</p>
 <textarea rows="5" readonly aria-label="Clave de Órbita Pro" onclick="this.select()"><?= $h($shownKey) ?></textarea>
 <p class="muted" style="margin-top:12px">Cópiala en <strong>Órbita → Ajustes → Licencia</strong> y pulsa Activar licencia. Guarda la dirección de esta página para recuperarla si reinstalas. No la compartas.</p></div>
 <?php elseif ($mode === null): ?>
@@ -166,15 +186,24 @@ a{color:#513dd1}
 <?php else: ?>
 <form class="card" method="post" action="<?= $h(ORBITA_PAGE) ?>">
   <?php if ($test): ?><input type="hidden" name="prueba" value="1"><?php endif; ?>
+  <h2>Un café <span class="muted">· Pro durante un mes</span></h2>
   <span class="field">¿Cuánto quieres poner?</span>
   <div class="amounts" role="radiogroup" aria-label="Importe">
-    <?php foreach ([2, 3, 5, 10] as $v): ?>
+    <?php foreach ([2, 3, 5] as $v): ?>
     <input type="radio" name="amount" id="a<?= $v ?>" value="<?= $v ?>"<?= $v === 3 ? ' checked' : '' ?>><label for="a<?= $v ?>"><?= $v ?> €</label>
     <?php endforeach; ?>
   </div>
   <label class="field" for="custom">Otro importe</label><input id="custom" name="custom" type="text" inputmode="decimal" placeholder="Ej. 4" autocomplete="off"> €
+  <p class="field" style="margin:8px 0 0">Si pones 10&nbsp;€ o más, Pro es para siempre.</p>
   <button class="pay" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg>Invitar al café</button>
   <p class="methods muted">Pago seguro con Stripe: tarjeta, Apple Pay, Google Pay y más.</p>
+</form>
+<form class="card" id="vida" method="post" action="<?= $h(ORBITA_PAGE) ?>">
+  <?php if ($test): ?><input type="hidden" name="prueba" value="1"><?php endif; ?>
+  <input type="hidden" name="plan" value="vida">
+  <h2>Licencia <span class="muted">· Pro para siempre</span></h2>
+  <p class="muted">Un solo pago de 10&nbsp;€. Sin suscripciones ni renovaciones.</p>
+  <button class="pay" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.7-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.3 6-4zm0 0c2 2.7 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.3-6 4z"/></svg>Comprar la licencia · 10&nbsp;€</button>
 </form>
 <script>
 // Al escribir otro importe se desmarcan los botones, y al elegir un botón se vacía el campo.

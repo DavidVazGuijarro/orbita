@@ -130,7 +130,7 @@ private struct CoffeeView: View {
             Text("Enjoying Órbita?")
                 .font(.title2.bold())
                 .padding(.top, 14)
-            Text("Órbita is free and I build it in my spare time. Buy me a coffee, whatever you like from €2, and you’ll get Órbita Pro forever.")
+            Text("Órbita is free and I build it in my spare time. A coffee, whatever you like from €2, gives you Órbita Pro for a month. The €10 license, forever.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

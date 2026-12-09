@@ -573,6 +573,17 @@
         }
       }
     },
+    "A coffee, whatever you like from €2, gives you Pro for a month. The €10 license gives you Pro forever." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un café, la voluntad desde 2 €, te da Pro durante un mes. La licencia de 10 €, para siempre."
+          }
+        }
+      }
+    },
     "A dot on a tab means it has unsaved changes. Save with **⌘S**, or every tab at once with **⌥⌘S**. If you close a tab or the app with pending changes, Órbita asks first." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -991,13 +1002,13 @@
         }
       }
     },
-    "Buy me a coffee, whatever you like from €2, and Pro is yours forever." : {
+    "Buy the Lifetime License (€10)" : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invítame a un café, la voluntad desde 2 €, y Pro es tuyo para siempre."
+            "value" : "Comprar la licencia para siempre (10 €)"
           }
         }
       }
@@ -5699,6 +5710,17 @@
         }
       }
     },
+    "Thanks for the coffee! Órbita Pro until %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Gracias por el café! Órbita Pro hasta el %@."
+          }
+        }
+      }
+    },
     "The **Compare** window shows both versions side by side: additions in green, removals in red and modified lines in orange, with the exact part that changed highlighted." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5992,6 +6014,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se puede mostrar esta imagen"
+          }
+        }
+      }
+    },
+    "This key has expired." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta clave ha caducado."
           }
         }
       }
@@ -6667,6 +6700,17 @@
         }
       }
     },
+    "You already have Órbita Pro forever." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes Órbita Pro para siempre."
+          }
+        }
+      }
+    },
     "You can now type “orbita .” in Terminal to open the current folder, or “orbita file.php” to open a file." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6707,6 +6751,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si no los guardas, se perderán."
+          }
+        }
+      }
+    },
+    "Your month of Órbita Pro ended on %@. Thanks for the coffee!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu mes de Órbita Pro terminó el %@. ¡Gracias por el café!"
           }
         }
       }
@@ -6843,13 +6898,13 @@
         }
       }
     },
-    "Órbita is free and I build it in my spare time. Buy me a coffee, whatever you like from €2, and you’ll get Órbita Pro forever." : {
+    "Órbita is free and I build it in my spare time. A coffee, whatever you like from €2, gives you Órbita Pro for a month. The €10 license, forever." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Órbita es gratis y la hago en mis ratos libres. Invítame a un café, la voluntad desde 2 €, y tendrás Órbita Pro para siempre."
+            "value" : "Órbita es gratis y la hago en mis ratos libres. Un café, la voluntad desde 2 €, te da Órbita Pro durante un mes. La licencia de 10 €, para siempre."
           }
         }
       }

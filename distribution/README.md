@@ -1,6 +1,6 @@
 # Distribución de Órbita
 
-Órbita nunca tendrá anuncios. Órbita Pro se consigue invitando a un café: la voluntad, desde 2 €, una sola vez. Fuera de la App Store se paga con Stripe en web/cafe.php.
+Órbita nunca tendrá anuncios. Órbita Pro se consigue de dos formas: un café (la voluntad, desde 2 €) da Pro durante un mes desde el pago; la licencia (10 €, un solo pago), o un café de 10 € o más, da Pro para siempre. Fuera de la App Store se paga con Stripe en web/cafe.php.
 
 La configuración normal de Xcode abre la edición de lanzamiento, con las herramientas Pro disponibles sin coste. No inicia sesiones de compra, no pide tarjeta y no convierte el uso en una suscripción. El menú Órbita y Ajustes → Licencia son los puntos de acceso. Una compra no interrumpe el editor al abrir, guardar o cerrar un documento.
 
@@ -17,8 +17,8 @@ No vendas las dos ediciones como intercambiables. Restaurar compras solo recuper
 ## Probar StoreKit
 
 1. En Xcode crea una configuración StoreKit local y selecciónala en el esquema de Run. Añade los dos productos indicados abajo. Compila con ORBITA_STORE.
-2. Crea tres cafés como compras no consumibles: es.davidvazguijarro.orbita.coffee2, coffee3 y coffee5 (2,00 €, 3,00 € y 5,00 €, con España como país de precio base para que nunca baje de 2 €; la app oculta cualquier café en euros por debajo de 2 €). Cualquiera de ellos desbloquea Órbita Pro para siempre y se recupera con Restaurar compras. El panel muestra los precios que devuelve Apple.
-3. Comprueba cancelar, compra pendiente, invitar a un café, restaurar tras reinstalar y reembolsar. Tras un reembolso Pro se bloquea, salvo que quede otro café válido. Con Pro desaparece todo lo relacionado con el café y la app se llama Órbita Pro. Verifica que la interfaz no muestra alertas promocionales al arrancar.
+2. Crea tres cafés como suscripciones no renovables de un mes: es.davidvazguijarro.orbita.coffee2, coffee3 y coffee5 (2,00 €, 3,00 € y 5,00 €, con España como país de precio base para que nunca baje de 2 €; la app oculta cualquier café en euros por debajo de 2 €). Cada uno da Pro durante un mes desde la compra. Crea además la licencia es.davidvazguijarro.orbita.pro como compra no consumible de 10,00 €: Pro para siempre. Todo se recupera con Restaurar compras. El panel muestra los precios que devuelve Apple.
+3. Comprueba cancelar, compra pendiente, invitar a un café, comprar la licencia, restaurar tras reinstalar y reembolsar. Tras un reembolso se quita lo de esa compra; Pro sigue si queda otra vigente. Pasado el mes de un café, Pro se bloquea sola y vuelven los recordatorios. Con Pro desaparece todo lo relacionado con el café y la app se llama Órbita Pro. Verifica que la interfaz no muestra alertas promocionales al arrancar.
 4. Antes de vender, registra los mismos productos en App Store Connect y prueba en sandbox. Falta preparar firma, capacidades, privacidad, App Sandbox y revisión de las funciones de terminal y herramientas externas. Esta configuración por sí sola no acredita una aprobación.
 
 ## Distribución directa con Stripe (OVH)
@@ -56,7 +56,7 @@ return [
 
 ### Cómo funciona
 
-La página pide un importe libre (mínimo 2 €, sugerido 3 €) y crea una sesión de Stripe Checkout; el cobro se hace en la página de Stripe, sin JavaScript de terceros en la tuya. Al volver (cafe.php?session=cs_…) comprueba con la API que la sesión es de Órbita (metadata orbita=pro), está pagada, en euros, desde 2 € y sin devolución ni disputa, y entonces firma la clave. Esa misma dirección vuelve a mostrar la clave mientras el pago no se devuelva, así que es confidencial: configura el servidor para no registrar la cadena de consulta de cafe.php. Si alguien la pierde, busca su pago en Stripe (Pagos → sesión de Checkout, cs_…) y envíale cafe.php?session=ID. No hay correos automáticos, límite de dispositivos ni anulación de una clave ya activada; para eso hará falta un servidor de activaciones.
+La página ofrece un café de importe libre (mínimo 2 €, sugerido 3 €) y la licencia de 10 € (cafe.php#vida, que es lo que abre el botón de la licencia en la app), y crea una sesión de Stripe Checkout; el cobro se hace en la página de Stripe, sin JavaScript de terceros en la tuya. Al volver (cafe.php?session=cs_…) comprueba con la API que la sesión es de Órbita (metadata orbita=pro), está pagada, en euros, desde 2 € y sin devolución ni disputa, y entonces firma la clave: desde 10 € una clave para siempre (ORB1), y por debajo una clave de un mes desde el pago (ORBM, con la fecha de fin firmada; la app la comprueba sin conexión y deja de dar Pro al acabar). Una clave de un mes nunca sustituye a una para siempre. Esa misma dirección vuelve a mostrar la clave mientras el pago no se devuelva, así que es confidencial: configura el servidor para no registrar la cadena de consulta de cafe.php. Si alguien la pierde, busca su pago en Stripe (Pagos → sesión de Checkout, cs_…) y envíale cafe.php?session=ID. No hay correos automáticos, límite de dispositivos ni anulación de una clave ya activada; para eso hará falta un servidor de activaciones.
 
 ## Probar herramientas
 

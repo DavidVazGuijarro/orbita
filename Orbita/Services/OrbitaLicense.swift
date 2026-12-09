@@ -8,17 +8,22 @@ import StoreKit
 #error("Choose one distribution channel")
 #endif
 
-/// Órbita Pro se consigue invitando a un café (la voluntad, desde 2 €). Órbita nunca tendrá anuncios.
+/// Órbita Pro: un café (la voluntad, desde 2 €) da Pro durante un mes; la licencia de 10 € (o un café de 10 € o más), para siempre.
+/// Órbita nunca tendrá anuncios.
 /// Fuera de la App Store se paga con Stripe en la web (cafe.php), que entrega una clave firmada.
 /// Las versiones de prueba (sin ORBITA_DIRECT ni ORBITA_STORE) usan el modo de prueba de Stripe: pagos ficticios
 /// y claves firmadas con la clave de prueba, que la versión definitiva (ORBITA_DIRECT) no acepta.
 enum ProConfig {
-    /// Cafés de la Mac App Store, no consumibles: cualquiera de ellos desbloquea Pro para siempre.
+    /// Cafés de la Mac App Store, suscripciones no renovables de un mes: cada uno da Pro durante un mes desde la compra.
     static let coffees = [
         "es.davidvazguijarro.orbita.coffee2",
         "es.davidvazguijarro.orbita.coffee3",
         "es.davidvazguijarro.orbita.coffee5"
     ]
+    /// Licencia de la Mac App Store, no consumible (10 €): Pro para siempre.
+    static let lifetime = "es.davidvazguijarro.orbita.pro"
+    /// Precio de la licencia para siempre, en euros (en la web, un café de este importe o más también lo es).
+    static let lifetimePrice = 10
     // Only the PUBLIC Ed25519 key belongs in this file.
     static let publicKey = ""
     /// Clave pública de PRUEBA: solo vale para cafés ficticios del modo de prueba de Stripe.
@@ -31,32 +36,57 @@ enum ProConfig {
     static let coffeeLink = "https://orbita.davidvazguijarro.es/cafe.php?prueba=1"
     static let testMode = true
     #endif
+    /// La misma página, directa a la licencia para siempre.
+    static var lifetimeLink: String { coffeeLink + "#vida" }
     static func link(_ value: String) -> URL? {
         guard let url = URL(string: value), url.scheme == "https",
               url.host == "orbita.davidvazguijarro.es", !url.path.isEmpty else { return nil }
         return url
     }
     static var hasPublicKey: Bool { Data(base64Encoded: publicKey)?.count == 32 }
-    /// Clave válida para esta versión: la definitiva solo acepta claves reales; las de prueba, ambas.
-    static func accepted(_ token: String) -> Bool {
-        valid(token) || (testMode && valid(token, key: testPublicKey))
+    /// Hasta cuándo da Pro una clave válida para esta versión (la definitiva solo acepta claves reales; las de prueba, ambas).
+    static func accepted(_ token: String) -> Date? {
+        expiry(token) ?? (testMode ? expiry(token, key: testPublicKey) : nil)
     }
-    static func valid(_ token: String, key: String = publicKey) -> Bool {
+    static func valid(_ token: String, key: String = publicKey) -> Bool { expiry(token, key: key) != nil }
+    /// nil si la clave no es válida. ORB1.<hash>.<firma>: para siempre (Date.distantFuture).
+    /// ORBM.<hash>.<caduca, segundos Unix>.<firma>: un café, Pro durante un mes. Ya caducada sigue siendo válida (fecha pasada).
+    static func expiry(_ token: String, key: String = publicKey) -> Date? {
         let fields = token.components(separatedBy: ".")
-        guard fields.count == 3, fields[0] == "ORB1", fields[1].count == 64,
+        let lifetime = fields.count == 3 && fields[0] == "ORB1"
+        let month = fields.count == 4 && fields[0] == "ORBM"
+        guard lifetime || month, fields[1].count == 64,
               fields[1].allSatisfy({ $0.isHexDigit }),
               let bytes = Data(base64Encoded: key),
               let verifier = try? Curve25519.Signing.PublicKey(rawRepresentation: bytes),
-              let signature = Data(base64Encoded: fields[2]) else { return false }
-        return verifier.isValidSignature(signature, for: Data("ORB1.\(fields[1])".utf8))
+              let signature = Data(base64Encoded: fields[fields.count - 1]) else { return nil }
+        var until = Date.distantFuture
+        if month {
+            guard fields[2].count <= 12, fields[2].allSatisfy({ $0.isASCII && $0.isNumber }),
+                  let seconds = Int(fields[2]), seconds > 0 else { return nil }
+            until = Date(timeIntervalSince1970: TimeInterval(seconds))
+        }
+        let signed = fields.dropLast().joined(separator: ".")
+        return verifier.isValidSignature(signature, for: Data(signed.utf8)) ? until : nil
     }
 }
 
 @MainActor @Observable
 final class OrbitaLicense {
     static let shared = OrbitaLicense()
-    /// Ha invitado a un café (compra o clave válida).
-    private(set) var purchased = false
+    /// Hasta cuándo tiene Pro (Date.distantFuture: para siempre). nil si nunca ha invitado a un café.
+    private(set) var proUntil: Date? {
+        didSet { scheduleExpiry() }
+    }
+    /// Cambia al acabar el mes de Pro para que la interfaz se actualice sola.
+    private var expiryTick = 0
+    @ObservationIgnored private var expiryTask: Task<Void, Never>?
+    /// Tiene Pro ahora mismo (un café vigente o la licencia para siempre).
+    var purchased: Bool {
+        _ = expiryTick
+        return (proUntil ?? .distantPast) > Date()
+    }
+    var lifetime: Bool { proUntil == .distantFuture }
     private(set) var products: [Product] = []
     private(set) var busy = false
     var message = ""
@@ -103,7 +133,8 @@ final class OrbitaLicense {
 
     private init() {
         #if !ORBITA_STORE
-        purchased = ProConfig.accepted(UserDefaults.standard.string(forKey: key) ?? "")
+        proUntil = ProConfig.accepted(UserDefaults.standard.string(forKey: key) ?? "")
+        scheduleExpiry()
         #else
         Task {
             for await result in StoreKit.Transaction.updates {
@@ -112,6 +143,19 @@ final class OrbitaLicense {
         }
         Task { await refresh() }
         #endif
+    }
+
+    private func scheduleExpiry() {
+        expiryTask?.cancel()
+        guard let until = proUntil, until != .distantFuture, until > Date() else { return }
+        expiryTask = Task { [weak self] in
+            // Como mucho un día por vuelta (Task.sleep no admite esperas muy largas con seguridad).
+            let wait = min(until.timeIntervalSinceNow + 1, 86_400)
+            try? await Task.sleep(nanoseconds: UInt64(max(wait, 1) * 1_000_000_000))
+            guard !Task.isCancelled, let self else { return }
+            self.expiryTick += 1
+            self.scheduleExpiry()
+        }
     }
 
     /// Hay una forma configurada de invitar a un café.
@@ -123,9 +167,9 @@ final class OrbitaLicense {
         #endif
     }
 
-    func buyCoffee() {
+    func buyCoffee(lifetime: Bool = false) {
         #if !ORBITA_STORE
-        if let url = ProConfig.link(ProConfig.coffeeLink) {
+        if let url = ProConfig.link(lifetime ? ProConfig.lifetimeLink : ProConfig.coffeeLink) {
             NSWorkspace.shared.open(url)
         }
         #endif
@@ -136,24 +180,40 @@ final class OrbitaLicense {
     #if !ORBITA_STORE
     func activate(_ input: String) {
         let token = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard ProConfig.accepted(token) else {
+        guard let until = ProConfig.accepted(token) else {
             message = String(localized: "Check your license key.")
             return
         }
+        guard until > Date() else {
+            message = String(localized: "This key has expired.")
+            return
+        }
+        // Nunca se cambia una licencia mejor por una peor (p. ej., un café de un mes sobre la licencia para siempre).
+        if let current = proUntil, current >= until {
+            message = lifetime ? String(localized: "You already have Órbita Pro forever.") : ""
+            return
+        }
         UserDefaults.standard.set(token, forKey: key)
-        purchased = true
+        proUntil = until
         message = ""
     }
     #endif
 
     #if ORBITA_STORE
+    /// La licencia da Pro para siempre; cada café, un mes desde la compra. Se queda la fecha más lejana.
     private func refresh() async {
-        var active = false
-        for await entry in StoreKit.Transaction.currentEntitlements {
-            if case .verified(let transaction) = entry, ProConfig.coffees.contains(transaction.productID),
-               transaction.revocationDate == nil { active = true }
+        var until: Date?
+        for await entry in StoreKit.Transaction.all {
+            guard case .verified(let transaction) = entry, transaction.revocationDate == nil else { continue }
+            var end: Date?
+            if transaction.productID == ProConfig.lifetime {
+                end = .distantFuture
+            } else if ProConfig.coffees.contains(transaction.productID) {
+                end = Calendar.current.date(byAdding: .month, value: 1, to: transaction.purchaseDate)
+            }
+            if let end, end > (until ?? .distantPast) { until = end }
         }
-        purchased = active
+        proUntil = until
     }
 
     private func accept(_ result: VerificationResult<StoreKit.Transaction>) async {
@@ -161,13 +221,9 @@ final class OrbitaLicense {
             message = String(localized: "Could not verify the purchase.")
             return
         }
-        guard ProConfig.coffees.contains(transaction.productID) else { return }
-        if transaction.revocationDate == nil {
-            purchased = true
-        } else {
-            // Reembolsado: solo sigue siendo Pro si le queda otro café válido.
-            await refresh()
-        }
+        guard ProConfig.coffees.contains(transaction.productID) || transaction.productID == ProConfig.lifetime else { return }
+        // Compra o reembolso: se recalcula con todo el historial (un reembolso solo quita lo de esa compra).
+        await refresh()
         await transaction.finish()
     }
 
@@ -177,7 +233,7 @@ final class OrbitaLicense {
         defer { busy = false }
         do {
             // Nunca un café por debajo de 2 € (si un precio en euros se configura mal en App Store Connect, no se ofrece).
-            products = try await Product.products(for: ProConfig.coffees)
+            products = try await Product.products(for: ProConfig.coffees + [ProConfig.lifetime])
                 .filter { $0.priceFormatStyle.currencyCode != "EUR" || $0.price >= 2 }
                 .sorted { $0.price < $1.price }
             message = products.isEmpty ? String(localized: "Store unavailable.") : ""
@@ -185,7 +241,7 @@ final class OrbitaLicense {
     }
 
     func buy(_ product: Product) async {
-        guard !busy, !purchased else { return }
+        guard !busy, !lifetime else { return }
         busy = true
         defer { busy = false }
         message = ""
@@ -206,7 +262,7 @@ final class OrbitaLicense {
         do {
             try await AppStore.sync()
             await refresh()
-            message = purchased ? String(localized: "Purchase restored.") :
+            message = proUntil != nil ? String(localized: "Purchase restored.") :
                 String(localized: "No previous coffee found.")
         } catch { message = error.localizedDescription }
     }
@@ -234,11 +290,19 @@ struct LicenseView: View {
 
             Section {
                 Text(String(localized: "Several projects at once, split editor, custom themes, reusable server profiles, upload on save and shared preferences."))
-                if license.isPro {
+                if license.lifetime {
                     Label(String(localized: "Thanks for the coffee! Órbita Pro is yours forever."), systemImage: "heart.fill")
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(String(localized: "Buy me a coffee, whatever you like from €2, and Pro is yours forever."))
+                    if let until = license.proUntil {
+                        let date = until.formatted(date: .long, time: .omitted)
+                        Label(license.purchased
+                              ? String(localized: "Thanks for the coffee! Órbita Pro until \(date).")
+                              : String(localized: "Your month of Órbita Pro ended on \(date). Thanks for the coffee!"),
+                              systemImage: license.purchased ? "heart.fill" : "heart")
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(String(localized: "A coffee, whatever you like from €2, gives you Pro for a month. The €10 license gives you Pro forever."))
                         .foregroundStyle(.secondary)
                     #if ORBITA_STORE
                     ForEach(license.products, id: \.id) { product in
@@ -260,6 +324,11 @@ struct LicenseView: View {
                     if let url = ProConfig.link(ProConfig.coffeeLink) {
                         Link(destination: url) {
                             Label(String(localized: "Buy Me a Coffee (from €2)"), systemImage: "cup.and.saucer")
+                        }
+                    }
+                    if let url = ProConfig.link(ProConfig.lifetimeLink) {
+                        Link(destination: url) {
+                            Label(String(localized: "Buy the Lifetime License (€10)"), systemImage: "infinity")
                         }
                     }
                     if ProConfig.testMode {
