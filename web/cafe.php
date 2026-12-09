@@ -53,8 +53,12 @@ header('Referrer-Policy: no-referrer');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Frame-Options: DENY');
 
-$configPath = dirname(rtrim($_SERVER['DOCUMENT_ROOT'], '/')).'/orbita-private.php';
-$c = is_readable($configPath) ? require $configPath : [];
+// En la carpeta padre de la de cafe.php (o de DOCUMENT_ROOT, que en algunos hostings no es la ruta real).
+$configPath = null;
+foreach ([dirname(__DIR__), dirname(rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/'))] as $dir) {
+    if ($dir !== '' && is_readable($dir.'/orbita-private.php')) { $configPath = $dir.'/orbita-private.php'; break; }
+}
+$c = $configPath !== null ? require $configPath : [];
 if (!is_array($c)) $c = [];
 
 /** Claves de un modo (live o prueba), solo si están completas y son del modo correcto. */
@@ -164,6 +168,7 @@ main{max-width:560px;margin:8vh auto;padding:24px}h1{font-size:34px;line-height:
 .pay:hover{background:#4d35c4}.methods{text-align:center;font-size:14px;margin:10px 0 0}
 #error{color:#b3261e;margin-top:12px}
 textarea{width:100%;padding:12px;font:15px ui-monospace,Menlo,monospace;border:1px solid #7366cc;border-radius:12px;resize:none}
+.checks{list-style:none;padding:0;margin:12px 0;font-size:15px}.checks li{padding:4px 0}.ok{color:#1b7a3a}.ko{color:#b3261e;font-weight:600}
 a{color:#513dd1}h2{font-size:20px;margin:0 0 10px}h2 .muted{font-weight:400}
 #vida:target{border-color:#5d43dc;box-shadow:0 0 0 3px #e8e2ff}
 </style></head>
@@ -182,7 +187,21 @@ a{color:#513dd1}h2{font-size:20px;margin:0 0 10px}h2 .muted{font-weight:400}
 <textarea rows="5" readonly aria-label="Clave de Órbita Pro" onclick="this.select()"><?= $h($shownKey) ?></textarea>
 <p class="muted" style="margin-top:12px">Cópiala en <strong>Órbita → Ajustes → Licencia</strong> y pulsa Activar licencia. Guarda la dirección de esta página para recuperarla si reinstalas. No la compartas.</p></div>
 <?php elseif ($mode === null): ?>
-<div class="card"><p>Ahora mismo no se pueden aceptar cafés. Vuelve a intentarlo más tarde.</p></div>
+<div class="card"><p>Ahora mismo no se pueden aceptar cafés. Vuelve a intentarlo más tarde.</p>
+<?php if ($wantsTest):
+    // Solo en modo prueba: qué falla, sin mostrar ninguna clave.
+    $testSecret = base64_decode((string)($c['secret_test'] ?? ''), true);
+    $checks = [
+        'Extensión curl de PHP' => extension_loaded('curl'),
+        'Extensión sodium de PHP' => extension_loaded('sodium'),
+        'orbita-private.php encontrado (en '.dirname(__DIR__).')' => $configPath !== null,
+        'orbita-private.php devuelve un array' => $configPath !== null && $c !== [],
+        "'stripe_test' empieza por sk_test_ (o rk_test_)" => (bool)preg_match('/^[sr]k_test_[A-Za-z0-9]{10,}$/D', (string)($c['stripe_test'] ?? '')),
+        "'secret_test' es la clave privada de prueba (base64 de 64 bytes)" => $testSecret !== false && strlen($testSecret) === 64,
+    ]; ?>
+<ul class="checks"><?php foreach ($checks as $label => $ok): ?><li class="<?= $ok ? 'ok' : 'ko' ?>"><?= $ok ? 'Bien' : 'Falla' ?> · <?= $h($label) ?></li><?php endforeach; ?></ul>
+<p class="muted" style="font-size:14px">Esta lista solo aparece en modo prueba y no muestra ninguna clave.</p>
+<?php endif; ?></div>
 <?php else: ?>
 <form class="card" method="post" action="<?= $h(ORBITA_PAGE) ?>">
   <?php if ($test): ?><input type="hidden" name="prueba" value="1"><?php endif; ?>
