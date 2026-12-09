@@ -129,27 +129,13 @@ final class OrbitaLicense {
     private let leaseKey = "orbita.direct.lease.v1"
     private var lastLeaseCheck = Date.distantPast
 
-    var simulateFree = UserDefaults.standard.bool(forKey: "orbita.debug.simulateFree") {
-        didSet { UserDefaults.standard.set(simulateFree, forKey: "orbita.debug.simulateFree"); if simulateFree { simulatePro = false } }
-    }
-    var simulatePro = UserDefaults.standard.bool(forKey: "orbita.debug.simulatePro") {
-        didSet { UserDefaults.standard.set(simulatePro, forKey: "orbita.debug.simulatePro"); if simulatePro { simulateFree = false } }
-    }
-
     var isPro: Bool {
-        #if DEBUG
-        if simulatePro { return true }
-        if simulateFree { return false }
-        #endif
         return purchased || leased || giftedTo != nil
     }
 
     var isSupporter: Bool { supporter && !isPro }
 
     var tier: Tier {
-        #if DEBUG
-        if simulateFree { return .free }
-        #endif
         if isPro { return .pro }
         if supporter { return .supporter }
         return .free
@@ -157,9 +143,6 @@ final class OrbitaLicense {
 
     /// The supporter theme is included with Pro and in development builds.
     var supporterUnlocked: Bool {
-        #if DEBUG
-        if simulateFree { return false }
-        #endif
         if tier != .free { return true }
         #if ORBITA_STORE || ORBITA_DIRECT
         return false
@@ -169,9 +152,6 @@ final class OrbitaLicense {
     }
 
     var projectLimit: Int {
-        #if DEBUG
-        if simulateFree { return 1 }
-        #endif
         switch tier {
         case .free:
             #if ORBITA_STORE || ORBITA_DIRECT
@@ -185,9 +165,6 @@ final class OrbitaLicense {
     }
 
     var serverProfileLimit: Int {
-        #if DEBUG
-        if simulateFree { return 1 }
-        #endif
         #if !ORBITA_STORE && !ORBITA_DIRECT
         return .max
         #else
@@ -229,9 +206,6 @@ final class OrbitaLicense {
     /// Unbranded development builds keep all features available for testing.
     var unlocked: Bool {
         if isPro { return true }
-        #if DEBUG
-        if simulateFree { return false }
-        #endif
         #if ORBITA_STORE || ORBITA_DIRECT
         return false
         #else
@@ -436,7 +410,7 @@ struct LicenseView: View {
             Section {
                 Text(String(localized: "Local history, project tasks, unlimited projects and profiles, snippets and project templates."))
                 if license.isPro {
-                    if license.purchased || license.simulatePro {
+                    if license.purchased {
                         Label(String(localized: "Órbita Pro is yours forever."), systemImage: "infinity").foregroundStyle(.secondary)
                     } else if let email = license.giftedTo {
                         Label(String(localized: "Órbita Pro gifted to \(email). Thank you for testing!"), systemImage: "gift").foregroundStyle(.secondary)
@@ -506,13 +480,6 @@ struct LicenseView: View {
                     #endif
                 } header: { Text(String(localized: "Collaborator")) }
             }
-            #if DEBUG
-            Section {
-                Toggle(String(localized: "Simulate Órbita Free"), isOn: Binding(get: { license.simulateFree }, set: { license.simulateFree = $0 }))
-                Toggle(String(localized: "Simulate Órbita Pro"), isOn: Binding(get: { license.simulatePro }, set: { license.simulatePro = $0 }))
-                Text(String(localized: "Only in builds run from Xcode. Lets you test the Free and Pro experiences.")).font(.caption).foregroundStyle(.secondary)
-            } header: { Text(String(localized: "Testing")) }
-            #endif
         }
         .formStyle(.grouped)
         #if ORBITA_STORE

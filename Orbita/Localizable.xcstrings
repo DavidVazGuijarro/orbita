@@ -5289,28 +5289,6 @@
         }
       }
     },
-    "Simulate Órbita Free" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simular Órbita Free"
-          }
-        }
-      }
-    },
-    "Simulate Órbita Pro" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simular Órbita Pro"
-          }
-        }
-      }
-    },
     "Size" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5670,17 +5648,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probar conexión"
-          }
-        }
-      }
-    },
-    "Testing" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pruebas"
           }
         }
       }
@@ -7122,17 +7089,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apoya Órbita"
-          }
-        }
-      }
-    },
-    "Only in builds run from Xcode. Lets you test the Free and Pro experiences." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo en compilaciones ejecutadas desde Xcode. Permite probar las experiencias Free y Pro."
           }
         }
       }
