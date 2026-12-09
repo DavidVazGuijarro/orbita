@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 const ORBITA_MIN_CENTS = 300;
 const ORBITA_MAX_CENTS = 50000;
-const ORBITA_LIFE_CENTS = 1000;
+const ORBITA_LIFE_CENTS = 1500;
 const ORBITA_PAGE = 'https://orbita.davidvazguijarro.es/cafe.php';
 
 function orbitaStripePayment(array $session, bool $live, string $kind, ?int $exactAmount = null): bool {
@@ -27,21 +27,35 @@ function orbitaStripePayment(array $session, bool $live, string $kind, ?int $exa
         && ($charge['disputed'] ?? true) === false;
 }
 
-/** A license is emitted only for the fixed €10 Pro checkout, never for a tip. */
-function orbitaStripeLicense(array $session, string $secret, bool $live): ?string {
-    if (!orbitaStripePayment($session, $live, 'pro', ORBITA_LIFE_CENTS)
-        || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
-    $body = 'ORB1.'.hash('sha256', ($live ? 'stripe:' : 'stripe-test:').$session['id']);
+function signedLicense(array $session, string $secret, bool $live, string $prefix): ?string {
+    if (strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
+    $body = $prefix.'.'.hash('sha256', ($live ? 'stripe:' : 'stripe-test:').$session['id']);
     return $body.'.'.base64_encode(sodium_crypto_sign_detached($body, $secret));
 }
 
-/** A voluntary contribution of at least €3 unlocks the permanent cosmetic Supporter pack. */
+function orbitaStripeLicense(array $session, string $secret, bool $live): ?string {
+    if (!orbitaStripePayment($session, $live, 'pro', ORBITA_LIFE_CENTS)
+        && !orbitaStripePayment($session, $live, 'pro', 1000)
+        && !orbitaStripePayment($session, $live, 'plus-upgrade', 700)) return null;
+    return signedLicense($session, $secret, $live, 'ORB1');
+}
+
+function plusLicense(array $session, string $secret, bool $live): ?string {
+    return orbitaStripePayment($session, $live, 'plus', 800) ? signedLicense($session, $secret, $live, 'ORBP') : null;
+}
+
+function validPlus(string $token, string $secret): bool {
+    if (!preg_match('/^(ORBP[.][0-9a-f]{64})[.]([A-Za-z0-9+\/=]{88})$/D', trim($token), $m)) return false;
+    $sig = base64_decode($m[2], true);
+    return is_string($sig) && strlen($sig) === 64
+        && sodium_crypto_sign_verify_detached($sig, $m[1], sodium_crypto_sign_publickey_from_secretkey($secret));
+}
+
 function orbitaStripeSupporter(array $session, string $secret, bool $live): ?string {
-    if (!orbitaStripePayment($session, $live, 'coffee')
-        || (int)($session['amount_total'] ?? 0) < ORBITA_MIN_CENTS
-        || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) return null;
-    $body = 'ORBS.'.hash('sha256', ($live ? 'stripe:' : 'stripe-test:').$session['id']);
-    return $body.'.'.base64_encode(sodium_crypto_sign_detached($body, $secret));
+    $coffee = orbitaStripePayment($session, $live, 'coffee') && $session['amount_total'] >= 300;
+    $monthly = in_array($session['amount_total'] ?? null, [300,500], true)
+        && ($session['mode'] ?? '') === 'subscription' && orbitaStripePayment($session, $live, 'monthly');
+    return $coffee || $monthly ? signedLicense($session, $secret, $live, 'ORBS') : null;
 }
 
 if (PHP_SAPI === 'cli') return;
@@ -112,60 +126,92 @@ function checkoutRateLimited(): bool {
     return $limited;
 }
 
+$en = ($_GET['lang'] ?? $_POST['lang'] ?? '') === 'en';
+$t = fn(string $es, string $english): string => $en ? $english : $es;
+$lang = $en ? 'en' : 'es';
+$base = ORBITA_PAGE.'?lang='.$lang;
+$portal = (string)($c[$wantsTest ? 'portal_test' : 'portal_live'] ?? '');
+$monthlyEnabled = (bool)preg_match('~^https://billing[.]stripe[.]com/p/login/[A-Za-z0-9_]+$~D', $portal);
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $site = (string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin');
-    $plan = ($_POST['plan'] ?? '') === 'vida' ? 'pro' : 'coffee';
+    $plan = $_POST['plan'] ?? 'coffee';
+    if ($plan === 'vida') $plan = 'pro';
     $raw = trim(str_replace(',', '.', (string)($_POST['custom'] ?? '')));
     if ($raw === '') $raw = (string)($_POST['amount'] ?? '');
-    $cents = $plan === 'pro' ? ORBITA_LIFE_CENTS : (preg_match('/^[0-9]{1,3}(?:[.][0-9]{1,2})?$/D', $raw) ? (int)round((float)$raw * 100) : 0);
+    $cents = match ($plan) {
+        'pro' => ORBITA_LIFE_CENTS, 'plus' => 800, 'plus-upgrade' => 700,
+        default => preg_match('/^[0-9]{1,3}(?:[.][0-9]{1,2})?$/D', $raw) ? (int)round((float)$raw * 100) : 0
+    };
     if ($mode === null) {
-        $error = 'Ahora mismo no se pueden aceptar pagos. Vuelve a intentarlo más tarde.';
+        $error = $t('Ahora mismo no se pueden aceptar pagos. Vuelve a intentarlo más tarde.', 'Payments are unavailable. Try again later.');
     } elseif (!in_array($site, ['same-origin', 'none'], true)) {
-        $error = 'Solicitud no válida. Vuelve a cargar la página.';
+        $error = $t('Solicitud no válida. Vuelve a cargar la página.', 'Invalid request. Reload the page.');
     } elseif (checkoutRateLimited()) {
         http_response_code(429);
-        $error = 'Demasiados intentos. Espera unos minutos antes de volver a probar.';
+        $error = $t('Demasiados intentos. Espera unos minutos antes de volver a probar.', 'Too many attempts. Try again in a few minutes.');
     } elseif ($plan === 'coffee' && ($cents < ORBITA_MIN_CENTS || $cents > ORBITA_MAX_CENTS)) {
-        $error = 'El mínimo son 3 € y el máximo 500 €.';
+        $error = $t('El mínimo son 3 € y el máximo 500 €.', 'Choose an amount between €3 and €500.');
+    } elseif (!in_array($plan, ['pro','plus','coffee','plus-upgrade','monthly'], true)) {
+        $error = $t('Nivel desconocido.', 'Unknown plan.');
+    } elseif ($plan === 'monthly' && (!$monthlyEnabled || !in_array($cents, [300,500], true))) {
+        $error = $t('Aportación mensual no disponible.', 'Monthly support is unavailable.');
+    } elseif ($plan === 'plus-upgrade' && !validPlus((string)($_POST['license'] ?? ''), $mode['secret'])) {
+        $error = $t('Introduce una licencia Plus válida.', 'Enter a valid Plus license.');
+    } elseif ($plan === 'coffee' && $cents >= 800 && empty($_POST['support_only'])) {
+        $error = $t('Por este importe puedes elegir Plus (8 €) o Pro (15 €). Para aportar como Colaborador, confirma la casilla del formulario.', 'You can choose Plus (€8) or Pro (€15). To contribute as a Supporter instead, confirm the checkbox.');
     } else {
-        $name = $plan === 'pro' ? 'Órbita Pro · Licencia para siempre'
-            : 'Órbita · Nivel Colaborador';
-        $description = $plan === 'pro' ? 'Desbloquea Órbita Pro para siempre.'
-            : 'Desbloquea el nivel Colaborador para siempre.';
-        $session = stripe($mode, 'POST', '/checkout/sessions', [
-            'mode' => 'payment', 'locale' => 'auto',
-            'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'eur', 'unit_amount' => $cents,
-                'product_data' => ['name' => $name, 'description' => $description]]]],
+        $monthly = $plan === 'monthly';
+        $name = match ($plan) {
+            'pro', 'plus-upgrade' => 'Órbita Pro', 'plus' => 'Órbita Plus',
+            'monthly' => $t('Apoyo mensual a Órbita','Monthly support for Órbita'),
+            default => $t('Órbita Colaborador','Órbita Supporter')
+        };
+        $price = ['currency' => 'eur', 'unit_amount' => $cents, 'product_data' => ['name' => $name]];
+        if ($monthly) $price['recurring'] = ['interval' => 'month'];
+        $params = [
+            'mode' => $monthly ? 'subscription' : 'payment', 'locale' => $lang,
+            'line_items' => [['quantity' => 1, 'price_data' => $price]],
             'metadata' => ['orbita' => $plan],
-            'payment_intent_data' => ['metadata' => ['orbita' => $plan], 'description' => $name],
-            'success_url' => ORBITA_PAGE.'?session={CHECKOUT_SESSION_ID}',
-            'cancel_url' => ORBITA_PAGE.($mode['live'] ? '' : '?prueba=1'),
-        ]);
+            'success_url' => $base.'&session={CHECKOUT_SESSION_ID}',
+            'cancel_url' => $base.($mode['live'] ? '' : '&prueba=1'),
+        ];
+        $params[$monthly ? 'subscription_data' : 'payment_intent_data'] = ['metadata' => ['orbita' => $plan]];
+        $session = stripe($mode, 'POST', '/checkout/sessions', $params);
         $url = $session['url'] ?? '';
         if (is_string($url) && str_starts_with($url, 'https://checkout.stripe.com/')) { header('Location: '.$url, true, 303); exit; }
-        $error = 'Stripe no responde. Prueba de nuevo en un momento; no se te ha cobrado nada.';
+        $error = $t('Stripe no responde. Prueba de nuevo en un momento; no se te ha cobrado nada.', 'Stripe is unavailable. Try again in a moment.');
     }
 }
 
+$plusKey = null;
 $shownKey = null;
 $supporterKey = null;
 $coffeePaid = false;
 if ($sessionId !== '' && $mode !== null) {
     $session = stripe($mode, 'GET', '/checkout/sessions/'.$sessionId, ['expand' => ['payment_intent.latest_charge']]);
     if (is_array($session)) {
+        if (($session['metadata']['orbita'] ?? '') === 'monthly' && is_string($session['invoice'] ?? null)
+            && preg_match('/^in_[A-Za-z0-9]+$/D', $session['invoice'])) {
+            $invoice = stripe($mode, 'GET', '/invoices/'.$session['invoice'], ['expand' => ['payment_intent.latest_charge']]);
+            if (($invoice['billing_reason'] ?? '') === 'subscription_create' && ($invoice['paid'] ?? false)
+                && ($invoice['subscription'] ?? null) === ($session['subscription'] ?? '')
+                && ($invoice['amount_paid'] ?? null) === ($session['amount_total'] ?? 0)) {
+                $session['payment_intent'] = $invoice['payment_intent'];
+            }
+        }
+        $plusKey = plusLicense($session, $mode['secret'], $mode['live']);
         $shownKey = orbitaStripeLicense($session, $mode['secret'], $mode['live']);
         $coffeePaid = orbitaStripePayment($session, $mode['live'], 'coffee');
         $supporterKey = orbitaStripeSupporter($session, $mode['secret'], $mode['live']);
     }
-    if ($shownKey === null && !$coffeePaid) $error = 'Este pago no está completado o se ha devuelto. Si acabas de pagar, recarga la página en unos segundos.';
+    if ($shownKey === null && $plusKey === null && $supporterKey === null && !$coffeePaid) $error = $t('Este pago no está completado o se ha devuelto. Si acabas de pagar, recarga la página en unos segundos.', 'Payment could not be verified. If you have just paid, reload in a few seconds.');
 }
 
 $test = $mode !== null && !$mode['live'];
 $h = fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 ?>
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Licencias · Órbita</title>
+<!doctype html><html lang="<?= $lang ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= $t('Licencias','Licenses') ?> · Órbita</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#242138;background:radial-gradient(ellipse at top right,#e5e1fc,transparent 58%),#f7f7fb;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
@@ -195,48 +241,26 @@ input[type=text]{font:inherit;width:85px;margin-left:6px}.pay{margin-top:auto;wi
 textarea{width:100%;padding:12px;border-radius:10px;font:14px/1.5 ui-monospace,monospace}
 footer{margin-top:22px}.checks{list-style:none;padding:0}.ok{color:#17643e}.ko,#error{color:#a12729}
 @media(max-width:640px){.plans{grid-template-columns:1fr}}
-</style></head><body><main>
-<nav aria-label="Navegación"><a class="brand" href="/">Órbita</a><a href="/#niveles">Comparar niveles</a></nav>
-<header><h1>Licencias de Órbita</h1><p class="muted">Free es gratis para siempre. Colaborador y Pro se activan con un único pago.</p></header>
-<?php if ($test): ?><div class="test"><strong>Modo de prueba: pagos ficticios.</strong> Usa <code>4242 4242 4242 4242</code>, una fecha futura y cualquier CVC.</div><?php endif; ?>
-
-<?php if ($shownKey !== null): ?>
-<div class="card"><p><strong>Órbita Pro ya es tuyo para siempre.</strong> Copia esta clave:</p>
-<textarea rows="5" readonly aria-label="Clave de Órbita Pro"><?= $h($shownKey) ?></textarea>
-<p class="muted">Pégala en <strong>Órbita → Ajustes → Licencia</strong>. Guarda esta dirección por si reinstalas y no compartas la clave.</p></div>
-<?php elseif ($supporterKey !== null): ?>
-<div class="card"><p><strong>¡Muchísimas gracias! Ya eres Colaborador.</strong> Copia esta clave para desbloquear hasta 3 proyectos, 3 perfiles de servidor, 4 temas exclusivos, el creador de temas, la transferencia de preferencias y la subida al guardar:</p>
-<textarea rows="5" readonly aria-label="Clave de Colaborador de Órbita"><?= $h($supporterKey) ?></textarea>
-<p class="muted">Pégala en <strong>Órbita → Ajustes → Licencia</strong>. Esta clave no activa Pro, pero tu privilegio de Colaborador no caduca.</p></div>
-<?php elseif ($coffeePaid): ?>
-<div class="card"><p><strong>¡Muchísimas gracias por el café!</strong></p><p class="muted">Tu apoyo ayuda a mantener Órbita.</p></div>
-<?php elseif ($mode === null): ?>
-<div class="card"><p>Ahora mismo no se pueden aceptar pagos. Vuelve a intentarlo más tarde.</p>
-<?php if ($wantsTest): $testSecret = base64_decode((string)($c['secret_test'] ?? ''), true); $checks = [
-    'Extensión curl de PHP' => extension_loaded('curl'), 'Extensión sodium de PHP' => extension_loaded('sodium'),
-    'Configuración privada encontrada fuera de la raíz pública' => $configPath !== null,
-    "'stripe_test' tiene formato de clave de prueba" => (bool)preg_match('/^[sr]k_test_[A-Za-z0-9]{10,}$/D', (string)($c['stripe_test'] ?? '')),
-    "'secret_test' contiene una clave privada válida" => $testSecret !== false && strlen($testSecret) === 64]; ?>
-<ul class="checks"><?php foreach ($checks as $label => $ok): ?><li class="<?= $ok ? 'ok' : 'ko' ?>"><?= $ok ? 'Bien' : 'Falla' ?> · <?= $h($label) ?></li><?php endforeach; ?></ul><?php endif; ?></div>
-<?php else: ?>
+</style>
+</head><body><main>
+<nav><a class="brand" href="<?= $en ? '/en/' : '/' ?>">Órbita</a><a href="?<?= $h(http_build_query(array_merge(array_intersect_key($_GET,array_flip(['session','prueba'])),['lang'=>$en?'es':'en']))) ?>"><?= $en ? 'Español' : 'English' ?></a></nav>
+<header><h1><?= $t('Licencias de Órbita','Órbita licenses') ?></h1><p><?= $t('Un pago por licencia. Free es gratis para siempre.','Pay once for a license. Free stays free.') ?></p></header>
+<?php if ($test): ?><p class="test"><?= $t('Modo de prueba. Usa 4242 4242 4242 4242, una fecha futura y cualquier CVC.', 'Test mode. Use 4242 4242 4242 4242, a future expiry and any CVC.') ?></p><?php endif; ?>
+<?php if ($error): ?><p role="alert" id="error"><?= $h($error) ?></p><?php endif; ?>
+<?php if ($shownKey || $plusKey || $supporterKey): ?>
+<section class="card"><h2><?= $shownKey ? 'Órbita Pro' : ($plusKey ? 'Órbita Plus' : $t('Colaborador','Supporter')) ?></h2><p><?= $t('Guarda tu clave y pégala en Órbita → Ajustes → Licencia.', 'Save your key and paste it into Órbita → Settings → License.') ?></p><textarea readonly rows="4" aria-label="License"><?= $h($shownKey ?? $plusKey ?? $supporterKey) ?></textarea></section>
+<?php elseif ($coffeePaid): ?><p><?= $t('Gracias por tu apoyo.','Thank you for supporting Órbita.') ?></p>
+<?php elseif (!$mode): ?><section class="card"><?= $t('Los pagos no están disponibles.','Payments are unavailable.') ?>
+<?php if ($wantsTest): ?><ul><?php foreach (['PHP curl'=>extension_loaded('curl'),'PHP sodium'=>extension_loaded('sodium'),'orbita-private.php'=>$configPath !== null,'stripe_test'=>preg_match('/^[sr]k_test_[A-Za-z0-9]{10,}$/D',(string)($c['stripe_test']??'')),'secret_test'=>strlen((string)base64_decode((string)($c['secret_test']??''),true))===64] as $label=>$ok): ?><li><?= $ok?'✓':'×' ?> <?= $h($label) ?></li><?php endforeach; ?></ul><?php endif; ?></section>
+<?php else: $action = $h($base.($test ? '&prueba=1' : '')); ?>
 <div class="plans">
-<form class="card" id="colaborador" method="post" action="<?= $h(ORBITA_PAGE) ?>">
-  <?php if ($test): ?><input type="hidden" name="prueba" value="1"><?php endif; ?>
-  <h2>Colaborador</h2><p class="price"><small>Desde</small> 3 €</p>
-  <ul><li>Hasta 3 proyectos y 3 perfiles de servidor</li><li>4 temas exclusivos, creador de temas e insignia</li><li>Transferencia de preferencias y subida al guardar</li></ul>
-  <fieldset><legend>Elige tu aportación</legend><div class="amounts"><?php foreach ([3,5] as $value): ?>
-    <input type="radio" name="amount" id="a<?= $value ?>" value="<?= $value ?>"<?= $value === 3 ? ' checked' : '' ?>><label for="a<?= $value ?>"><?= $value ?> €</label><?php endforeach; ?>
-  </div></fieldset><p><label class="field" for="custom">O escribe otro importe</label> <input id="custom" name="custom" type="text" inputmode="decimal" placeholder="3–500" autocomplete="off"> €</p>
-  <button class="pay" type="submit">Activar Colaborador</button>
-</form>
-<form class="card" id="vida" method="post" action="<?= $h(ORBITA_PAGE) ?>">
-  <?php if ($test): ?><input type="hidden" name="prueba" value="1"><?php endif; ?><input type="hidden" name="plan" value="vida">
-  <h2>Órbita Pro</h2><p class="price">10 € <small>para siempre</small></p>
-  <ul><li>Todo lo que incluye Colaborador</li><li>Proyectos simultáneos ilimitados</li><li>Perfiles de servidor ilimitados</li><li>Acceso a las futuras herramientas profesionales</li></ul>
-  <button class="pay" type="submit">Comprar Pro · 10 €</button>
-</form>
-</div>
+<form class="card" id="vida" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="pro"><h2>Órbita Pro</h2><p class="price">15 €</p><p><?= $t('Historial local, tareas por proyecto y todo Plus. Proyectos y perfiles ilimitados.', 'Local history, project tasks and everything in Plus. Unlimited projects and profiles.') ?></p><button class="pay"><?= $t('Comprar Pro','Buy Pro') ?> · 15 €</button><a style="color:inherit" href="#plus"><?= $t('Ver otros niveles','See other plans') ?></a></form>
+<form class="card" id="plus" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="plus"><h2>Plus</h2><p class="price">8 €</p><p><?= $t('Diez proyectos y diez perfiles, fragmentos reutilizables, plantillas de proyecto y todas las ventajas de Colaborador.', 'Ten projects and ten profiles, reusable snippets, project templates and every Supporter feature.') ?></p><button class="pay"><?= $t('Comprar Plus','Buy Plus') ?> · 8 €</button></form>
+<form class="card" id="colaborador" method="post" action="<?= $action ?>"><h2><?= $t('Colaborador','Supporter') ?></h2><p><?= $t('Tres proyectos y perfiles, cuatro temas, personalización y subida al guardar.', 'Three projects and profiles, four themes, customization and upload on save.') ?></p><p><label><?= $t('Aportación única','One-time contribution') ?> (€) <input name="amount" type="number" min="3" max="500" step=".01" value="3" required></label></p><details><summary><?= $t('Para aportaciones desde 8 €','For contributions of €8 or more') ?></summary><label><input type="checkbox" name="support_only" value="1"> <?= $t('Elijo Colaborador aunque puedo comprar Plus por 8 € o Pro por 15 €.', 'I choose Supporter even though I can buy Plus for €8 or Pro for €15.') ?></label></details><button class="pay"><?= $t('Activar Colaborador','Activate Supporter') ?></button></form>
+<form class="card" id="upgrade" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="plus-upgrade"><h2>Plus → Pro</h2><p><?= $t('Paga solo la diferencia entre las dos licencias web.', 'Pay only the difference between the two web licenses.') ?></p><label><?= $t('Clave Plus','Plus key') ?> <input type="password" name="license" required autocomplete="off"></label><button class="pay"><?= $t('Pasar a Pro','Upgrade to Pro') ?> · 7 €</button></form>
+</div><details id="monthly" class="card" <?= isset($_GET['monthly'])?'open':'' ?>><summary><?= $t('Apoyar Órbita cada mes','Support Órbita monthly') ?></summary>
+<?php if ($monthlyEnabled): ?><p><?= $t('El primer pago activa Colaborador para siempre. Puedes cancelar los siguientes pagos en el portal de Stripe.', 'Your first payment unlocks Supporter permanently. Cancel future payments in the Stripe portal.') ?></p><form method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="monthly"><label><?= $t('Aportación mensual','Monthly contribution') ?> <select name="amount"><option value="3">3 €</option><option value="5">5 €</option></select></label><button><?= $t('Continuar en Stripe','Continue to Stripe') ?></button></form>
+<?php else: ?><p><?= $t('Las aportaciones mensuales aún no están disponibles.', 'Monthly support is not available yet.') ?></p><?php endif; ?></details>
 <?php endif; ?>
-<?php if ($error !== ''): ?><p id="error" role="alert"><?= $h($error) ?></p><?php endif; ?>
-<footer><a href="/">Volver a Órbita</a><a href="/privacidad.html">Privacidad</a></footer>
+<footer><a href="<?= $en?'/en/privacy.html':'/privacidad.html' ?>"><?= $t('Privacidad','Privacy') ?></a><?php if ($monthlyEnabled): ?><a href="<?= $h($portal) ?>"><?= $t('Gestionar aportación mensual','Manage monthly support') ?></a><?php endif; ?></footer>
 </main></body></html>

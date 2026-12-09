@@ -9,13 +9,13 @@ Editor de código nativo para macOS, escrito en SwiftUI y AppKit.
 - Publicación por SFTP/FTPS
 - Interfaz en español e inglés
 
-## Free, Colaborador y Pro
+## Free, Colaborador, Plus y Pro
 
 Órbita Free es útil para siempre: edición sin límites de archivos, editor dividido, Git, terminal, SQLite y un proyecto con un servidor. No tiene anuncios ni recordatorios de pago.
 
 Colaborador se desbloquea desde 3 € en un solo pago: hasta tres proyectos simultáneos, tres perfiles de servidor, cuatro temas exclusivos, creador de temas, transferencia de preferencias, subida al guardar e insignia permanente.
 
-Órbita Pro cuesta 10 € una sola vez e incluye todo Colaborador, proyectos y perfiles ilimitados y las futuras herramientas profesionales. No hay suscripciones.
+Plus cuesta 8 €, con hasta diez proyectos y diez perfiles, fragmentos y plantillas. Pro cuesta 15 € e incluye historial local, tareas por proyecto y proyectos y perfiles ilimitados. La mejora desde Plus cuesta 7 €. El apoyo mensual opcional de 3 o 5 € concede Colaborador tras el primer pago.
 
 ## Compilar
 

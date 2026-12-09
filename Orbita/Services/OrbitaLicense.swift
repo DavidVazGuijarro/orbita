@@ -12,7 +12,8 @@ enum ProConfig {
     static let legacyCoffees = ["es.davidvazguijarro.orbita.coffee2"]
     static let supporters = ["es.davidvazguijarro.orbita.supporter3"]
     static let lifetime = "es.davidvazguijarro.orbita.pro"
-    static let lifetimePrice = 10
+    static let plusProduct = "es.davidvazguijarro.orbita.plus"
+    static let upgradeProduct = "es.davidvazguijarro.orbita.plus-to-pro"
     // Only the PUBLIC Ed25519 key belongs in the app.
     static let publicKey = ""
     static let testPublicKey = "FmZq5muSV5t9eUbGde2xRoEg7PeIVx7LrGNbM9Bzd8A="
@@ -25,12 +26,14 @@ enum ProConfig {
     #endif
 
     #if ORBITA_DIRECT
-    static let coffeeLink = "https://orbita.davidvazguijarro.es/cafe.php"
     static let testMode = false
     #else
-    static let coffeeLink = "https://orbita.davidvazguijarro.es/cafe.php?prueba=1"
     static let testMode = true
     #endif
+    static var coffeeLink: String {
+        let language = Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? "es" : "en"
+        return "https://orbita.davidvazguijarro.es/cafe.php?lang=" + language + (testMode ? "&prueba=1" : "")
+    }
     static var lifetimeLink: String { coffeeLink + "#vida" }
 
     static func link(_ value: String) -> URL? {
@@ -47,7 +50,7 @@ enum ProConfig {
         accepted(token, prefix: "ORBS")
     }
 
-    private static func accepted(_ token: String, prefix: String) -> Bool {
+    static func accepted(_ token: String, prefix: String) -> Bool {
         if valid(token, prefix: prefix) { return true }
         guard testMode else { return false }
         #if DEBUG && !ORBITA_STORE && !ORBITA_DIRECT
@@ -70,10 +73,12 @@ enum ProConfig {
 
 @MainActor @Observable
 final class OrbitaLicense {
-    enum Tier: Equatable { case free, supporter, pro }
+    enum Tier: Equatable { case free, supporter, plus, pro }
     static let shared = OrbitaLicense()
     private(set) var purchased = false
     private(set) var supporter = false
+    private(set) var plus = false
+    var plusUnlocked: Bool { unlocked || tier == .plus }
     var lifetime: Bool { purchased }
     private(set) var products: [Product] = []
     private(set) var busy = false
@@ -99,17 +104,21 @@ final class OrbitaLicense {
     var isSupporter: Bool { supporter && !isPro }
 
     var tier: Tier {
+        #if DEBUG
+        if simulateFree { return .free }
+        #endif
         if isPro { return .pro }
+        if plus { return .plus }
         if supporter { return .supporter }
         return .free
     }
 
     /// The supporter theme is included with Pro and in development builds.
     var supporterUnlocked: Bool {
-        if isPro || supporter { return true }
         #if DEBUG
         if simulateFree { return false }
         #endif
+        if tier != .free { return true }
         #if ORBITA_STORE || ORBITA_DIRECT
         return false
         #else
@@ -128,6 +137,7 @@ final class OrbitaLicense {
             #else
             return .max
             #endif
+        case .plus: return 10
         case .supporter: return 3
         case .pro: return .max
         }
@@ -142,6 +152,7 @@ final class OrbitaLicense {
         #else
         switch tier {
         case .free: return 1
+        case .plus: return 10
         case .supporter: return 3
         case .pro: return .max
         }
@@ -151,7 +162,7 @@ final class OrbitaLicense {
     var localHistoryLimit: Int {
         switch tier {
         case .free: return 0
-        case .supporter: return 10
+        case .plus, .supporter: return 10
         case .pro: return .max
         }
     }
@@ -159,7 +170,7 @@ final class OrbitaLicense {
     var savedWorkspaceLimit: Int {
         switch tier {
         case .free: return 0
-        case .supporter: return 1
+        case .plus, .supporter: return 1
         case .pro: return .max
         }
     }
@@ -171,7 +182,7 @@ final class OrbitaLicense {
     func requestUpgrade(for requiredTier: Tier) {
         message = requiredTier == .pro
             ? String(localized: "This feature requires Órbita Pro.")
-            : String(localized: "This feature requires Collaborator or Pro.")
+            : requiredTier == .plus ? String(localized: "This feature requires Plus or Pro.") : String(localized: "This feature requires Collaborator or Pro.")
         Workspace.shared.licenseRequest += 1
     }
 
@@ -196,6 +207,7 @@ final class OrbitaLicense {
         Task { await refresh() }
         #else
         purchased = ProConfig.acceptedPro(UserDefaults.standard.string(forKey: key) ?? "")
+        plus = ProConfig.accepted(UserDefaults.standard.string(forKey: "orbita.direct.plus") ?? "", prefix: "ORBP")
         supporter = ProConfig.acceptedSupporter(UserDefaults.standard.string(forKey: supporterKey) ?? "")
         #endif
     }
@@ -222,6 +234,10 @@ final class OrbitaLicense {
             UserDefaults.standard.set(token, forKey: key)
             purchased = true
             message = String(localized: "Órbita Pro is yours forever.")
+        } else if ProConfig.accepted(token, prefix: "ORBP") {
+            UserDefaults.standard.set(token, forKey: "orbita.direct.plus")
+            plus = true
+            message = String(localized: "Plus activated")
         } else if ProConfig.acceptedSupporter(token) {
             UserDefaults.standard.set(token, forKey: supporterKey)
             supporter = true
@@ -236,20 +252,28 @@ final class OrbitaLicense {
     private func refresh() async {
         var ownsPro = false
         var supports = false
+        var ownsPlus = false
+        var ownsUpgrade = false
         for await entry in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let transaction) = entry, transaction.revocationDate == nil else { continue }
+            if transaction.productID == ProConfig.plusProduct { ownsPlus = true }
+            if transaction.productID == ProConfig.upgradeProduct { ownsUpgrade = true }
             if transaction.productID == ProConfig.lifetime { ownsPro = true }
             if ProConfig.supporters.contains(transaction.productID) { supports = true }
         }
-        purchased = ownsPro
+        plus = ownsPlus
+        purchased = ownsPro || (ownsPlus && ownsUpgrade)
         supporter = supports
     }
 
     private func accept(_ result: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let transaction) = result else { message = String(localized: "Could not verify the purchase."); return }
         guard ProConfig.legacyCoffees.contains(transaction.productID) || ProConfig.supporters.contains(transaction.productID)
-                || transaction.productID == ProConfig.lifetime else { return }
-        if transaction.productID == ProConfig.lifetime {
+                || [ProConfig.lifetime, ProConfig.plusProduct, ProConfig.upgradeProduct].contains(transaction.productID) else { return }
+        if transaction.productID == ProConfig.plusProduct {
+            await refresh()
+            message = String(localized: "Plus activated")
+        } else if [ProConfig.lifetime, ProConfig.upgradeProduct].contains(transaction.productID) {
             await refresh()
             message = String(localized: "Órbita Pro is yours forever.")
         } else if ProConfig.supporters.contains(transaction.productID) {
@@ -266,7 +290,7 @@ final class OrbitaLicense {
         busy = true
         defer { busy = false }
         do {
-            products = try await Product.products(for: ProConfig.supporters + [ProConfig.lifetime])
+            products = try await Product.products(for: ProConfig.supporters + [ProConfig.lifetime, ProConfig.plusProduct, ProConfig.upgradeProduct])
                 .filter { $0.id == ProConfig.lifetime || $0.priceFormatStyle.currencyCode != "EUR" || $0.price >= 3 }
                 .sorted { $0.price < $1.price }
             message = products.isEmpty ? String(localized: "Store unavailable.") : ""
@@ -295,7 +319,7 @@ final class OrbitaLicense {
         do {
             try await AppStore.sync()
             await refresh()
-            message = (purchased || supporter) ? String(localized: "Purchase restored.") : String(localized: "No previous Pro or Supporter purchase found.")
+            message = (purchased || plus || supporter) ? String(localized: "Purchase restored.") : String(localized: "No previous license purchase found.")
         } catch { message = error.localizedDescription }
     }
     #endif
@@ -320,26 +344,26 @@ struct LicenseView: View {
             }
 
             Section {
-                Text(String(localized: "Pro includes Collaborator and adds unlimited simultaneous projects and server profiles, plus all future professional tools."))
+                Text(String(localized: "Local history, project tasks, unlimited projects and profiles, and everything in Plus."))
                 if license.purchased {
                     Label(String(localized: "Órbita Pro is yours forever."), systemImage: "infinity").foregroundStyle(.secondary)
                 } else {
                     #if ORBITA_STORE
-                    ForEach(license.products.filter { $0.id == ProConfig.lifetime }, id: \.id) { product in
+                    ForEach(license.products.filter { $0.id == (license.plus ? ProConfig.upgradeProduct : ProConfig.lifetime) }, id: \.id) { product in
                         Button { Task { await license.buy(product) } } label: { Label("\(product.displayName) · \(product.displayPrice)", systemImage: "infinity") }
                     }
                     if license.products.isEmpty { Button(String(localized: "Load store")) { Task { await license.load() } } }
                     Button(String(localized: "Restore purchases")) { Task { await license.restore() } }
                     #else
-                    if let url = ProConfig.link(ProConfig.lifetimeLink) {
-                        Link(destination: url) { Label(String(localized: "Buy the Lifetime License (€10)"), systemImage: "infinity") }
+                    if let url = ProConfig.link(license.plus ? ProConfig.coffeeLink + "#upgrade" : ProConfig.lifetimeLink) {
+                        Link(destination: url) { Label(license.plus ? String(localized: "Upgrade to Pro (€7)") : String(localized: "Buy Órbita Pro (€15)"), systemImage: "infinity") }
                     }
                     if ProConfig.testMode {
                         Label(String(localized: "Test mode: payments are simulated and nothing is charged."), systemImage: "testtube.2").font(.caption).foregroundStyle(.orange)
                     }
-                    SecureField(String(localized: "Pro or Supporter key"), text: $token)
+                    SecureField(String(localized: "Pro, Plus or Supporter key"), text: $token)
                     Button(String(localized: "Activate license")) { license.activate(token); token = "" }.disabled(token.isEmpty)
-                    Text(String(localized: "After buying Pro or unlocking Supporter you’ll get a key. Paste it here to activate it forever.")).font(.caption).foregroundStyle(.secondary)
+                    Text(String(localized: "Paste your web license to activate it permanently.")).font(.caption).foregroundStyle(.secondary)
                     #if !ORBITA_DIRECT
                     if license.unlocked { Text(String(localized: "All features are free during launch. You will never be charged automatically.")).foregroundStyle(.secondary) }
                     #endif
@@ -348,6 +372,23 @@ struct LicenseView: View {
                 if license.busy { ProgressView().controlSize(.small) }
                 if !license.message.isEmpty { Text(license.message).textSelection(.enabled) }
             } header: { Text(verbatim: "Órbita Pro") }.disabled(license.busy)
+
+            Section("Plus") {
+                Text("Ten projects and server profiles, reusable snippets and project templates.")
+                if license.plus || license.isPro {
+                    Label("Included", systemImage: "checkmark")
+                } else {
+                    #if ORBITA_STORE
+                    ForEach(license.products.filter { $0.id == ProConfig.plusProduct }, id: \.id) { product in
+                        Button(product.displayPrice) { Task { await license.buy(product) } }
+                    }
+                    #else
+                    if let url = ProConfig.link(ProConfig.coffeeLink + "#plus") {
+                        Link("Buy Plus (€8)", destination: url)
+                    }
+                    #endif
+                }
+            }
 
             Section {
                 Text(String(localized: "Collaborator unlocks up to 3 simultaneous projects, 3 server profiles, 4 exclusive themes, the theme creator, preference transfer and upload on save forever.")).foregroundStyle(.secondary)
@@ -359,7 +400,7 @@ struct LicenseView: View {
                     Button { Task { await license.buy(product) } } label: { Label("\(product.displayName) · \(product.displayPrice)", systemImage: "cup.and.saucer") }
                 }
                 #else
-                if let url = ProConfig.link(ProConfig.coffeeLink) {
+                if let url = ProConfig.link(ProConfig.coffeeLink + "#colaborador") {
                     Link(destination: url) { Label(String(localized: "Become a Collaborator (from €3)"), systemImage: "heart") }
                 }
                 #endif
@@ -415,7 +456,7 @@ struct UpgradeBadge: View {
     let tier: OrbitaLicense.Tier
     var body: some View {
         Label {
-            Text(verbatim: tier == .pro ? "Pro" : String(localized: "Collaborator"))
+            Text(verbatim: tier == .pro ? "Pro" : tier == .plus ? "Plus" : String(localized: "Collaborator"))
         } icon: {
             Image(systemName: tier == .pro ? "lock.fill" : "heart.fill")
         }

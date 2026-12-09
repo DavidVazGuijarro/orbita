@@ -152,6 +152,9 @@ extension Workspace {
 
     func handleOpen(_ urls: [URL]) {
         for url in urls {
+            #if ORBITA_STORE
+            ProjectAccess.remember(url)
+            #endif
             var isDir: ObjCBool = false
             guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isDir) else { continue }
             if isDir.boolValue {

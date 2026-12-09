@@ -72,9 +72,15 @@ final class Workspace {
     init() {
         let settings = AppSettings.shared
         if settings.reopenLastFolder, let path = UserDefaults.standard.string(forKey: lastFolderKey) {
+            #if ORBITA_STORE
+            ProjectAccess.resume(path)
+            #endif
             var isDir: ObjCBool = false
             if FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue {
                 openProjects = (UserDefaults.standard.stringArray(forKey: openProjectsKey) ?? []).compactMap { saved in
+                    #if ORBITA_STORE
+                    ProjectAccess.resume(saved)
+                    #endif
                     var savedIsDir: ObjCBool = false
                     guard FileManager.default.fileExists(atPath: saved, isDirectory: &savedIsDir), savedIsDir.boolValue else { return nil }
                     return URL(fileURLWithPath: saved, isDirectory: true)
@@ -164,6 +170,9 @@ final class Workspace {
         panel.prompt = String(localized: "Open")
         panel.message = String(localized: "Choose the project folder")
         if panel.runModal() == .OK, let url = panel.url {
+            #if ORBITA_STORE
+            ProjectAccess.remember(url)
+            #endif
             openFolder(url)
         }
     }
@@ -176,7 +185,7 @@ final class Workspace {
         let license = OrbitaLicense.shared
         if !alreadyOpen, openProjects.count >= license.projectLimit, let rootURL {
             if license.projectLimit > 1 {
-                license.requestUpgrade(for: .pro)
+                license.requestUpgrade(for: license.projectLimit == 3 ? .plus : .pro)
                 return
             }
             // Free: un proyecto a la vez. La carpeta nueva sustituye a la actual.
@@ -288,7 +297,7 @@ final class Workspace {
     func requireProjectSlot() -> Bool {
         let license = OrbitaLicense.shared
         if license.canAddProject { return true }
-        license.requestUpgrade(for: license.projectLimit == 1 ? .supporter : .pro)
+        license.requestUpgrade(for: license.projectLimit == 1 ? .supporter : (license.projectLimit == 3 ? .plus : .pro))
         return false
     }
 
@@ -353,11 +362,19 @@ final class Workspace {
         panel.prompt = String(localized: "Open")
         if let rootURL { panel.directoryURL = rootURL }
         if panel.runModal() == .OK {
-            for url in panel.urls { openFile(url) }
+            for url in panel.urls {
+                #if ORBITA_STORE
+                ProjectAccess.remember(url)
+                #endif
+                openFile(url)
+            }
         }
     }
 
     func openFile(_ url: URL, reveal range: NSRange? = nil) {
+        #if ORBITA_STORE
+        ProjectAccess.resume(url.standardizedFileURL.path)
+        #endif
         let target = url.standardizedFileURL
         if let existing = documents.first(where: { $0.url?.standardizedFileURL == target }) {
             select(existing)
@@ -435,6 +452,9 @@ final class Workspace {
             panel.canCreateDirectories = true
             if let rootURL { panel.directoryURL = rootURL }
             guard panel.runModal() == .OK, let url = panel.url else { return false }
+            #if ORBITA_STORE
+            ProjectAccess.remember(url)
+            #endif
             target = url
         }
         guard let url = target else { return false }
@@ -443,6 +463,9 @@ final class Workspace {
         let previousPermissions = try? FileManager.default.attributesOfItem(atPath: path)[.posixPermissions]
 
         do {
+            if OrbitaLicense.shared.unlocked, document.isDirty {
+                ProjectTools.capturePreviousVersion(url)
+            }
             try document.currentText().write(to: url, atomically: true, encoding: document.encoding)
             if let previousPermissions {
                 try? FileManager.default.setAttributes([.posixPermissions: previousPermissions], ofItemAtPath: path)

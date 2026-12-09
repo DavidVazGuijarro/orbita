@@ -176,7 +176,7 @@ struct ServerPresets: View {
                 }
             }
             if profiles.count >= OrbitaLicense.shared.serverProfileLimit {
-                UpgradeHint(tier: OrbitaLicense.shared.serverProfileLimit == 1 ? .supporter : .pro)
+                UpgradeHint(tier: OrbitaLicense.shared.serverProfileLimit == 1 ? .supporter : (OrbitaLicense.shared.serverProfileLimit == 3 ? .plus : .pro))
             }
         }
     }

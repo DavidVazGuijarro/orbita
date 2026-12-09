@@ -45,4 +45,25 @@ if ($sp !== 'ORBS' || $make($coffee) !== null
     || !sodium_crypto_sign_verify_detached(base64_decode($ss), "$sp.$sh", $pk)) exit(5);
 $coffee['amount_total'] = 299;
 if (orbitaStripeSupporter($coffee, $sk, false) !== null || $make($coffee) !== null) exit(6);
-echo "OK: Pro de 10 € emite ORB1; el apoyo desde 3 € emite ORBS; ninguna propina activa Pro.\n";
+$pro = $session();
+$pro['amount_total'] = 1500;
+if ($make($pro) === null) exit(7);
+$plus = $session();
+$plus['amount_total'] = 800;
+$plus['metadata']['orbita'] = 'plus';
+$plusKey = plusLicense($plus, $sk, false);
+if (!$plusKey || !validPlus($plusKey, $sk) || validPlus($token, $sk) || $make($plus) !== null) exit(8);
+$plus['amount_total'] = 700;
+if (plusLicense($plus, $sk, false) !== null) exit(9);
+$plus['metadata']['orbita'] = 'plus-upgrade';
+if ($make($plus) === null || validPlus($plusKey, sodium_crypto_sign_secretkey(sodium_crypto_sign_keypair()))) exit(10);
+$monthly = $session();
+$monthly['mode'] = 'subscription';
+$monthly['metadata']['orbita'] = 'monthly';
+foreach ([300,500] as $amount) {
+    $monthly['amount_total'] = $amount;
+    if (orbitaStripeSupporter($monthly, $sk, false) === null || $make($monthly) !== null) exit(11);
+}
+$monthly['payment_status'] = 'unpaid';
+if (orbitaStripeSupporter($monthly, $sk, false) !== null) exit(12);
+echo "OK: Pro actual y anterior, Plus, mejora, Colaborador y aportación mensual.\n";

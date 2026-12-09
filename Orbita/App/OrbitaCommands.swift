@@ -19,11 +19,14 @@ struct OrbitaCommands: Commands {
                     String(localized: "Get Órbita Pro…")) { openWindow(id: "license") }
         }
 
+        #if !ORBITA_STORE
         CommandGroup(after: .appSettings) {
             Button(workspace.isCLIInstalled ? String(localized: "Reinstall the “orbita” Command…") : String(localized: "Install the “orbita” Command…")) {
                 workspace.installCLI()
             }
         }
+
+        #endif
 
         CommandGroup(replacing: .help) {
             Button("Órbita Help") { openHelp(.gettingStarted) }
@@ -101,6 +104,20 @@ struct OrbitaCommands: Commands {
                 .keyboardShortcut("e")
             Button("Search in Project…") { workspace.showProjectSearch() }
                 .keyboardShortcut("f", modifiers: [.command, .shift])
+        }
+
+        CommandMenu("Project tools") {
+            Button("Save selected snippet…") { ProjectTools.saveSnippet(workspace) }
+                .disabled(!OrbitaLicense.shared.plusUnlocked || workspace.activeEditor == nil)
+            Button("Insert snippet…") { ProjectTools.insertSnippet(workspace) }
+                .disabled(!OrbitaLicense.shared.plusUnlocked || workspace.activeEditor == nil)
+            Button("New project from template…") { ProjectTools.template(workspace) }
+                .disabled(!OrbitaLicense.shared.plusUnlocked)
+            Divider()
+            Button("Open local history…") { ProjectTools.history(workspace) }
+                .disabled(!OrbitaLicense.shared.unlocked || workspace.selectedDocument?.url == nil)
+            Button("Run project task…") { ProjectTools.task(workspace) }
+                .disabled(!OrbitaLicense.shared.unlocked || workspace.rootURL == nil)
         }
 
         CommandMenu("Editor") {

@@ -1,6 +1,6 @@
 # Distribución de Órbita
 
-Órbita Free es útil para siempre y nunca muestra anuncios ni avisos automáticos de pago. Colaborador se desbloquea desde 3 € y Pro cuesta 10 €, ambos en un único pago.
+Órbita Free es útil para siempre y nunca muestra anuncios ni avisos automáticos de pago. Colaborador se desbloquea desde 3 € y Plus cuesta 8 € y Pro cuesta 15 €, todos en un único pago.
 
 ## Modalidades
 
@@ -16,20 +16,25 @@ Free incluye editor dividido, Git, terminal, SQLite, un proyecto y un perfil gua
 
 Configura estos productos en App Store Connect y en el archivo StoreKit local:
 
-- `es.davidvazguijarro.orbita.pro`: no consumible, 10 €.
+- `es.davidvazguijarro.orbita.pro`: no consumible, 15 €. Mantén este ID para respetar las compras anteriores.
+- `es.davidvazguijarro.orbita.plus`: no consumible, 8 €.
+- `es.davidvazguijarro.orbita.plus-to-pro`: mejora no consumible, 7 €. Requiere Plus.
 - `es.davidvazguijarro.orbita.supporter3`: no consumible de 3 €, desbloquea Colaborador.
 
 Prueba compra, cancelación, compra pendiente, restauración y revocación. Colaborador debe restaurar todas sus ventajas, pero nunca activar Pro. No debe aparecer ningún aviso promocional al arrancar.
 
 ## Stripe directo
 
-Hay modos de prueba y real separados. Publica `web/index.html`, `web/cafe.php` y `web/privacidad.html` con HTTPS, PHP 8.2+, cURL y Sodium. Crea `orbita-private.php` fuera de la raíz pública:
+Hay modos de prueba y real separados. Publica el contenido completo de `web/`, incluida la carpeta `en/`, con HTTPS, PHP 8.2+, cURL y Sodium. Crea `orbita-private.php` fuera de la raíz pública:
 
 ```php
 <?php
 return [
     'stripe_test' => 'sk_test_…',
     'secret_test' => 'CLAVE_PRIVADA_DE_PRUEBA_BASE64',
+    // Enlaces de acceso por correo al portal de Stripe, con cancelación habilitada.
+    'portal_test' => 'https://billing.stripe.com/p/login/…',
+    'portal_live' => 'https://billing.stripe.com/p/login/…',
     'stripe_live' => 'sk_live_…',
     'secret' => 'CLAVE_PRIVADA_REAL_BASE64',
 ];
@@ -47,7 +52,9 @@ Guarda y cifra la clave privada; nunca debe entrar en Git. Copia únicamente la 
 
 `cafe.php` usa metadatos separados:
 
-- `orbita=pro` y exactamente 10 €: produce una clave perpetua `ORB1`.
+- `orbita=pro` por 15 € (también reconoce las compras anteriores de 10 €): produce una clave perpetua `ORB1`.
+- `orbita=plus`: 8 €, clave ORBP. La mejora web de 7 € exige esta clave y entrega ORB1.
+- `orbita=monthly`: 3 o 5 €/mes. El primer pago verificado concede ORBS permanente. Configura primero el enlace del portal de clientes en el modo correspondiente y habilita la cancelación en Stripe. Prueba compra, recuperación de la licencia y cancelación.
 - `orbita=coffee` desde 3 € produce una clave permanente `ORBS` para Colaborador. Nunca produce `ORB1` ni activa Pro.
 
 La página valida modo, estado, importe, moneda, devolución y disputa; limita la creación de sesiones por IP y no expone rutas internas. Ejecuta:
@@ -59,12 +66,12 @@ php distribution/test-license.php
 
 ## Mac App Store
 
-El proyecto incluye `PrivacyInfo.xcprivacy`, pero la versión actual usa terminal, procesos y herramientas externas. No actives App Sandbox en el objetivo principal: rompería esas funciones. Para publicar en la Mac App Store conviene crear un objetivo específico y sandboxed, definir sus entitlements y decidir qué herramientas se adaptan o se retiran antes de enviarlo a revisión. La compilación directa puede seguir completa y sin sandbox.
+Selecciona el esquema **Orbita App Store** en Xcode, asigna tu equipo de Apple y archiva para macOS. El esquema utiliza StoreKit y App Sandbox. La build directa conserva su configuración. Antes de enviar el archivo prueba la restauración de compras, los proyectos reabiertos, la terminal, Git, la vista previa y las transferencias en un Mac con esta configuración. Las herramientas de línea de comandos heredan las restricciones del sandbox. Los precios y productos se configuran también en App Store Connect y deben pasar revisión.
 
 ## Comprobaciones manuales
 
 - Free: editor dividido disponible; el segundo proyecto ofrece Colaborador de forma discreta.
-- Colaborador: admite tres proyectos y perfiles; el cuarto ofrece Pro.
+- Colaborador: admite tres proyectos y perfiles; el cuarto ofrece Plus.
 - Pro: proyectos y perfiles ilimitados conservan pestañas y cambios sin guardar al alternar.
 - Nombres de archivo: se rechazan `.`, `..`, `/`, `:`, `\\` y controles.
 - Perfiles: las contraseñas permanecen en el llavero de macOS.
