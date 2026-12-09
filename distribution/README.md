@@ -17,7 +17,7 @@ No vendas las dos ediciones como intercambiables. Restaurar compras solo recuper
 ## Probar StoreKit
 
 1. En Xcode crea una configuración StoreKit local y selecciónala en el esquema de Run. Añade los dos productos indicados abajo. Compila con ORBITA_STORE.
-2. Crea tres cafés como compras no consumibles: es.davidvazguijarro.orbita.coffee2, coffee3 y coffee5 (propuesta 1,99 €, 2,99 € y 4,99 €). Cualquiera de ellos desbloquea Órbita Pro para siempre y se recupera con Restaurar compras. El panel muestra los precios que devuelve Apple.
+2. Crea tres cafés como compras no consumibles: es.davidvazguijarro.orbita.coffee2, coffee3 y coffee5 (2,00 €, 3,00 € y 5,00 €, con España como país de precio base para que nunca baje de 2 €; la app oculta cualquier café en euros por debajo de 2 €). Cualquiera de ellos desbloquea Órbita Pro para siempre y se recupera con Restaurar compras. El panel muestra los precios que devuelve Apple.
 3. Comprueba cancelar, compra pendiente, invitar a un café, restaurar tras reinstalar y reembolsar. Tras un reembolso Pro se bloquea, salvo que quede otro café válido. Con Pro desaparece todo lo relacionado con el café y la app se llama Órbita Pro. Verifica que la interfaz no muestra alertas promocionales al arrancar.
 4. Antes de vender, registra los mismos productos en App Store Connect y prueba en sandbox. Falta preparar firma, capacidades, privacidad, App Sandbox y revisión de las funciones de terminal y herramientas externas. Esta configuración por sí sola no acredita una aprobación.
 

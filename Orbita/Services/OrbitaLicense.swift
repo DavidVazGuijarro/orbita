@@ -176,7 +176,10 @@ final class OrbitaLicense {
         busy = true
         defer { busy = false }
         do {
-            products = try await Product.products(for: ProConfig.coffees).sorted { $0.price < $1.price }
+            // Nunca un café por debajo de 2 € (si un precio en euros se configura mal en App Store Connect, no se ofrece).
+            products = try await Product.products(for: ProConfig.coffees)
+                .filter { $0.priceFormatStyle.currencyCode != "EUR" || $0.price >= 2 }
+                .sorted { $0.price < $1.price }
             message = products.isEmpty ? String(localized: "Store unavailable.") : ""
         } catch { message = error.localizedDescription }
     }
