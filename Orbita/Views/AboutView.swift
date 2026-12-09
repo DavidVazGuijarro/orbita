@@ -99,7 +99,8 @@ extension ProConfig {
     private static let projectBase = "https://davidvazguijarro.es/proyectos/orbita/"
 
     /// Página de canje de licencias de campaña.
-    static func giftURL() -> URL? { link(projectBase + "canjear?lang=" + AppLanguage.webCode) }
+    /// El código de dispositivo va en el fragmento (#d=…): el navegador no lo envía al servidor y la página lo rellena sola.
+    static func giftURL() -> URL? { link(projectBase + "canjear?lang=" + AppLanguage.webCode + "#d=" + deviceCode) }
 
     /// Tabla de planes de la web, en el idioma de la app.
     static func pricingURL() -> URL? {
