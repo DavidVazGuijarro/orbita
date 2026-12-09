@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# hdiutil avisa de que sus subcomandos están "deprecated" aunque siguen funcionando; se filtra solo ese aviso y se dejan pasar los errores reales.
+hdi() { hdiutil "$@" 2> >(grep -v 'is deprecated' >&2); }
+
 APP="build/Build/Products/Release/Orbita.app"
 VOL="Órbita"
 OUT="Orbita.dmg"
@@ -14,12 +17,12 @@ OUT="Orbita.dmg"
 # (macOS guarda los nombres con otra normalización de Unicode, así que se busca con `mount` en vez de con un glob.)
 mount | sed -n 's|^.* on \(/Volumes/.*\) (.*$|\1|p' | grep -i 'rbita' | while IFS= read -r v; do
   echo "Expulsando $v"
-  hdiutil detach "$v" >/dev/null 2>&1 || hdiutil detach "$v" -force >/dev/null 2>&1 || true
+  hdi detach "$v" >/dev/null 2>&1 || hdi detach "$v" -force >/dev/null 2>&1 || true
 done || true
 
 WORK="$(mktemp -d)"
 MOUNT=""
-cleanup() { [ -n "$MOUNT" ] && hdiutil detach "$MOUNT" -force >/dev/null 2>&1; rm -rf "$WORK"; }
+cleanup() { [ -n "$MOUNT" ] && hdi detach "$MOUNT" -force >/dev/null 2>&1; rm -rf "$WORK"; }
 trap cleanup EXIT
 SRC="$WORK/src"
 mkdir -p "$SRC/.background"
@@ -27,21 +30,21 @@ cp -R "$APP" "$SRC/Orbita.app"
 ln -s /Applications "$SRC/Applications"
 # Fondo en alta resolución (Retina) si existe tiffutil; si no, el normal.
 if command -v tiffutil >/dev/null 2>&1; then
-  tiffutil -cathidpicheck distribution/dmg/background.png distribution/dmg/background@2x.png -out "$SRC/.background/background.tiff"
+  tiffutil -cathidpicheck distribution/dmg/background.png distribution/dmg/background@2x.png -out "$SRC/.background/background.tiff" 2>/dev/null
 else
   cp distribution/dmg/background.png "$SRC/.background/background.tiff"
 fi
 
 RW="$WORK/rw.dmg"
-hdiutil create -srcfolder "$SRC" -volname "$VOL" -fs HFS+ -format UDRW -ov "$RW" >/dev/null
-MOUNT="$(hdiutil attach -readwrite -noverify -noautoopen "$RW" | grep -o '/Volumes/.*' | head -1)"
+hdi create -srcfolder "$SRC" -volname "$VOL" -fs HFS+ -format UDRW -ov "$RW" >/dev/null
+MOUNT="$(hdi attach -readwrite -noverify -noautoopen "$RW" | grep -o '/Volumes/.*' | head -1)"
 echo "Montado en $MOUNT"
 case "$MOUNT" in
   *" "[0-9]) echo "El volumen se montó como $MOUNT (hay otro volumen Órbita montado). Expúlsalo y reintenta."; exit 1 ;;
 esac
 
 # Posición de los iconos y fondo (Finder pide permiso de automatización la primera vez).
-osascript <<OSA
+osascript >/dev/null <<OSA
 tell application "Finder"
   tell disk "$VOL"
     open
@@ -63,8 +66,8 @@ end tell
 OSA
 
 sync
-hdiutil detach "$MOUNT" >/dev/null || { sleep 3; hdiutil detach "$MOUNT" -force >/dev/null; }
+hdi detach "$MOUNT" >/dev/null || { sleep 3; hdi detach "$MOUNT" -force >/dev/null; }
 MOUNT=""
 rm -f "$OUT"
-hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -o "$OUT" >/dev/null
+hdi convert "$RW" -format UDZO -imagekey zlib-level=9 -o "$OUT" >/dev/null
 echo "Listo: $OUT"
