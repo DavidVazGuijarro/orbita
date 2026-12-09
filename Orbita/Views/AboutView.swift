@@ -108,14 +108,17 @@ extension ProConfig {
     }
 
     /// Consulta si hay una campaña de licencias gratis con plazas libres. Sin conexión: false.
-    static func giftCampaignOpen() async -> Bool {
-        guard let url = URL(string: projectBase + "campana.php") else { return false }
+    static func giftCampaignOpen() async -> Bool { await giftCampaignLeft() > 0 }
+
+    /// Plazas libres de las campañas abiertas (0 = ninguna o sin conexión).
+    static func giftCampaignLeft() async -> Int {
+        guard let url = URL(string: projectBase + "campana.php") else { return 0 }
         var request = URLRequest(url: url)
         request.timeoutInterval = 5
         guard let (data, _) = try? await URLSession.shared.data(for: request),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let left = json["left"] as? Int else { return false }
-        return left > 0
+              let left = json["left"] as? Int else { return 0 }
+        return max(left, 0)
     }
 }
 #endif

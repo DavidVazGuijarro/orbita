@@ -390,9 +390,17 @@ final class OrbitaLicense {
 struct LicenseView: View {
     private let license = OrbitaLicense.shared
     @State private var token = ""
+    #if !ORBITA_STORE
+    @State private var giftLeft = 0
+    #endif
 
     var body: some View {
         Form {
+            #if !ORBITA_STORE
+            if !license.isPro, giftLeft > 0, let url = ProConfig.giftURL() {
+                Section { GiftCampaignCard(left: giftLeft, url: url) }
+            }
+            #endif
             Section {
                 Label {
                     Text(verbatim: OrbitaLicense.appName)
@@ -463,6 +471,8 @@ struct LicenseView: View {
         .formStyle(.grouped)
         #if ORBITA_STORE
         .task { await license.load() }
+        #else
+        .task { giftLeft = await ProConfig.giftCampaignLeft() }
         #endif
     }
 }

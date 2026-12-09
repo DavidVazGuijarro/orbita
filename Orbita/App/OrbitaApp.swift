@@ -43,6 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppSettings.shared.applyAppearance()
         _ = OrbitaLicense.shared
         UpdateChecker.checkInBackground()
+        #if !ORBITA_STORE
+        GiftNotice.checkInBackground()
+        #endif
         // Si una herramienta (prettier, php…) termina antes de leer lo que le enviamos, que no cierre Órbita.
         signal(SIGPIPE, SIG_IGN)
         // Lee el PATH del usuario en segundo plano (git, php, node… de Homebrew).
