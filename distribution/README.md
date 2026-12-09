@@ -36,6 +36,8 @@ return [
 ];
 ```
 
+En una build Debug de desarrollo, Xcode crea una clave de firma de prueba en el Mac y la reutiliza en compilaciones posteriores. En Finder pulsa Cmd+Mayús+G y abre `~/Library/Application Support/Orbita/Licencias de prueba/`. Copia el contenido de `secret_test.txt` al campo `secret_test` del archivo privado del servidor. La app incluye automáticamente la parte pública. Cada Mac genera su propio par. Para usar las mismas licencias en otro Mac, conserva y transfiere de forma privada ese archivo antes de compilar. Stripe proporciona `stripe_test` por separado.
+
 Genera un par real en un equipo privado:
 
 ```sh

@@ -60,6 +60,7 @@
 				0A0000000000000000000007 /* Sources */,
 				0A0000000000000000000003 /* Frameworks */,
 				0A0000000000000000000008 /* Resources */,
+				0A0000000000000000000020 /* Preparar firma de pruebas */,
 			);
 			buildRules = (
 			);
@@ -123,6 +124,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+        0A0000000000000000000020 /* Preparar firma de pruebas */ = {
+            isa = PBXShellScriptBuildPhase;
+            alwaysOutOfDate = 1;
+            buildActionMask = 2147483647;
+            files = ();
+            inputPaths = ("$(SRCROOT)/distribution/prepare-test-key.swift");
+            outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/OrbitaTestPublicKey.txt");
+            runOnlyForDeploymentPostprocessing = 0;
+            shellPath = /bin/sh;
+            shellScript = "set -eu\nout=\"$SCRIPT_OUTPUT_FILE_0\"\nmkdir -p \"$(dirname \"$out\")\"\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS:-} \" in\n  *\" ORBITA_DIRECT \"*|*\" ORBITA_STORE \"*) : > \"$out\"; exit 0 ;;\nesac\nif [ \"$CONFIGURATION\" = Debug ]; then\n  xcrun --sdk macosx swift \"$SCRIPT_INPUT_FILE_0\" \"$out\"\nelse\n  : > \"$out\"\nfi\n";
+        };
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		0A0000000000000000000007 /* Sources */ = {
@@ -203,6 +218,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;

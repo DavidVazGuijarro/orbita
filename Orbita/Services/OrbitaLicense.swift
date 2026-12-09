@@ -17,6 +17,13 @@ enum ProConfig {
     static let publicKey = ""
     static let testPublicKey = "FmZq5muSV5t9eUbGde2xRoEg7PeIVx7LrGNbM9Bzd8A="
 
+    #if DEBUG && !ORBITA_STORE && !ORBITA_DIRECT
+    private static let localTestPublicKey: String? = {
+        guard let url = Bundle.main.url(forResource: "OrbitaTestPublicKey", withExtension: "txt") else { return nil }
+        return try? String(contentsOf: url, encoding: .utf8)
+    }()
+    #endif
+
     #if ORBITA_DIRECT
     static let coffeeLink = "https://orbita.davidvazguijarro.es/cafe.php"
     static let testMode = false
@@ -33,11 +40,20 @@ enum ProConfig {
     }
 
     static func acceptedPro(_ token: String) -> Bool {
-        valid(token, prefix: "ORB1") || (testMode && valid(token, prefix: "ORB1", key: testPublicKey))
+        accepted(token, prefix: "ORB1")
     }
 
     static func acceptedSupporter(_ token: String) -> Bool {
-        valid(token, prefix: "ORBS") || (testMode && valid(token, prefix: "ORBS", key: testPublicKey))
+        accepted(token, prefix: "ORBS")
+    }
+
+    private static func accepted(_ token: String, prefix: String) -> Bool {
+        if valid(token, prefix: prefix) { return true }
+        guard testMode else { return false }
+        #if DEBUG && !ORBITA_STORE && !ORBITA_DIRECT
+        if let localTestPublicKey, valid(token, prefix: prefix, key: localTestPublicKey) { return true }
+        #endif
+        return valid(token, prefix: prefix, key: testPublicKey)
     }
 
     /// Validates ORB1/ORBS.<payment hash>.<Ed25519 signature>. Expiring keys are deliberately unsupported.
