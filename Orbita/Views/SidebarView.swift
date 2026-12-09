@@ -33,45 +33,44 @@ struct SidebarView: View {
 
 struct FileTreeView: View {
     @Bindable var workspace: Workspace
+    /// Proyectos plegados en la barra lateral (solo se despliega el activo).
+    @State private var collapsed: Set<String> = []
 
     var body: some View {
         if let root = workspace.rootNode {
+            let projects = workspace.openProjects.isEmpty ? [root.url] : workspace.openProjects
+            let activeKey = Workspace.projectKey(root.url)
             List(selection: $workspace.sidebarSelection) {
-                Section {
-                    OutlineGroup(root.children ?? [], children: \.children) { node in
-                        FileRowView(node: node, workspace: workspace)
+                ForEach(projects, id: \.self) { url in
+                    let key = Workspace.projectKey(url)
+                    let isActive = key == activeKey
+                    let expanded = isActive && !collapsed.contains(key)
+                    Section {
+                        if expanded {
+                            OutlineGroup(root.children ?? [], children: \.children) { node in
+                                FileRowView(node: node, workspace: workspace)
+                            }
+                        }
+                    } header: {
+                        ProjectHeader(workspace: workspace, url: url, root: isActive ? root : nil,
+                                      expanded: expanded) {
+                            if isActive {
+                                if collapsed.contains(key) { collapsed.remove(key) } else { collapsed.insert(key) }
+                            } else {
+                                collapsed.remove(key)
+                                workspace.openFolder(url)
+                            }
+                        }
                     }
-                } header: {
-                    HStack(spacing: 8) {
-                        ProjectSwitcher(workspace: workspace, current: root)
-                        Spacer()
-                        Button {
-                            workspace.createFile(in: root.url)
-                        } label: {
-                            Image(systemName: "doc.badge.plus")
-                        }
-                        .help("New File at Root")
-                        Button {
-                            workspace.createFolder(in: root.url)
-                        } label: {
-                            Image(systemName: "folder.badge.plus")
-                        }
-                        .help("New Folder at Root")
-                        Button {
-                            workspace.refreshTree()
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                        }
-                        .help("Refresh (⇧⌘R)")
-                        Button {
-                            workspace.closeProject(root.url)
-                        } label: {
-                            Image(systemName: "xmark")
-                        }
-                        .help("Close Project")
-                    }
-                    .buttonStyle(.borderless)
                 }
+                Button {
+                    workspace.openFolderPanel()
+                } label: {
+                    Label("Add Project…", systemImage: "plus")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.borderless)
+                .selectionDisabled()
             }
             .listStyle(.sidebar)
             .onChange(of: workspace.sidebarSelection) { _, url in
@@ -94,41 +93,64 @@ struct FileTreeView: View {
     }
 }
 
-/// Nombre del proyecto activo con un menú para cambiar a otro, añadir uno o cerrarlo.
-struct ProjectSwitcher: View {
+/// Cabecera de un proyecto en la barra lateral: flecha para plegarlo, nombre y acciones.
+struct ProjectHeader: View {
     let workspace: Workspace
-    let current: FileNode
+    let url: URL
+    /// Nodo raíz si es el proyecto activo; nil si está en segundo plano.
+    let root: FileNode?
+    let expanded: Bool
+    let toggle: () -> Void
 
     var body: some View {
-        Menu {
-            ForEach(workspace.openProjects, id: \.self) { url in
-                let isCurrent = Workspace.projectKey(url) == Workspace.projectKey(current.url)
-                let unsaved = workspace.projectHasUnsavedChanges(url)
-                Button {
-                    workspace.openFolder(url)
-                } label: {
-                    if isCurrent {
-                        Label(url.lastPathComponent, systemImage: "checkmark")
-                    } else if unsaved {
-                        Label(url.lastPathComponent, systemImage: "circle.fill")
-                    } else {
-                        Text(verbatim: url.lastPathComponent)
-                    }
+        HStack(spacing: 8) {
+            HStack(spacing: 5) {
+                Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+                    .frame(width: 10)
+                Text(verbatim: url.lastPathComponent)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .foregroundStyle(root == nil ? .secondary : .primary)
+                if workspace.projectHasUnsavedChanges(url) {
+                    Image(systemName: "circle.fill")
+                        .font(.system(size: 5))
+                        .foregroundStyle(.secondary)
+                        .help("Unsaved changes")
                 }
-                .help(url.path(percentEncoded: false))
             }
-            Divider()
-            Button("Add Project…") { workspace.openFolderPanel() }
-            Button("Close “\(current.name)”") { workspace.closeProject(current.url) }
-        } label: {
-            Text(verbatim: current.name)
-                .lineLimit(1)
-                .truncationMode(.middle)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: toggle)
+            .help(root == nil ? Text("Switch to This Project") : Text(verbatim: url.path(percentEncoded: false)))
+            Spacer()
+            if let root, expanded {
+                Button {
+                    workspace.createFile(in: root.url)
+                } label: {
+                    Image(systemName: "doc.badge.plus")
+                }
+                .help("New File at Root")
+                Button {
+                    workspace.createFolder(in: root.url)
+                } label: {
+                    Image(systemName: "folder.badge.plus")
+                }
+                .help("New Folder at Root")
+                Button {
+                    workspace.refreshTree()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .help("Refresh (⇧⌘R)")
+            }
+            Button {
+                workspace.closeProject(url)
+            } label: {
+                Image(systemName: "xmark")
+            }
+            .help("Close Project")
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.visible)
-        .fixedSize()
-        .help("Switch Project")
+        .buttonStyle(.borderless)
     }
 }
 

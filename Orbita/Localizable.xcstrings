@@ -1354,17 +1354,6 @@
         }
       }
     },
-    "Close “%@”" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerrar «%@»"
-          }
-        }
-      }
-    },
     "Code Folding" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5325,13 +5314,13 @@
         }
       }
     },
-    "Switch Project" : {
+    "Switch to This Project" : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambiar de proyecto"
+            "value" : "Cambiar a este proyecto"
           }
         }
       }
@@ -6058,6 +6047,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Error desconocido."
+          }
+        }
+      }
+    },
+    "Unsaved changes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambios sin guardar"
           }
         }
       }
