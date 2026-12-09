@@ -26,8 +26,8 @@ struct CustomThemeControls: View {
     @State private var colors: [Color] = [Color(nsColor: NSColor(hex: 0x171929)), .white, .purple, .mint]
     @AppStorage("orbita.themes") private var saved = ""
     var body: some View {
-        Section(String(localized: "Custom themes")) {
-            if OrbitaLicense.shared.unlocked {
+        Section {
+            Group {
                 ForEach(saved.split(separator: ",").map(String.init), id: \.self) { id in
                     if let palette = EditorPalette.custom(id) {
                         HStack {
@@ -67,7 +67,10 @@ struct CustomThemeControls: View {
                     saved = list.joined(separator: ",")
                     settings.themeID = id
                 }
-            } else { ProHint() }
+            }
+            .disabled(!OrbitaLicense.shared.unlocked)
+        } header: {
+            ProSectionHeader(title: String(localized: "Custom themes"))
         }
     }
 }
@@ -103,15 +106,18 @@ struct PreferenceTransfer: View {
     let settings: AppSettings
     @State private var status = ""
     var body: some View {
-        Section(String(localized: "Share preferences")) {
-            if OrbitaLicense.shared.unlocked {
+        Section {
+            Group {
                 Text(String(localized: "Save the JSON in iCloud Drive and open it on another Mac. Only editor settings and the active theme are included."))
                 HStack {
                     Button(String(localized: "Export…")) { transfer(false) }
                     Button(String(localized: "Import…")) { transfer(true) }
                 }
                 if !status.isEmpty { Text(status).font(.caption) }
-            } else { ProHint() }
+            }
+            .disabled(!OrbitaLicense.shared.unlocked)
+        } header: {
+            ProSectionHeader(title: String(localized: "Share preferences"))
         }
     }
     private func transfer(_ reading: Bool) {
@@ -146,7 +152,7 @@ struct ServerPresets: View {
     @AppStorage("orbita.server.presets") private var data = Data()
     private var profiles: [DeployProfile] { (try? JSONDecoder().decode([DeployProfile].self, from: data)) ?? [] }
     var body: some View {
-        if OrbitaLicense.shared.unlocked {
+        HStack {
             Menu(String(localized: "Saved profiles")) {
                 Button(String(localized: "Add current profile")) {
                     write(profiles + [profile])
@@ -162,7 +168,9 @@ struct ServerPresets: View {
                     }
                 }
             }
-        } else { HStack { Text(String(localized: "Saved profiles")); ProHint() } }
+            .disabled(!OrbitaLicense.shared.unlocked)
+            if !OrbitaLicense.shared.unlocked { ProHint() }
+        }
     }
     private func write(_ items: [DeployProfile]) {
         if let encoded = try? JSONEncoder().encode(items) { data = encoded }

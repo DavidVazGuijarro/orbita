@@ -39,7 +39,14 @@ final class OrbitaLicense {
     private(set) var busy = false
     var message = ""
     private let key = "orbita.direct.license.v1"
+    /// Solo en compilaciones de prueba (Debug): bloquea Pro para ver la app como un usuario Free.
+    var simulateFree = UserDefaults.standard.bool(forKey: "orbita.debug.simulateFree") {
+        didSet { UserDefaults.standard.set(simulateFree, forKey: "orbita.debug.simulateFree") }
+    }
     var unlocked: Bool {
+        #if DEBUG
+        if simulateFree { return false }
+        #endif
         #if ORBITA_STORE || ORBITA_DIRECT
         return purchased
         #else
@@ -182,13 +189,27 @@ struct LicenseView: View {
                     Link(String(localized: "Buy me a coffee · Optional"), destination: url)
                 }
                 #else
-                Text(String(localized: "All features are free during launch. You will never be charged automatically."))
-                    .foregroundStyle(.secondary)
+                if license.unlocked {
+                    Text(String(localized: "All features are free during launch. You will never be charged automatically."))
+                        .foregroundStyle(.secondary)
+                }
                 #endif
                 if license.busy { ProgressView().controlSize(.small) }
                 if !license.message.isEmpty { Text(license.message).textSelection(.enabled) }
             }
             .disabled(license.busy)
+            #if DEBUG
+            Section {
+                Toggle(String(localized: "Simulate Órbita Free"), isOn: Binding(
+                    get: { license.simulateFree },
+                    set: { license.simulateFree = $0 }))
+                Text(String(localized: "Only in builds run from Xcode. Locks the Pro features so you can try the app as a Free user."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text(String(localized: "Testing"))
+            }
+            #endif
         }
         .formStyle(.grouped)
         #if ORBITA_STORE
@@ -197,10 +218,30 @@ struct LicenseView: View {
     }
 }
 
+/// Etiqueta «Pro» con candado junto a una función bloqueada. Abre la ventana de licencia.
 struct ProHint: View {
     @Environment(\.openWindow) private var openWindow
     var body: some View {
-        Button("Pro") { openWindow(id: "license") }
-            .font(.caption).buttonStyle(.borderless).foregroundStyle(.secondary)
+        Button { openWindow(id: "license") } label: {
+            Label { Text(verbatim: "Pro") } icon: { Image(systemName: "lock.fill") }
+                .font(.caption2.weight(.semibold))
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(.quaternary))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .help(String(localized: "Requires Órbita Pro"))
+    }
+}
+
+/// Cabecera de sección con la etiqueta «Pro» si la función está bloqueada.
+struct ProSectionHeader: View {
+    let title: String
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title)
+            if !OrbitaLicense.shared.unlocked { ProHint() }
+        }
     }
 }

@@ -3719,6 +3719,17 @@
         }
       }
     },
+    "Only in builds run from Xcode. Locks the Pro features so you can try the app as a Free user." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en las compilaciones que ejecutas desde Xcode. Bloquea las funciones Pro para probar la app como un usuario Free."
+          }
+        }
+      }
+    },
     "Only individual files can be uploaded." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4478,6 +4489,17 @@
         }
       }
     },
+    "Requires Órbita Pro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere Órbita Pro"
+          }
+        }
+      }
+    },
     "Reset Editor Settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5127,6 +5149,17 @@
         }
       }
     },
+    "Simulate Órbita Free" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simular Órbita Free"
+          }
+        }
+      }
+    },
     "Size" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5475,6 +5508,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probar conexión"
+          }
+        }
+      }
+    },
+    "Testing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pruebas"
           }
         }
       }
