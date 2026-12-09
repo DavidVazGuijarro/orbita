@@ -43,9 +43,7 @@ struct FileTreeView: View {
                     }
                 } header: {
                     HStack(spacing: 8) {
-                        Text(root.name)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                        ProjectSwitcher(workspace: workspace, current: root)
                         Spacer()
                         Button {
                             workspace.createFile(in: root.url)
@@ -65,6 +63,12 @@ struct FileTreeView: View {
                             Image(systemName: "arrow.clockwise")
                         }
                         .help("Refresh (⇧⌘R)")
+                        Button {
+                            workspace.closeProject(root.url)
+                        } label: {
+                            Image(systemName: "xmark")
+                        }
+                        .help("Close Project")
                     }
                     .buttonStyle(.borderless)
                 }
@@ -87,6 +91,44 @@ struct FileTreeView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+}
+
+/// Nombre del proyecto activo con un menú para cambiar a otro, añadir uno o cerrarlo.
+struct ProjectSwitcher: View {
+    let workspace: Workspace
+    let current: FileNode
+
+    var body: some View {
+        Menu {
+            ForEach(workspace.openProjects, id: \.self) { url in
+                let isCurrent = Workspace.projectKey(url) == Workspace.projectKey(current.url)
+                let unsaved = workspace.projectHasUnsavedChanges(url)
+                Button {
+                    workspace.openFolder(url)
+                } label: {
+                    if isCurrent {
+                        Label(url.lastPathComponent, systemImage: "checkmark")
+                    } else if unsaved {
+                        Label(url.lastPathComponent, systemImage: "circle.fill")
+                    } else {
+                        Text(verbatim: url.lastPathComponent)
+                    }
+                }
+                .help(url.path(percentEncoded: false))
+            }
+            Divider()
+            Button("Add Project…") { workspace.openFolderPanel() }
+            Button("Close “\(current.name)”") { workspace.closeProject(current.url) }
+        } label: {
+            Text(verbatim: current.name)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.visible)
+        .fixedSize()
+        .help("Switch Project")
     }
 }
 

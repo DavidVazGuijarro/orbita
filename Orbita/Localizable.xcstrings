@@ -683,6 +683,17 @@
         }
       }
     },
+    "Add Project…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir proyecto…"
+          }
+        }
+      }
+    },
     "Add Row" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1299,6 +1310,17 @@
         }
       }
     },
+    "Close Project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar proyecto"
+          }
+        }
+      }
+    },
     "Close Tab" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1328,6 +1350,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerrar el panel dividido (⌘\\)"
+          }
+        }
+      }
+    },
+    "Close “%@”" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar «%@»"
           }
         }
       }
@@ -5288,6 +5321,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intercambiar izquierda y derecha"
+          }
+        }
+      }
+    },
+    "Switch Project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de proyecto"
           }
         }
       }

@@ -9,6 +9,10 @@ final class Workspace {
 
     private(set) var rootURL: URL?
     private(set) var rootNode: FileNode?
+    /// Proyectos abiertos en el selector de la barra lateral. El activo es rootURL.
+    var openProjects: [URL] = []
+    /// Pestañas de los proyectos no activos, en memoria (con sus cambios sin guardar y su deshacer).
+    @ObservationIgnored var parkedProjects: [String: ParkedProject] = [:]
     var documents: [EditorDocument] = []
     var selectedDocumentID: EditorDocument.ID?
     var sidebarSelection: URL?
@@ -49,13 +53,28 @@ final class Workspace {
     private let lastFolderKey = "lastFolderPath"
     private let openFilesKey = "sessionOpenFiles"
     private let selectedFileKey = "sessionSelectedFile"
+    private let openProjectsKey = "openProjects"
+    private let projectTabsKey = "projectTabs"
+    private let projectSelectedTabKey = "projectSelectedTab"
     @ObservationIgnored private var isRestoringSession = false
+
+    struct ParkedProject {
+        let documents: [EditorDocument]
+        let selectedID: EditorDocument.ID?
+        let splitID: EditorDocument.ID?
+        let sidebarSelection: URL?
+    }
 
     init() {
         let settings = AppSettings.shared
         if settings.reopenLastFolder, let path = UserDefaults.standard.string(forKey: lastFolderKey) {
             var isDir: ObjCBool = false
             if FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue {
+                openProjects = (UserDefaults.standard.stringArray(forKey: openProjectsKey) ?? []).compactMap { saved in
+                    var savedIsDir: ObjCBool = false
+                    guard FileManager.default.fileExists(atPath: saved, isDirectory: &savedIsDir), savedIsDir.boolValue else { return nil }
+                    return URL(fileURLWithPath: saved, isDirectory: true)
+                }
                 setRoot(URL(fileURLWithPath: path, isDirectory: true))
                 if settings.restoreTabs { restoreSession() }
             }
@@ -81,6 +100,15 @@ final class Workspace {
         let paths = documents.compactMap { $0.url?.path(percentEncoded: false) }
         UserDefaults.standard.set(paths, forKey: openFilesKey)
         UserDefaults.standard.set(selectedDocument?.url?.path(percentEncoded: false), forKey: selectedFileKey)
+        if let rootURL {
+            let key = Workspace.projectKey(rootURL)
+            var tabs = UserDefaults.standard.dictionary(forKey: projectTabsKey) as? [String: [String]] ?? [:]
+            var selected = UserDefaults.standard.dictionary(forKey: projectSelectedTabKey) as? [String: String] ?? [:]
+            tabs[key] = paths
+            selected[key] = selectedDocument?.url?.path(percentEncoded: false)
+            UserDefaults.standard.set(tabs, forKey: projectTabsKey)
+            UserDefaults.standard.set(selected, forKey: projectSelectedTabKey)
+        }
     }
 
     // MARK: - Estado derivado
@@ -136,21 +164,132 @@ final class Workspace {
         }
     }
 
+    /// Abre una carpeta como proyecto o cambia a ella si ya está abierta.
+    /// Las pestañas del proyecto anterior se guardan, sin cerrarlas, para cuando se vuelva a él.
     func openFolder(_ url: URL) {
-        guard confirmCloseAll() else { return }
+        if let rootURL, Workspace.projectKey(rootURL) == Workspace.projectKey(url) { return }
+        parkCurrentProject()
+        setRoot(url)
+        restoreProjectTabs(url)
+        persistSession()
+    }
+
+    static func projectKey(_ url: URL) -> String {
+        var path = url.standardizedFileURL.path(percentEncoded: false)
+        while path.count > 1, path.hasSuffix("/") { path.removeLast() }
+        return path
+    }
+
+    private func parkCurrentProject() {
+        guard let rootURL else { return }
+        parkedProjects[Workspace.projectKey(rootURL)] = ParkedProject(
+            documents: documents, selectedID: selectedDocumentID,
+            splitID: splitDocumentID, sidebarSelection: sidebarSelection)
         splitDocumentID = nil
         documents.removeAll()
         selectedDocumentID = nil
         sidebarSelection = nil
+        compareMark = nil
         search.clear()
-        setRoot(url)
-        persistSession()
+    }
+
+    private func restoreProjectTabs(_ url: URL) {
+        let key = Workspace.projectKey(url)
+        if let parked = parkedProjects.removeValue(forKey: key) {
+            documents = parked.documents
+            splitDocumentID = parked.splitID
+            reloadExternalChanges()
+            if let document = documents.first(where: { $0.id == parked.selectedID }) ?? documents.first {
+                select(document)
+            }
+            sidebarSelection = parked.sidebarSelection
+            return
+        }
+        guard AppSettings.shared.restoreTabs,
+              let paths = (UserDefaults.standard.dictionary(forKey: projectTabsKey) as? [String: [String]])?[key]
+        else { return }
+        isRestoringSession = true
+        for path in paths { openFile(URL(fileURLWithPath: path)) }
+        isRestoringSession = false
+        if let selectedPath = (UserDefaults.standard.dictionary(forKey: projectSelectedTabKey) as? [String: String])?[key],
+           let document = documents.first(where: { $0.url?.path(percentEncoded: false) == selectedPath }) {
+            select(document)
+        }
+    }
+
+    /// Cierra un proyecto del selector. Si tiene cambios sin guardar, se pasa a él para preguntar.
+    func closeProject(_ url: URL) {
+        let key = Workspace.projectKey(url)
+        if let rootURL, Workspace.projectKey(rootURL) != key {
+            if parkedProjects[key]?.documents.contains(where: \.isDirty) == true {
+                openFolder(url)
+            } else {
+                parkedProjects[key] = nil
+                openProjects.removeAll { Workspace.projectKey($0) == key }
+                saveOpenProjects()
+                return
+            }
+        }
+        guard confirmCloseAll() else { return }
+        let index = openProjects.firstIndex { Workspace.projectKey($0) == key } ?? 0
+        openProjects.removeAll { Workspace.projectKey($0) == key }
+        saveOpenProjects()
+        splitDocumentID = nil
+        documents.removeAll()
+        selectedDocumentID = nil
+        sidebarSelection = nil
+        compareMark = nil
+        search.clear()
+        UploadOnSave.shared.stop()
+        PHPServer.shared.stop()
+        rootURL = nil
+        rootNode = nil
+        UserDefaults.standard.removeObject(forKey: lastFolderKey)
+        GitState.shared.refresh(root: nil)
+        if !openProjects.isEmpty {
+            openFolder(openProjects[min(index, openProjects.count - 1)])
+        } else {
+            persistSession()
+        }
+    }
+
+    func closeCurrentProject() {
+        guard let rootURL else { NSSound.beep(); return }
+        closeProject(rootURL)
+    }
+
+    func projectHasUnsavedChanges(_ url: URL) -> Bool {
+        if let rootURL, Workspace.projectKey(rootURL) == Workspace.projectKey(url) {
+            return documents.contains(where: \.isDirty)
+        }
+        return parkedProjects[Workspace.projectKey(url)]?.documents.contains(where: \.isDirty) ?? false
+    }
+
+    /// Al salir: pregunta por los cambios sin guardar de todos los proyectos, no solo del activo.
+    func confirmQuit() -> Bool {
+        guard confirmCloseAll() else { return false }
+        let original = rootURL
+        let pending = parkedProjects.filter { $0.value.documents.contains(where: \.isDirty) }.keys
+        for key in pending {
+            openFolder(URL(fileURLWithPath: key, isDirectory: true))
+            guard confirmCloseAll() else { return false }
+        }
+        if let original { openFolder(original) }
+        return true
+    }
+
+    private func saveOpenProjects() {
+        UserDefaults.standard.set(openProjects.map { Workspace.projectKey($0) }, forKey: openProjectsKey)
     }
 
     private func setRoot(_ url: URL) {
         UploadOnSave.shared.stop()
         rootURL = url
         rootNode = FileNode(url: url, isDirectory: true)
+        if !openProjects.contains(where: { Workspace.projectKey($0) == Workspace.projectKey(url) }) {
+            openProjects.append(url)
+            saveOpenProjects()
+        }
         UserDefaults.standard.set(url.path(percentEncoded: false), forKey: lastFolderKey)
         AppSettings.shared.noteRecentFolder(url)
         GitState.shared.refresh(root: url)

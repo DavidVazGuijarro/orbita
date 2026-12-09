@@ -56,6 +56,8 @@ struct OrbitaCommands: Commands {
                 Button("Clear Menu") { AppSettings.shared.clearRecentFolders() }
                     .disabled(recents.isEmpty)
             }
+            Button("Close Project") { workspace.closeCurrentProject() }
+                .disabled(workspace.rootURL == nil)
             Button("Quick Open…") { workspace.showQuickOpen = true }
                 .keyboardShortcut("p")
             Button("Command Palette…") { workspace.showCommandPalette = true }
