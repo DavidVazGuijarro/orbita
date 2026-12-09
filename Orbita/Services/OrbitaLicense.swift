@@ -125,6 +125,8 @@ final class OrbitaLicense {
     private let supporterKey = "orbita.direct.supporter.v1"
     private let subscriptionKey = "orbita.direct.subscription.v1"
     private let giftKey = "orbita.direct.gift.v1"
+    /// Clave de regalo guardada en este Mac (identifica el canje al enviar la reseña).
+    var giftToken: String? { UserDefaults.standard.string(forKey: giftKey) }
     private let leaseKey = "orbita.direct.lease.v1"
     private var lastLeaseCheck = Date.distantPast
 
@@ -392,6 +394,7 @@ struct LicenseView: View {
     @State private var token = ""
     #if !ORBITA_STORE
     @State private var giftLeft = 0
+    @State private var showReview = false
     #endif
 
     var body: some View {
@@ -421,6 +424,9 @@ struct LicenseView: View {
                         Label(String(localized: "Órbita Pro is yours forever."), systemImage: "infinity").foregroundStyle(.secondary)
                     } else if let email = license.giftedTo {
                         Label(String(localized: "Órbita Pro gifted to \(email). Thank you for testing!"), systemImage: "gift").foregroundStyle(.secondary)
+                        #if !ORBITA_STORE
+                        Button(String(localized: "Write a review"), systemImage: "star.bubble") { showReview = true }
+                        #endif
                     } else {
                         Label(String(localized: "Órbita Pro is active with your monthly contribution."), systemImage: "heart").foregroundStyle(.secondary)
                     }
@@ -481,6 +487,7 @@ struct LicenseView: View {
         .task { await license.load() }
         #else
         .task { giftLeft = await ProConfig.giftCampaignLeft() }
+        .sheet(isPresented: $showReview) { GiftReviewSheet() }
         #endif
     }
 }
