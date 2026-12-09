@@ -32,7 +32,7 @@ enum ProConfig {
     #endif
     static var coffeeLink: String {
         let language = Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? "es" : "en"
-        return "https://orbita.davidvazguijarro.es/cafe.php?lang=" + language + (testMode ? "&prueba=1" : "")
+        return "https://davidvazguijarro.es/proyectos/orbita/cafe.php?lang=" + language + (testMode ? "&prueba=1" : "")
     }
     static func monthlySupportURL(forPro: Bool) -> URL? {
         link(coffeeLink + "&monthly=1" + (forPro ? "&from=pro" : "") + "#monthly")
@@ -40,9 +40,11 @@ enum ProConfig {
     static var lifetimeLink: String { coffeeLink + "#vida" }
 
     static func link(_ value: String) -> URL? {
-        guard let url = URL(string: value), url.scheme == "https",
-              url.host == "orbita.davidvazguijarro.es", !url.path.isEmpty else { return nil }
-        return url
+        guard let url = URL(string: value), url.scheme == "https", !url.path.isEmpty else { return nil }
+        // Host anterior (versiones ya instaladas) y ubicación actual dentro de davidvazguijarro.es.
+        if url.host == "orbita.davidvazguijarro.es" { return url }
+        if url.host == "davidvazguijarro.es", url.path.hasPrefix("/proyectos/orbita/") { return url }
+        return nil
     }
 
     static func acceptedPro(_ token: String) -> Bool {

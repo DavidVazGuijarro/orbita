@@ -2,9 +2,9 @@ import SwiftUI
 import AppKit
 
 enum OrbitaLinks {
-    static let website = URL(string: "https://orbita.davidvazguijarro.es/")!
+    static let website = URL(string: "https://davidvazguijarro.es/proyectos/orbita/")!
     static let profile = URL(string: "https://x.com/davidvaz1999")!
-    static let websiteTitle = "orbita.davidvazguijarro.es"
+    static let websiteTitle = "davidvazguijarro.es/proyectos/orbita"
     static let profileTitle = "X · @davidvaz1999"
 }
 

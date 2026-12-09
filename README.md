@@ -25,4 +25,4 @@ Los proyectos y preferencias permanecen en el Mac. Órbita no incluye analítica
 
 ## Autor
 
-[David Vaz Guijarro](https://x.com/davidvaz1999) · [orbita.davidvazguijarro.es](https://orbita.davidvazguijarro.es)
+[David Vaz Guijarro](https://x.com/davidvaz1999) · [davidvazguijarro.es/proyectos/orbita](https://davidvazguijarro.es/proyectos/orbita/)
