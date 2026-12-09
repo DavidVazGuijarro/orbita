@@ -432,10 +432,12 @@ struct LicenseView: View {
 
             Section {
                 Text(String(localized: "Local history, project tasks, unlimited projects and profiles, snippets and project templates."))
-                if license.purchased {
-                    Label(String(localized: "Órbita Pro is yours forever."), systemImage: "infinity").foregroundStyle(.secondary)
-                } else if license.leased {
-                    Label(String(localized: "Órbita Pro is active with your monthly contribution."), systemImage: "heart").foregroundStyle(.secondary)
+                if license.isPro {
+                    if license.purchased || license.simulatePro {
+                        Label(String(localized: "Órbita Pro is yours forever."), systemImage: "infinity").foregroundStyle(.secondary)
+                    } else {
+                        Label(String(localized: "Órbita Pro is active with your monthly contribution."), systemImage: "heart").foregroundStyle(.secondary)
+                    }
                 } else {
                     #if ORBITA_STORE
                     ForEach(license.products.filter { $0.id == ProConfig.lifetime }, id: \.id) { product in
