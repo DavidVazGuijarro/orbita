@@ -1,6 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Optional support for development. Your Pro license is permanent." : {"localizations":{"es":{"stringUnit":{"state":"translated","value":"Aportación voluntaria para el desarrollo. Tu licencia Pro es permanente."}}}},
     "No previous license purchase found." : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "No se ha encontrado ninguna compra anterior de licencia."}}}},
     "Paste your web license to activate it permanently." : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Pega tu licencia web para activarla para siempre."}}}},
     "Project name" : {"localizations": {"es": {"stringUnit": {"state": "translated", "value": "Nombre del proyecto"}}}},

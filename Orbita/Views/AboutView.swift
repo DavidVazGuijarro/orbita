@@ -70,7 +70,7 @@ struct AboutView: View {
             .padding(.top, 22)
 
             #if !ORBITA_STORE
-            if let url = ProConfig.link(ProConfig.coffeeLink + "&monthly=1#monthly") {
+            if let url = ProConfig.monthlySupportURL(forPro: OrbitaLicense.shared.isPro) {
                 Link("Support Órbita monthly", destination: url).font(.caption).padding(.top, 8)
             }
             #endif

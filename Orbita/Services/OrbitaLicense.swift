@@ -34,6 +34,9 @@ enum ProConfig {
         let language = Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? "es" : "en"
         return "https://orbita.davidvazguijarro.es/cafe.php?lang=" + language + (testMode ? "&prueba=1" : "")
     }
+    static func monthlySupportURL(forPro: Bool) -> URL? {
+        link(coffeeLink + "&monthly=1" + (forPro ? "&from=pro" : "") + "#monthly")
+    }
     static var lifetimeLink: String { coffeeLink + "#vida" }
 
     static func link(_ value: String) -> URL? {
@@ -340,12 +343,14 @@ struct LicenseView: View {
                 }
                 .font(.title2.bold())
                 NoAdsBanner()
-                Text(String(localized: "Free forever: editor, split editor, Git, terminal, SQLite and one project with one server."))
+                if license.tier == .free {
+                    Text(String(localized: "Free forever: editor, split editor, Git, terminal, SQLite and one project with one server."))
+                }
             }
 
             Section {
                 Text(String(localized: "Local history, project tasks, unlimited projects and profiles, and everything in Plus."))
-                if license.purchased {
+                if license.isPro {
                     Label(String(localized: "Órbita Pro is yours forever."), systemImage: "infinity").foregroundStyle(.secondary)
                 } else {
                     #if ORBITA_STORE
@@ -373,38 +378,50 @@ struct LicenseView: View {
                 if !license.message.isEmpty { Text(license.message).textSelection(.enabled) }
             } header: { Text(verbatim: "Órbita Pro") }.disabled(license.busy)
 
-            Section("Plus") {
-                Text("Ten projects and server profiles, reusable snippets and project templates.")
-                if license.plus || license.isPro {
-                    Label("Included", systemImage: "checkmark")
-                } else {
-                    #if ORBITA_STORE
-                    ForEach(license.products.filter { $0.id == ProConfig.plusProduct }, id: \.id) { product in
-                        Button(product.displayPrice) { Task { await license.buy(product) } }
+            if !license.isPro {
+                Section("Plus") {
+                    Text("Ten projects and server profiles, reusable snippets and project templates.")
+                    if license.tier == .plus {
+                        Label("Included", systemImage: "checkmark")
+                    } else {
+                        #if ORBITA_STORE
+                        ForEach(license.products.filter { $0.id == ProConfig.plusProduct }, id: \.id) { product in
+                            Button(product.displayPrice) { Task { await license.buy(product) } }
+                        }
+                        #else
+                        if let url = ProConfig.link(ProConfig.coffeeLink + "#plus") {
+                            Link("Buy Plus (€8)", destination: url)
+                        }
+                        #endif
                     }
-                    #else
-                    if let url = ProConfig.link(ProConfig.coffeeLink + "#plus") {
-                        Link("Buy Plus (€8)", destination: url)
-                    }
-                    #endif
                 }
             }
 
-            Section {
-                Text(String(localized: "Collaborator unlocks up to 3 simultaneous projects, 3 server profiles, 4 exclusive themes, the theme creator, preference transfer and upload on save forever.")).foregroundStyle(.secondary)
-                Text(String(localized: "From €3, paid once."))
-                    .font(.caption).foregroundStyle(.secondary)
-                if license.isSupporter { SupporterBadge() }
-                #if ORBITA_STORE
-                ForEach(license.products.filter { ProConfig.supporters.contains($0.id) }, id: \.id) { product in
-                    Button { Task { await license.buy(product) } } label: { Label("\(product.displayName) · \(product.displayPrice)", systemImage: "cup.and.saucer") }
+            if license.tier == .free {
+                Section {
+                    Text(String(localized: "Collaborator unlocks up to 3 simultaneous projects, 3 server profiles, 4 exclusive themes, the theme creator, preference transfer and upload on save forever.")).foregroundStyle(.secondary)
+                    Text(String(localized: "From €3, paid once."))
+                        .font(.caption).foregroundStyle(.secondary)
+                    #if ORBITA_STORE
+                    ForEach(license.products.filter { ProConfig.supporters.contains($0.id) }, id: \.id) { product in
+                        Button { Task { await license.buy(product) } } label: { Label("\(product.displayName) · \(product.displayPrice)", systemImage: "cup.and.saucer") }
+                    }
+                    #else
+                    if let url = ProConfig.link(ProConfig.coffeeLink + "#colaborador") {
+                        Link(destination: url) { Label(String(localized: "Become a Collaborator (from €3)"), systemImage: "heart") }
+                    }
+                    #endif
+                } header: { Text(String(localized: "Collaborator")) }
+            }
+            #if !ORBITA_STORE
+            if license.isPro, let url = ProConfig.monthlySupportURL(forPro: true) {
+                Section {
+                    Link(destination: url) { Label("Support Órbita monthly", systemImage: "heart") }
+                    Text("Optional support for development. Your Pro license is permanent.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-                #else
-                if let url = ProConfig.link(ProConfig.coffeeLink + "#colaborador") {
-                    Link(destination: url) { Label(String(localized: "Become a Collaborator (from €3)"), systemImage: "heart") }
-                }
-                #endif
-            } header: { Text(String(localized: "Collaborator")) }
+            }
+            #endif
 
             #if DEBUG
             Section {

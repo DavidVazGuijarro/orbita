@@ -129,7 +129,9 @@ function checkoutRateLimited(): bool {
 $en = ($_GET['lang'] ?? $_POST['lang'] ?? '') === 'en';
 $t = fn(string $es, string $english): string => $en ? $english : $es;
 $lang = $en ? 'en' : 'es';
-$base = ORBITA_PAGE.'?lang='.$lang;
+$supportPage = ($_GET['monthly'] ?? '') === '1';
+$fromPro = $supportPage && ($_GET['from'] ?? '') === 'pro';
+$base = ORBITA_PAGE.'?lang='.$lang.($supportPage ? '&monthly=1' : '').($fromPro ? '&from=pro' : '');
 $portal = (string)($c[$wantsTest ? 'portal_test' : 'portal_live'] ?? '');
 $monthlyEnabled = (bool)preg_match('~^https://billing[.]stripe[.]com/p/login/[A-Za-z0-9_]+$~D', $portal);
 $error = '';
@@ -243,23 +245,26 @@ footer{margin-top:22px}.checks{list-style:none;padding:0}.ok{color:#17643e}.ko,#
 @media(max-width:640px){.plans{grid-template-columns:1fr}}
 </style>
 </head><body><main>
-<nav><a class="brand" href="<?= $en ? '/en/' : '/' ?>">Órbita</a><a href="?<?= $h(http_build_query(array_merge(array_intersect_key($_GET,array_flip(['session','prueba'])),['lang'=>$en?'es':'en']))) ?>"><?= $en ? 'Español' : 'English' ?></a></nav>
-<header><h1><?= $t('Licencias de Órbita','Órbita licenses') ?></h1><p><?= $t('Un pago por licencia. Free es gratis para siempre.','Pay once for a license. Free stays free.') ?></p></header>
+<nav><a class="brand" href="<?= $en ? '/en/' : '/' ?>">Órbita</a><a href="?<?= $h(http_build_query(array_merge(array_intersect_key($_GET,array_flip(['session','prueba','monthly','from'])),['lang'=>$en?'es':'en']))) ?>"><?= $en ? 'Español' : 'English' ?></a></nav>
+<?php if ($supportPage): ?><header><h1><?= $t('Apoyar el desarrollo de Órbita','Support Órbita development') ?></h1></header><?php else: ?>
+<header><h1><?= $t('Licencias de Órbita','Órbita licenses') ?></h1><p><?= $t('Un pago por licencia. Free es gratis para siempre.','Pay once for a license. Free stays free.') ?></p></header><?php endif; ?>
 <?php if ($test): ?><p class="test"><?= $t('Modo de prueba. Usa 4242 4242 4242 4242, una fecha futura y cualquier CVC.', 'Test mode. Use 4242 4242 4242 4242, a future expiry and any CVC.') ?></p><?php endif; ?>
 <?php if ($error): ?><p role="alert" id="error"><?= $h($error) ?></p><?php endif; ?>
-<?php if ($shownKey || $plusKey || $supporterKey): ?>
+<?php if ($fromPro && $supporterKey && ($session['metadata']['orbita'] ?? '') === 'monthly'): ?>
+<section class="card"><h2><?= $t('Gracias por tu apoyo','Thank you for your support') ?></h2><p><?= $t('Tu licencia Pro sigue activa. Puedes gestionar la aportación desde Stripe.', 'Your Pro license remains active. Manage your contribution in Stripe.') ?></p></section>
+<?php elseif ($shownKey || $plusKey || $supporterKey): ?>
 <section class="card"><h2><?= $shownKey ? 'Órbita Pro' : ($plusKey ? 'Órbita Plus' : $t('Colaborador','Supporter')) ?></h2><p><?= $t('Guarda tu clave y pégala en Órbita → Ajustes → Licencia.', 'Save your key and paste it into Órbita → Settings → License.') ?></p><textarea readonly rows="4" aria-label="License"><?= $h($shownKey ?? $plusKey ?? $supporterKey) ?></textarea></section>
 <?php elseif ($coffeePaid): ?><p><?= $t('Gracias por tu apoyo.','Thank you for supporting Órbita.') ?></p>
 <?php elseif (!$mode): ?><section class="card"><?= $t('Los pagos no están disponibles.','Payments are unavailable.') ?>
 <?php if ($wantsTest): ?><ul><?php foreach (['PHP curl'=>extension_loaded('curl'),'PHP sodium'=>extension_loaded('sodium'),'orbita-private.php'=>$configPath !== null,'stripe_test'=>preg_match('/^[sr]k_test_[A-Za-z0-9]{10,}$/D',(string)($c['stripe_test']??'')),'secret_test'=>strlen((string)base64_decode((string)($c['secret_test']??''),true))===64] as $label=>$ok): ?><li><?= $ok?'✓':'×' ?> <?= $h($label) ?></li><?php endforeach; ?></ul><?php endif; ?></section>
 <?php else: $action = $h($base.($test ? '&prueba=1' : '')); ?>
-<div class="plans">
+<?php if (!$supportPage): ?><div class="plans">
 <form class="card" id="vida" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="pro"><h2>Órbita Pro</h2><p class="price">15 €</p><p><?= $t('Historial local, tareas por proyecto y todo Plus. Proyectos y perfiles ilimitados.', 'Local history, project tasks and everything in Plus. Unlimited projects and profiles.') ?></p><button class="pay"><?= $t('Comprar Pro','Buy Pro') ?> · 15 €</button><a style="color:inherit" href="#plus"><?= $t('Ver otros niveles','See other plans') ?></a></form>
 <form class="card" id="plus" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="plus"><h2>Plus</h2><p class="price">8 €</p><p><?= $t('Diez proyectos y diez perfiles, fragmentos reutilizables, plantillas de proyecto y todas las ventajas de Colaborador.', 'Ten projects and ten profiles, reusable snippets, project templates and every Supporter feature.') ?></p><button class="pay"><?= $t('Comprar Plus','Buy Plus') ?> · 8 €</button></form>
 <form class="card" id="colaborador" method="post" action="<?= $action ?>"><h2><?= $t('Colaborador','Supporter') ?></h2><p><?= $t('Tres proyectos y perfiles, cuatro temas, personalización y subida al guardar.', 'Three projects and profiles, four themes, customization and upload on save.') ?></p><p><label><?= $t('Aportación única','One-time contribution') ?> (€) <input name="amount" type="number" min="3" max="500" step=".01" value="3" required></label></p><details><summary><?= $t('Para aportaciones desde 8 €','For contributions of €8 or more') ?></summary><label><input type="checkbox" name="support_only" value="1"> <?= $t('Elijo Colaborador aunque puedo comprar Plus por 8 € o Pro por 15 €.', 'I choose Supporter even though I can buy Plus for €8 or Pro for €15.') ?></label></details><button class="pay"><?= $t('Activar Colaborador','Activate Supporter') ?></button></form>
 <form class="card" id="upgrade" method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="plus-upgrade"><h2>Plus → Pro</h2><p><?= $t('Paga solo la diferencia entre las dos licencias web.', 'Pay only the difference between the two web licenses.') ?></p><label><?= $t('Clave Plus','Plus key') ?> <input type="password" name="license" required autocomplete="off"></label><button class="pay"><?= $t('Pasar a Pro','Upgrade to Pro') ?> · 7 €</button></form>
-</div><details id="monthly" class="card" <?= isset($_GET['monthly'])?'open':'' ?>><summary><?= $t('Apoyar Órbita cada mes','Support Órbita monthly') ?></summary>
-<?php if ($monthlyEnabled): ?><p><?= $t('El primer pago activa Colaborador para siempre. Puedes cancelar los siguientes pagos en el portal de Stripe.', 'Your first payment unlocks Supporter permanently. Cancel future payments in the Stripe portal.') ?></p><form method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="monthly"><label><?= $t('Aportación mensual','Monthly contribution') ?> <select name="amount"><option value="3">3 €</option><option value="5">5 €</option></select></label><button><?= $t('Continuar en Stripe','Continue to Stripe') ?></button></form>
+</div><?php endif; ?><details id="monthly" class="card" <?= $supportPage?'open':'' ?>><summary><?= $t('Apoyar Órbita cada mes','Support Órbita monthly') ?></summary>
+<?php if ($monthlyEnabled): ?><p><?= $fromPro ? $t('Aportación voluntaria. Tu licencia Pro es permanente. Puedes cancelar en Stripe.', 'Support is optional. Your Pro license is permanent. Cancel in Stripe.') : $t('La aportación es voluntaria. Si ya tienes Pro, conservas todas sus funciones aunque canceles. Si usas Free, el primer pago activa Colaborador. Puedes cancelar en Stripe.', 'Support is optional. If you have Pro, you keep every feature even after cancelling. If you use Free, your first payment unlocks Supporter. Cancel in Stripe.') ?></p><form method="post" action="<?= $action ?>"><input type="hidden" name="plan" value="monthly"><label><?= $t('Aportación mensual','Monthly contribution') ?> <select name="amount"><option value="3">3 €</option><option value="5">5 €</option></select></label><button><?= $t('Continuar en Stripe','Continue to Stripe') ?></button></form>
 <?php else: ?><p><?= $t('Las aportaciones mensuales aún no están disponibles.', 'Monthly support is not available yet.') ?></p><?php endif; ?></details>
 <?php endif; ?>
 <footer><a href="<?= $en?'/en/privacy.html':'/privacidad.html' ?>"><?= $t('Privacidad','Privacy') ?></a><?php if ($monthlyEnabled): ?><a href="<?= $h($portal) ?>"><?= $t('Gestionar aportación mensual','Manage monthly support') ?></a><?php endif; ?></footer>
