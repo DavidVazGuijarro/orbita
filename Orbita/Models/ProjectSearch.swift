@@ -29,6 +29,8 @@ final class ProjectSearch {
     var useRegex = false
     /// Texto de reemplazo (en modo regex admite $1, $2…).
     var replacement = ""
+    /// Archivos que el usuario ha desmarcado: no se tocan al reemplazar.
+    var excluded: Set<URL> = []
 
     private(set) var results: [SearchFileResult] = []
     private(set) var isSearching = false
@@ -43,8 +45,37 @@ final class ProjectSearch {
     nonisolated static let maxMatchesPerFile = 300
     nonisolated static let maxFileSize = 2 * 1024 * 1024
 
+    /// Resultados que se reemplazarían (sin los archivos desmarcados).
+    var includedResults: [SearchFileResult] { results.filter { !excluded.contains($0.url) } }
+    var includedMatches: Int { includedResults.reduce(0) { $0 + $1.matches.count } }
+
+    func toggle(_ url: URL) {
+        if excluded.contains(url) { excluded.remove(url) } else { excluded.insert(url) }
+    }
+
+    /// Expresión y plantilla de reemplazo según las opciones actuales (nil si la expresión no es válida).
+    func replacementEngine() -> (regex: NSRegularExpression, template: String)? {
+        let pattern = useRegex ? query : NSRegularExpression.escapedPattern(for: query)
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: caseSensitive ? [] : [.caseInsensitive]) else { return nil }
+        return (regex, useRegex ? replacement : NSRegularExpression.escapedTemplate(for: replacement))
+    }
+
+    /// Cómo quedaría la línea de una coincidencia: texto antes, lo que se quita, lo que se pone y texto después.
+    func replacementPreview(for match: SearchMatch) -> (before: String, old: String, new: String, after: String)? {
+        guard let engine = replacementEngine(), let range = Range(match.previewMatch, in: match.preview) else { return nil }
+        let line = match.preview as NSString
+        let old = String(match.preview[range])
+        var new = replacement
+        if let found = engine.regex.firstMatch(in: match.preview, options: [], range: match.previewMatch) {
+            new = engine.regex.replacementString(for: found, in: match.preview, offset: 0, template: engine.template)
+        }
+        return (line.substring(to: match.previewMatch.location), old, new,
+                line.substring(from: match.previewMatch.location + match.previewMatch.length))
+    }
+
     func clear() {
         task?.cancel()
+        excluded = []
         results = []
         totalMatches = 0
         isTruncated = false
@@ -73,6 +104,7 @@ final class ProjectSearch {
 
         errorMessage = nil
         isSearching = true
+        excluded = []
 
         // La búsqueda va en segundo plano; el resultado se aplica en el hilo principal.
         task = Task { [weak self] in

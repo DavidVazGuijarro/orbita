@@ -39,6 +39,7 @@ struct OrbitaCommands: Commands {
                 openWindow(id: "main")
             }
             Divider()
+            Button("Send Feedback…") { Feedback.send() }
             Button(OrbitaLinks.websiteTitle) { NSWorkspace.shared.open(OrbitaLinks.website) }
             Button(OrbitaLinks.profileTitle) { NSWorkspace.shared.open(OrbitaLinks.profile) }
         }
@@ -83,6 +84,12 @@ struct OrbitaCommands: Commands {
                 }
             } else {
                 Button(String(localized: "Upload on save · Pro")) { openWindow(id: "license") }
+            }
+            if OrbitaLicense.shared.supporterUnlocked {
+                Button("Upload Changed Files…") { workspace.showDeployChanges = true }
+                    .disabled(workspace.rootURL == nil)
+            } else {
+                Button(String(localized: "Upload changed files · Pro")) { openWindow(id: "license") }
             }
             Button("Deployment Settings…") { workspace.showDeploySettings = true }
                 .disabled(workspace.rootURL == nil)

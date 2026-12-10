@@ -138,6 +138,22 @@ enum Deploy {
         return lines.joined(separator: "\n") + "\n"
     }
 
+    /// Archivos que se pueden subir en bloque: dentro del proyecto, sin carpetas ocultas (.git…), claves ni .env.
+    /// Se permite `.htaccess`, que es habitual en un sitio web.
+    static func isUploadable(_ file: URL, root: URL) -> Bool {
+        let base = root.standardizedFileURL.path(percentEncoded: false) + "/"
+        let path = file.standardizedFileURL.path(percentEncoded: false)
+        guard path.hasPrefix(base) else { return false }
+        let parts = path.dropFirst(base.count).split(separator: "/").map(String.init)
+        for (index, part) in parts.enumerated() where part.hasPrefix(".") {
+            if index == parts.count - 1, part == ".htaccess" { continue }
+            return false
+        }
+        guard !["key", "pem", "p12", "env"].contains(file.pathExtension.lowercased()) else { return false }
+        return file.resolvingSymlinksInPath().path(percentEncoded: false)
+            .hasPrefix(root.resolvingSymlinksInPath().path(percentEncoded: false) + "/")
+    }
+
     /// Sube un archivo. Devuelve nil si ha ido bien, o el mensaje de error.
     static func upload(file: URL, root: URL, profile: DeployProfile) async -> String? {
         guard profile.isComplete else { return String(localized: "Set up the server first (File › Deployment Settings…).") }

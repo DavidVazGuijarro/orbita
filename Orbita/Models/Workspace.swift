@@ -27,6 +27,7 @@ final class Workspace {
     var showPreview = false
     var showCommandPalette = false
     var showDeploySettings = false
+    var showDeployChanges = false
     /// Mensaje temporal en la barra de estado (despliegue, formateo…).
     var statusMessage: String?
     /// Se incrementa al guardar para recargar la vista previa.

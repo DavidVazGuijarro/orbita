@@ -47,6 +47,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         GiftNotice.checkInBackground()
         ReviewReminder.checkInBackground()
         #endif
+        // Tras abrir la ventana: ofrece recuperar lo que no se guardó si la sesión anterior se cortó y empieza a guardar copias.
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            DocumentRecovery.shared.start(workspace: Workspace.shared)
+        }
         // Si una herramienta (prettier, php…) termina antes de leer lo que le enviamos, que no cierre Órbita.
         signal(SIGPIPE, SIG_IGN)
         // Lee el PATH del usuario en segundo plano (git, php, node… de Homebrew).
@@ -69,7 +74,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        Workspace.shared.confirmQuit() ? .terminateNow : .terminateCancel
+        guard Workspace.shared.confirmQuit() else { return .terminateCancel }
+        DocumentRecovery.shared.clearAll()
+        return .terminateNow
     }
 
     func applicationWillTerminate(_ notification: Notification) {

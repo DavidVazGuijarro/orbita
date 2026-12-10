@@ -75,6 +75,9 @@ struct ContentView: View {
         .sheet(isPresented: $workspace.showDeploySettings) {
             DeploySettingsView(workspace: workspace)
         }
+        .sheet(isPresented: $workspace.showDeployChanges) {
+            DeployChangesView(workspace: workspace)
+        }
         .onChange(of: workspace.compareRequest) { _, _ in
             openWindow(id: "compare")
         }

@@ -108,6 +108,22 @@ extension Workspace {
         }
     }
 
+    // MARK: - Recuperación
+
+    /// Abre un documento recuperado tras un cierre inesperado, con sus cambios aún sin guardar.
+    func adoptRecovered(path: String?, text: String, encoding: String.Encoding) {
+        let url = path.map { URL(fileURLWithPath: $0) }
+        let document = EditorDocument(url: url, text: text, encoding: encoding)
+        document.isDirty = true
+        if let url, let index = documents.firstIndex(where: { $0.url?.standardizedFileURL == url.standardizedFileURL }) {
+            if splitDocumentID == documents[index].id { splitDocumentID = nil }
+            documents[index] = document
+        } else {
+            documents.append(document)
+        }
+        select(document)
+    }
+
     // MARK: - Despliegue
 
     var deployProfile: DeployProfile? {
@@ -170,14 +186,14 @@ extension Workspace {
 
     func replaceInProject() {
         let search = self.search
-        guard let rootURL, !search.results.isEmpty, !search.query.isEmpty else {
+        guard let rootURL, !search.includedResults.isEmpty, !search.query.isEmpty else {
             NSSound.beep()
             return
         }
 
-        let files = search.results.map(\.url)
+        let files = search.includedResults.map(\.url)
         let alert = NSAlert()
-        alert.messageText = String(localized: "Replace \(search.totalMatches) matches in \(files.count) files?")
+        alert.messageText = String(localized: "Replace \(search.includedMatches) matches in \(files.count) files?")
         alert.informativeText = String(localized: "“\(search.query)” will be replaced with “\(search.replacement)”. Open files with unsaved changes will be skipped. You can undo it in each open file with ⌘Z.") + (search.isTruncated ? String(localized: "\n\nThe search was cut short because there were too many results: only the files in the list will be changed.") : "")
         alert.addButton(withTitle: String(localized: "Replace All"))
         alert.addButton(withTitle: String(localized: "Cancel"))

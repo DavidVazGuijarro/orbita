@@ -68,7 +68,7 @@ struct ProjectSearchView: View {
                     Button("Replace All") {
                         workspace.replaceInProject()
                     }
-                    .disabled(search.results.isEmpty || search.isSearching)
+                    .disabled(search.includedResults.isEmpty || search.isSearching)
                     .help("Replace in all files found")
                 }
                 .controlSize(.small)
@@ -92,7 +92,7 @@ struct ProjectSearchView: View {
                 ForEach(search.results) { file in
                     Section {
                         ForEach(file.matches) { match in
-                            SearchMatchRow(match: match)
+                            SearchMatchRow(match: match, preview: showReplace && !search.excluded.contains(file.url) ? search.replacementPreview(for: match) : nil)
                                 .contentShape(Rectangle())
                                 .onTapGesture {
                                     workspace.openFile(file.url, reveal: match.range)
@@ -100,6 +100,16 @@ struct ProjectSearchView: View {
                         }
                     } header: {
                         HStack(spacing: 5) {
+                            if showReplace {
+                                Toggle("", isOn: Binding(
+                                    get: { !search.excluded.contains(file.url) },
+                                    set: { _ in search.toggle(file.url) }
+                                ))
+                                .toggleStyle(.checkbox)
+                                .labelsHidden()
+                                .controlSize(.small)
+                                .help("Include this file in the replacement")
+                            }
                             Image(systemName: FileIcon.symbol(for: file.url))
                             Text(file.name)
                                 .fontWeight(.semibold)
@@ -170,8 +180,25 @@ struct ProjectSearchView: View {
 
 struct SearchMatchRow: View {
     let match: SearchMatch
+    /// Con el reemplazo abierto: cómo quedaría la línea (lo que se quita tachado en rojo, lo nuevo en verde).
+    var preview: (before: String, old: String, new: String, after: String)?
 
     private var highlighted: AttributedString {
+        if let preview {
+            var before = AttributedString(preview.before)
+            var old = AttributedString(preview.old)
+            old.strikethroughStyle = .single
+            old.foregroundColor = .red
+            old.backgroundColor = Color.red.opacity(0.12)
+            var new = AttributedString(preview.new)
+            new.foregroundColor = Color(nsColor: .systemGreen)
+            new.backgroundColor = Color.green.opacity(0.14)
+            new.font = .system(size: 12, design: .monospaced).weight(.bold)
+            before.append(old)
+            before.append(new)
+            before.append(AttributedString(preview.after))
+            return before
+        }
         var attributed = AttributedString(match.preview)
         if let stringRange = Range(match.previewMatch, in: match.preview),
            let attributedRange = Range(stringRange, in: attributed) {
