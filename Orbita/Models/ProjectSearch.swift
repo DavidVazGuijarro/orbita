@@ -27,6 +27,9 @@ final class ProjectSearch {
     var query = ""
     var caseSensitive = false
     var useRegex = false
+    /// Filtros de ruta separados por comas: «*.php, src/» (incluir) y «vendor/, *.min.js» (excluir).
+    var include = ""
+    var exclude = ""
     /// Texto de reemplazo (en modo regex admite $1, $2…).
     var replacement = ""
     /// Archivos que el usuario ha desmarcado: no se tocan al reemplazar.
@@ -87,6 +90,7 @@ final class ProjectSearch {
     func run(in root: URL?) {
         task?.cancel()
         let text = query
+        let includeText = include, excludeText = exclude
         guard let root, !text.isEmpty else {
             clear()
             return
@@ -109,7 +113,9 @@ final class ProjectSearch {
         // La búsqueda va en segundo plano; el resultado se aplica en el hilo principal.
         task = Task { [weak self] in
             let outcome = await Task.detached(priority: .userInitiated) {
-                let files = Workspace.enumerateFiles(root: root, limit: 30_000)
+                var files = Workspace.enumerateFiles(root: root, limit: 30_000)
+                let keep = PathFilter(include: includeText, exclude: excludeText)
+                if !keep.isEmpty { files = files.filter { keep.allows($0.relativePath) } }
                 return ProjectSearch.search(files, regex: regex)
             }.value
             guard !Task.isCancelled, let self else { return }
@@ -196,5 +202,45 @@ final class ProjectSearch {
 
         results.sort { $0.relativePath.localizedStandardCompare($1.relativePath) == .orderedAscending }
         return (results, total, total >= maxMatches)
+    }
+}
+
+/// Filtros de ruta para la búsqueda: patrones con * y ?, nombres de carpeta («src/») y rutas.
+struct PathFilter: Sendable {
+    private let includes: [String]
+    private let excludes: [String]
+
+    init(include: String, exclude: String) {
+        func tokens(_ text: String) -> [String] {
+            text.split(whereSeparator: { $0 == "," || $0 == "\n" })
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+        }
+        includes = tokens(include)
+        excludes = tokens(exclude)
+    }
+
+    var isEmpty: Bool { includes.isEmpty && excludes.isEmpty }
+
+    func allows(_ relativePath: String) -> Bool {
+        if excludes.contains(where: { Self.matches($0, relativePath) }) { return false }
+        return includes.isEmpty || includes.contains(where: { Self.matches($0, relativePath) })
+    }
+
+    private static func matches(_ token: String, _ path: String) -> Bool {
+        let name = (path as NSString).lastPathComponent
+        var pattern = token
+        if pattern.hasPrefix("./") { pattern.removeFirst(2) }
+        let isFolder = pattern.hasSuffix("/")
+        if isFolder { pattern.removeLast() }
+        let hasWildcard = pattern.contains("*") || pattern.contains("?")
+        if !pattern.contains("/") {
+            // Un nombre suelto: coincide con el archivo o con cualquier carpeta de la ruta.
+            if !isFolder, fnmatch(pattern, name, 0) == 0 { return true }
+            let folders = path.split(separator: "/").dropLast().map(String.init)
+            return folders.contains { fnmatch(pattern, $0, 0) == 0 }
+        }
+        if fnmatch(pattern, path, 0) == 0 { return true }
+        return !hasWildcard ? path.hasPrefix(pattern + "/") : fnmatch(pattern + "/*", path, 0) == 0
     }
 }

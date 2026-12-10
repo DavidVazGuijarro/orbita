@@ -22,7 +22,7 @@ struct CommandPaletteView: View {
 
     /// Comandos que solo aparecen en modo Experto.
     private static let expertOnly: Set<String> = [
-        "terminal", "deploy", "deploySettings", "nextOccurrence", "allOccurrences", "foldAll", "unfoldAll", "compareGit", "cli"
+        "terminal", "http", "deploy", "deploySettings", "nextOccurrence", "allOccurrences", "foldAll", "unfoldAll", "compareGit", "cli"
     ]
 
     private var commands: [PaletteCommand] {
@@ -64,6 +64,7 @@ struct CommandPaletteView: View {
             PaletteCommand(id: "compareSaved", title: String(localized: "Compare with Saved Version"), symbol: "arrow.left.arrow.right", shortcut: "", isEnabled: hasEditor) { workspace.compareWithSaved() },
             PaletteCommand(id: "compareGit", title: String(localized: "Compare with Last Commit (git)"), symbol: "arrow.triangle.branch", shortcut: "", isEnabled: hasEditor) { workspace.compareWithGitHead() },
             PaletteCommand(id: "compareFile", title: String(localized: "Compare with Another File…"), symbol: "doc.on.doc", shortcut: "", isEnabled: hasEditor) { workspace.compareCurrentWithFile() },
+            PaletteCommand(id: "http", title: String(localized: "Send HTTP Request"), symbol: "paperplane", shortcut: "⌥⌘↩", isEnabled: hasEditor) { workspace.sendHTTPRequest() },
             PaletteCommand(id: "settings", title: String(localized: "Settings…"), symbol: "gearshape", shortcut: "⌘,") { openSettings() },
             PaletteCommand(id: "help", title: String(localized: "Órbita Help"), symbol: "questionmark.circle", shortcut: "⌘?") {
                 HelpCenter.shared.selectedTopic = .gettingStarted

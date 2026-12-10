@@ -14,6 +14,11 @@ struct SidebarView: View {
                     Image(systemName: "magnifyingglass")
                         .help("Search in Project (⇧⌘F)")
                         .tag(Workspace.SidebarMode.search)
+                    if AppSettings.shared.expertMode {
+                        Image(systemName: "arrow.triangle.branch")
+                            .help("Source Control")
+                            .tag(Workspace.SidebarMode.git)
+                    }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -26,6 +31,8 @@ struct SidebarView: View {
                 FileTreeView(workspace: workspace)
             case .search:
                 ProjectSearchView(workspace: workspace, search: workspace.search)
+            case .git:
+                if AppSettings.shared.expertMode { GitPanelView(workspace: workspace) } else { FileTreeView(workspace: workspace) }
             }
         }
     }

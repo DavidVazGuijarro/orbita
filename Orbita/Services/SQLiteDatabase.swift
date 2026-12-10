@@ -187,10 +187,20 @@ final class SQLiteDatabase {
     }
 
     /// Filas de una tabla con su rowid (para poder editarlas).
-    func browse(table: String, limit: Int = 1000) throws -> QueryResult {
+    func browse(table: String, limit: Int = 1000, filter: String = "") throws -> QueryResult {
         let quoted = Self.quoteIdentifier(table)
+        // Filtro: filas donde cualquier columna contiene el texto (sin distinguir mayúsculas).
+        var condition = ""
+        var bindings: [SQLValue] = []
+        let text = filter.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !text.isEmpty, let columns = try? query("SELECT * FROM \(quoted) LIMIT 0", limit: 1).columns, !columns.isEmpty {
+            condition = " WHERE " + columns.map { "CAST(\(Self.quoteIdentifier($0)) AS TEXT) LIKE ? ESCAPE '\\'" }.joined(separator: " OR ")
+            let escaped = text.replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_")
+            bindings = columns.map { _ in .text("%\(escaped)%") }
+        }
         do {
-            var result = try query("SELECT rowid AS \(Self.rowIDColumn), * FROM \(quoted)", limit: limit)
+            var result = try query("SELECT rowid AS \(Self.rowIDColumn), * FROM \(quoted)\(condition)", limit: limit, bindings: bindings)
             guard result.columns.first == Self.rowIDColumn else { return result }
             result.rowIDs = result.rows.map { row in
                 if case .integer(let id) = row.first { return id }
@@ -202,7 +212,7 @@ final class SQLiteDatabase {
             return result
         } catch {
             // Vistas o tablas WITHOUT ROWID: solo lectura.
-            return try query("SELECT * FROM \(quoted)", limit: limit)
+            return try query("SELECT * FROM \(quoted)\(condition)", limit: limit, bindings: bindings)
         }
     }
 

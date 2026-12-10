@@ -30,6 +30,8 @@ final class Workspace {
     var showDeployChanges = false
     var showSymbolSearch = false
     var showCommit = false
+    var showHTTPResponse = false
+    var httpResponse: HTTPResponseInfo?
     var showRemoteFiles = false
     /// Archivos fijados (por ruta): se muestran primero, compactos y sin botón de cerrar.
     var pinnedPaths: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "orbita.pinnedTabs") ?? [])
@@ -59,7 +61,7 @@ final class Workspace {
     var wrapsLines: Bool { AppSettings.shared.wrapsLines }
 
     enum SidebarMode: String, CaseIterable, Identifiable {
-        case files, search
+        case files, search, git
         var id: String { rawValue }
     }
 

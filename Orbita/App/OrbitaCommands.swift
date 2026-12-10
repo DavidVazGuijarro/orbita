@@ -146,6 +146,10 @@ struct OrbitaCommands: Commands {
             Button("New project from template…") { ProjectTools.template(workspace) }
                 .disabled(!OrbitaLicense.shared.unlocked)
             Divider()
+            Button("Send HTTP Request") { workspace.sendHTTPRequest() }
+                .keyboardShortcut(.return, modifiers: [.command, .option])
+                .disabled(workspace.activeEditor == nil)
+            Divider()
             Button("Open local history…") { ProjectTools.history(workspace) }
                 .disabled(!OrbitaLicense.shared.unlocked || workspace.selectedDocument?.url == nil)
             Button("Run project task…") { ProjectTools.task(workspace) }

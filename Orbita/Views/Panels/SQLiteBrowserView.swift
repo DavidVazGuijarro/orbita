@@ -24,6 +24,7 @@ struct SQLiteBrowserView: View {
     @State private var selectedRows = IndexSet()
     /// true si los resultados son las filas de la tabla seleccionada (editables), false si vienen de una consulta.
     @State private var isBrowsingTable = false
+    @State private var filterText = ""
 
     var body: some View {
         HSplitView {
@@ -116,8 +117,12 @@ struct SQLiteBrowserView: View {
             }
         }
         .task(id: url) { open() }
+        .onChange(of: filterText) { _, _ in
+            if isBrowsingTable, let table = selectedTable { browse(table) }
+        }
         .onChange(of: selectedTable) { _, table in
             guard let table else { return }
+            filterText = ""
             sql = "SELECT * FROM \(SQLiteDatabase.quoteIdentifier(table)) LIMIT 200;"
             browse(table)
         }
@@ -138,6 +143,23 @@ struct SQLiteBrowserView: View {
             .fixedSize()
             .disabled(selectedTable == nil)
 
+            if mode == .data, isBrowsingTable {
+                HStack(spacing: 4) {
+                    Image(systemName: "line.3.horizontal.decrease").foregroundStyle(.secondary)
+                    TextField("Filter rows", text: $filterText)
+                        .textFieldStyle(.plain)
+                        .frame(width: 130)
+                    if !filterText.isEmpty {
+                        Button { filterText = "" } label: { Image(systemName: "xmark.circle.fill") }
+                            .buttonStyle(.borderless)
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .textBackgroundColor)))
+                .help("Shows only rows where any column contains this text")
+            }
             if mode == .data, isBrowsingTable, result.isEditable {
                 Button {
                     addRow()
@@ -206,7 +228,7 @@ struct SQLiteBrowserView: View {
     private func browse(_ table: String) {
         guard let database else { return }
         do {
-            let output = try database.browse(table: table)
+            let output = try database.browse(table: table, filter: filterText)
             result = output
             isBrowsingTable = true
             selectedRows = []
@@ -318,7 +340,7 @@ struct SQLiteBrowserView: View {
         let baseName: String
         do {
             if isBrowsingTable, let table = selectedTable {
-                export = try database.query("SELECT * FROM \(SQLiteDatabase.quoteIdentifier(table))", limit: .max)
+                export = try database.browse(table: table, limit: .max, filter: filterText)
                 baseName = table
             } else {
                 // Solo se repite la consulta si es de lectura; si no, se exporta lo que hay en pantalla.

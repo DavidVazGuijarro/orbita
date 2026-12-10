@@ -9,6 +9,12 @@ struct RemoteInfo {
 
 /// Pestañas fijadas, reordenables y reabrir cerradas; archivos remotos.
 extension Workspace {
+    /// Vuelve a leer del disco un archivo abierto (por ejemplo, tras descartar sus cambios con git).
+    func reloadIfOpen(_ url: URL) {
+        let path = url.standardizedFileURL.path(percentEncoded: false)
+        documents.first { $0.url?.standardizedFileURL.path(percentEncoded: false) == path }?.reloadFromDiskIfChanged()
+    }
+
     // MARK: - Pestañas
 
     func isPinned(_ document: EditorDocument) -> Bool {

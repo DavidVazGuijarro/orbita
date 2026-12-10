@@ -82,6 +82,9 @@ struct ContentView: View {
         .sheet(isPresented: $workspace.showSymbolSearch) {
             SymbolSearchView(workspace: workspace)
         }
+        .sheet(isPresented: $workspace.showHTTPResponse) {
+            if let response = workspace.httpResponse { HTTPResponseView(response: response) }
+        }
         .sheet(isPresented: $workspace.showCommit) {
             GitCommitView(workspace: workspace)
         }

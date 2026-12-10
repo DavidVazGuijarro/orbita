@@ -5,10 +5,11 @@ struct ProjectSearchView: View {
     @Bindable var search: ProjectSearch
     @FocusState private var isFieldFocused: Bool
     @State private var showReplace = false
+    @State private var showFilters = false
 
     /// Clave que cambia con cualquier parámetro de búsqueda (para relanzarla con retardo).
     private var searchKey: String {
-        "\(search.query)|\(search.caseSensitive)|\(search.useRegex)"
+        "\(search.query)|\(search.caseSensitive)|\(search.useRegex)|\(search.include)|\(search.exclude)"
     }
 
     var body: some View {
@@ -48,6 +49,11 @@ struct ProjectSearchView: View {
                 }
                 .toggleStyle(.button)
                 .help("Regular expression")
+                Toggle(isOn: $showFilters) {
+                    Image(systemName: "line.3.horizontal.decrease")
+                }
+                .toggleStyle(.button)
+                .help("File filters")
             }
             .controlSize(.small)
             .padding(.horizontal, 10)
@@ -58,6 +64,18 @@ struct ProjectSearchView: View {
             )
             .padding(.horizontal, 10)
             .padding(.bottom, 6)
+
+            if showFilters {
+                VStack(spacing: 4) {
+                    TextField("Files to include (*.php, src/)", text: $search.include)
+                        .textFieldStyle(.roundedBorder)
+                    TextField("Files to exclude (vendor/, *.min.js)", text: $search.exclude)
+                        .textFieldStyle(.roundedBorder)
+                }
+                .controlSize(.small)
+                .padding(.horizontal, 10)
+                .padding(.bottom, 6)
+            }
 
             if showReplace {
                 HStack(spacing: 6) {
