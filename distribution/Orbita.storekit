@@ -1,0 +1,35 @@
+{
+  "identifier": "9570D782",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "12.99",
+      "familyShareable": false,
+      "internalID": "AFF490B1",
+      "localizations": [
+        {
+          "description": "Desbloquea las funciones Pro de Órbita.",
+          "displayName": "Órbita Pro",
+          "locale": "es_ES"
+        },
+        {
+          "description": "Unlock the Pro features of Órbita.",
+          "displayName": "Órbita Pro",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "es.davidvazguijarro.orbita.pro",
+      "referenceName": "Órbita Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "es_ES",
+    "_storefront": "ESP"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

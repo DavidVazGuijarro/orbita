@@ -331,6 +331,7 @@ extension Workspace {
 
     // MARK: - Comando `orbita` para la terminal
 
+    #if !ORBITA_STORE
     static let cliPath = "/usr/local/bin/orbita"
 
     var isCLIInstalled: Bool {
@@ -364,4 +365,5 @@ extension Workspace {
             showMessage(String(localized: "“orbita” command installed"), detail: String(localized: "You can now type “orbita .” in Terminal to open the current folder, or “orbita file.php” to open a file."))
         }
     }
+    #endif
 }

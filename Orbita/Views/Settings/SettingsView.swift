@@ -363,7 +363,9 @@ struct ThemeRow: View {
 struct IntegrationsSettingsView: View {
     @Bindable var settings: AppSettings
     @State private var tools: [ToolStatus] = []
+    #if !ORBITA_STORE
     @State private var cliInstalled = false
+    #endif
 
     struct ToolStatus: Identifiable {
         let id: String
@@ -399,6 +401,7 @@ struct IntegrationsSettingsView: View {
                 Button("Check Again") { detect() }
             }
 
+            #if !ORBITA_STORE
             Section("Terminal Command") {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -415,10 +418,13 @@ struct IntegrationsSettingsView: View {
                     }
                 }
             }
+            #endif
         }
         .formStyle(.grouped)
         .onAppear {
+            #if !ORBITA_STORE
             cliInstalled = Workspace.shared.isCLIInstalled
+            #endif
             detect()
         }
     }

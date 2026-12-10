@@ -71,8 +71,10 @@ struct CommandPaletteView: View {
                 openWindow(id: "help")
             },
             PaletteCommand(id: "definition", title: String(localized: "Go to Definition (Language Server)"), symbol: "arrow.turn.down.right", shortcut: "", isEnabled: hasEditor) { workspace.goToDefinition() },
-            PaletteCommand(id: "cli", title: String(localized: "Install the “orbita” Command in Terminal"), symbol: "apple.terminal", shortcut: "") { workspace.installCLI() }
         ]
+        #if !ORBITA_STORE
+        list.append(PaletteCommand(id: "cli", title: String(localized: "Install the “orbita” Command in Terminal"), symbol: "apple.terminal", shortcut: "") { workspace.installCLI() })
+        #endif
         for palette in EditorPalette.all + UserExtensions.themes {
             list.append(PaletteCommand(id: "theme-\(palette.id)", title: String(localized: "Theme: \(palette.name)"), symbol: "paintpalette", shortcut: "") {
                 settings.themeID = palette.id

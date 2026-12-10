@@ -6,6 +6,7 @@
   <TestAction buildConfiguration="AppStore" shouldUseLaunchSchemeArgsEnv="YES"/>
   <LaunchAction buildConfiguration="AppStore" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" allowLocationSimulation="YES">
     <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="0A0000000000000000000006" BuildableName="Orbita.app" BlueprintName="Orbita" ReferencedContainer="container:Orbita.xcodeproj"/></BuildableProductRunnable>
+    <StoreKitConfigurationFileReference identifier="../../distribution/Orbita.storekit"/>
   </LaunchAction>
   <ProfileAction buildConfiguration="AppStore" shouldUseLaunchSchemeArgsEnv="YES"><BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="0A0000000000000000000006" BuildableName="Orbita.app" BlueprintName="Orbita" ReferencedContainer="container:Orbita.xcodeproj"/></BuildableProductRunnable></ProfileAction>
   <AnalyzeAction buildConfiguration="AppStore"/><ArchiveAction buildConfiguration="AppStore" revealArchiveInOrganizer="YES"/>

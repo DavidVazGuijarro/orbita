@@ -8,16 +8,16 @@ Usa como máximo una condición en `Swift Active Compilation Conditions`:
 
 - Sin condición comercial: compilación de desarrollo. Mantiene las herramientas Pro abiertas. Ya no hay modo de prueba de pagos: las claves son siempre reales.
 - `ORBITA_DIRECT`: distribución directa. La compra Pro en `web/cafe.php` entrega una clave Ed25519 `ORB1` que se verifica sin conexión.
-- `ORBITA_STORE`: Mac App Store con StoreKit 2. Pro y los packs Colaborador son no consumibles.
+- `ORBITA_STORE`: Mac App Store con StoreKit 2. Solo se ofrece Pro como compra no consumible. Se reconocen las transacciones anteriores de Colaborador al restaurar compras.
 
 Free incluye editor dividido, Git, terminal, SQLite, dos proyectos y un perfil guardado. Colaborador amplía a tres proyectos y tres perfiles, añade cuatro temas exclusivos, creador de temas, transferencia de preferencias, subida al guardar e insignia. Pro incluye todo lo anterior sin límites de proyectos ni perfiles.
 
 ## StoreKit
 
-Configura estos productos en App Store Connect y en el archivo StoreKit local:
+El esquema Orbita App Store utiliza el catálogo de pruebas local al ejecutar desde Xcode. En App Store Connect configura el producto real:
 
 - `es.davidvazguijarro.orbita.pro`: no consumible, 12,99 €. Mantén este ID para respetar las compras anteriores.
-- `es.davidvazguijarro.orbita.supporter3`: no consumible de 3 €, desbloquea Colaborador.
+La descarga de la tienda es gratuita. El único producto a la venta es Pro.
 
 Prueba compra, cancelación, compra pendiente, restauración y revocación. Colaborador debe restaurar todas sus ventajas, pero nunca activar Pro. No debe aparecer ningún aviso promocional al arrancar.
 

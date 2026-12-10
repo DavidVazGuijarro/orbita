@@ -197,8 +197,16 @@ final class OrbitaLicense {
         Workspace.shared.openProjects.count < projectLimit
     }
 
+    nonisolated static func offeredTier(for tier: Tier) -> Tier {
+        #if ORBITA_STORE
+        return .pro
+        #else
+        return tier
+        #endif
+    }
+
     func requestUpgrade(for requiredTier: Tier) {
-        message = requiredTier == .pro
+        message = Self.offeredTier(for: requiredTier) == .pro
             ? String(localized: "This feature requires Órbita Pro.")
             : String(localized: "This feature requires Collaborator or Pro.")
         Workspace.shared.licenseRequest += 1
@@ -341,7 +349,7 @@ final class OrbitaLicense {
                 || transaction.productID == ProConfig.lifetime else { return }
         if transaction.productID == ProConfig.lifetime {
             await refresh()
-            message = String(localized: "Órbita Pro is yours forever.")
+            message = purchased ? String(localized: "Órbita Pro is yours forever.") : ""
         } else if ProConfig.supporters.contains(transaction.productID) {
             await refresh()
             message = String(localized: "Supporter unlocked forever. Thank you!")
@@ -356,15 +364,13 @@ final class OrbitaLicense {
         busy = true
         defer { busy = false }
         do {
-            products = try await Product.products(for: ProConfig.supporters + [ProConfig.lifetime])
-                .filter { $0.id == ProConfig.lifetime || $0.priceFormatStyle.currencyCode != "EUR" || $0.price >= 3 }
-                .sorted { $0.price < $1.price }
+            products = try await Product.products(for: [ProConfig.lifetime])
             message = products.isEmpty ? String(localized: "Store unavailable.") : ""
         } catch { message = error.localizedDescription }
     }
 
     func buy(_ product: Product) async {
-        guard !busy, !(product.id == ProConfig.lifetime && purchased) else { return }
+        guard !busy, product.id == ProConfig.lifetime, !purchased else { return }
         busy = true
         defer { busy = false }
         message = ""
@@ -547,7 +553,12 @@ struct SupporterBadge: View {
 }
 
 struct UpgradeBadge: View {
-    let tier: OrbitaLicense.Tier
+    private let tier: OrbitaLicense.Tier
+
+    init(tier: OrbitaLicense.Tier) {
+        self.tier = OrbitaLicense.offeredTier(for: tier)
+    }
+
     var body: some View {
         Label {
             Text(verbatim: tier == .pro ? "Pro" : String(localized: "Collaborator"))
