@@ -1,6 +1,13 @@
 import SwiftUI
 import AppKit
 
+/// Versión nueva detectada (la muestra la barra de estado hasta que se instale).
+@MainActor @Observable
+final class UpdateStatus {
+    static let shared = UpdateStatus()
+    var availableVersion: String?
+}
+
 /// Avisa de versiones nuevas. Instalador directo: consulta la web de Órbita. Mac App Store: consulta a Apple (iTunes Lookup).
 /// Solo se envía el idioma de la app (o el identificador del paquete a Apple); nunca datos personales.
 @MainActor
@@ -43,8 +50,10 @@ enum UpdateChecker {
         switch outcome {
         case .newer(let release):
             if !manual, UserDefaults.standard.string(forKey: skippedKey) == release.version { return }
+            UpdateStatus.shared.availableVersion = release.version
             offer(release)
         case .upToDate:
+            UpdateStatus.shared.availableVersion = nil
             if manual { inform(String(localized: "\(appName) is up to date"), String(localized: "You have the latest version (\(currentVersion)).")) }
         case .failed:
             if manual { inform(String(localized: "Could not check for updates"), String(localized: "Check your internet connection and try again.")) }

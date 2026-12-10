@@ -40,6 +40,17 @@ struct StatusBarView: View {
 
             Spacer(minLength: 8)
 
+            if let version = UpdateStatus.shared.availableVersion {
+                Button {
+                    UpdateChecker.checkManually()
+                } label: {
+                    Label(String(localized: "Update available: \(version)"), systemImage: "arrow.down.circle.fill")
+                        .foregroundStyle(Color.accentColor)
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: "A new version of Órbita is available. Click to update."))
+            }
+
             if let message = workspace.statusMessage {
                 Text(message)
                     .lineLimit(1)
