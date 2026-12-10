@@ -57,7 +57,7 @@
 	<key>SUFeedURL</key>
 	<string>https://davidvazguijarro.es/proyectos/orbita/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string></string>
+	<string>o5PuW7VpgNH9ery6q8XFcTTvziaWCw49FeNRlEhqm3k=</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
