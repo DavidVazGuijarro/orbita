@@ -76,6 +76,7 @@ final class Workspace {
     private let openProjectsKey = "openProjects"
     private let projectTabsKey = "projectTabs"
     private let projectSelectedTabKey = "projectSelectedTab"
+    private let cursorsKey = "sessionCursors"
     @ObservationIgnored private var isRestoringSession = false
 
     struct ParkedProject {
@@ -86,6 +87,9 @@ final class Workspace {
     }
 
     init() {
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.saveCursorPositions() }
+        }
         let settings = AppSettings.shared
         if settings.reopenLastFolder, let path = UserDefaults.standard.string(forKey: lastFolderKey) {
             #if ORBITA_STORE
@@ -109,11 +113,32 @@ final class Workspace {
 
     // MARK: - Sesión (pestañas abiertas)
 
+    /// Guarda dónde estaba el cursor en cada pestaña abierta (se vuelve a esa posición al restaurar la sesión).
+    func saveCursorPositions() {
+        var saved = UserDefaults.standard.dictionary(forKey: cursorsKey) as? [String: Int] ?? [:]
+        for document in documents {
+            guard document.unsupportedReason == nil, let path = document.url?.path(percentEncoded: false),
+                  let controller = document.existingController else { continue }
+            saved[path] = controller.textView.selectedRange().location
+        }
+        if saved.count > 400 { for key in saved.keys.prefix(saved.count - 400) { saved.removeValue(forKey: key) } }
+        UserDefaults.standard.set(saved, forKey: cursorsKey)
+    }
+
+    private func restoreCursor(for document: EditorDocument) {
+        guard document.unsupportedReason == nil, let path = document.url?.path(percentEncoded: false),
+              let saved = (UserDefaults.standard.dictionary(forKey: cursorsKey) as? [String: Int])?[path], saved > 0 else { return }
+        let controller = document.editorController(options: AppSettings.shared.editorOptions)
+        let length = (controller.textView.string as NSString).length
+        controller.reveal(NSRange(location: min(saved, length), length: 0))
+    }
+
     private func restoreSession() {
         isRestoringSession = true
         defer { isRestoringSession = false }
         for path in UserDefaults.standard.stringArray(forKey: openFilesKey) ?? [] {
             openFile(URL(fileURLWithPath: path))
+            if let document = documents.last(where: { $0.url?.path(percentEncoded: false) == path }) { restoreCursor(for: document) }
         }
         if let selectedPath = UserDefaults.standard.string(forKey: selectedFileKey),
            let document = documents.first(where: { $0.url?.path(percentEncoded: false) == selectedPath }) {
@@ -123,6 +148,7 @@ final class Workspace {
 
     private func persistSession() {
         guard !isRestoringSession else { return }
+        saveCursorPositions()
         let paths = documents.compactMap { $0.url?.path(percentEncoded: false) }
         UserDefaults.standard.set(paths, forKey: openFilesKey)
         UserDefaults.standard.set(selectedDocument?.url?.path(percentEncoded: false), forKey: selectedFileKey)
@@ -258,7 +284,10 @@ final class Workspace {
               let paths = (UserDefaults.standard.dictionary(forKey: projectTabsKey) as? [String: [String]])?[key]
         else { return }
         isRestoringSession = true
-        for path in paths { openFile(URL(fileURLWithPath: path)) }
+        for path in paths {
+            openFile(URL(fileURLWithPath: path))
+            if let document = documents.last(where: { $0.url?.path(percentEncoded: false) == path }) { restoreCursor(for: document) }
+        }
         isRestoringSession = false
         if let selectedPath = (UserDefaults.standard.dictionary(forKey: projectSelectedTabKey) as? [String: String])?[key],
            let document = documents.first(where: { $0.url?.path(percentEncoded: false) == selectedPath }) {
