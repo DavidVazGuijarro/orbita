@@ -398,6 +398,9 @@ struct LicenseView: View {
     #if !ORBITA_STORE
     @State private var giftLeft = 0
     @State private var showReview = false
+    /// Con una licencia ya activa, el campo de la clave y el botón de quitar quedan ocultos hasta que se pide cambiarla.
+    @State private var showChange = false
+    @State private var confirmRemove = false
     #endif
 
     var body: some View {
@@ -458,17 +461,21 @@ struct LicenseView: View {
 
             #if !ORBITA_STORE
             Section {
-                SecureField("", text: $token, prompt: Text(String(localized: "Paste your key here")))
-                    .textFieldStyle(.plain)
-                    .labelsHidden()
-                    .font(.system(.body, design: .monospaced))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.45), lineWidth: 1))
-                    .accessibilityLabel(String(localized: "License key"))
-                Button(String(localized: "Activate license")) { license.activate(token); token = "" }.disabled(token.isEmpty)
-                Text(String(localized: "Paste your license key to activate it. A new key replaces the previous one.")).font(.caption).foregroundStyle(.secondary)
+                if license.hasAnyKey && !showChange {
+                    Button(String(localized: "Change or remove license…")) { showChange = true }
+                } else {
+                    SecureField("", text: $token, prompt: Text(String(localized: "Paste your key here")))
+                        .textFieldStyle(.plain)
+                        .labelsHidden()
+                        .font(.system(.body, design: .monospaced))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.45), lineWidth: 1))
+                        .accessibilityLabel(String(localized: "License key"))
+                    Button(String(localized: "Activate license")) { license.activate(token); token = ""; showChange = false }.disabled(token.isEmpty)
+                    Text(String(localized: "Paste your license key to activate it. A new key replaces the previous one.")).font(.caption).foregroundStyle(.secondary)
+                }
                 LabeledContent(String(localized: "Device code")) {
                     HStack {
                         Text(verbatim: ProConfig.deviceCode).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
@@ -479,8 +486,9 @@ struct LicenseView: View {
                     }
                 }
                 Text(String(localized: "If you were given a key for testing, send this code to the developer: the key only works on this Mac.")).font(.caption).foregroundStyle(.secondary)
-                if license.hasAnyKey {
-                    Button(String(localized: "Remove license from this Mac"), role: .destructive) { license.deactivate() }
+                if license.hasAnyKey && showChange {
+                    Button(String(localized: "Remove license from this Mac"), role: .destructive) { confirmRemove = true }
+                    Button(String(localized: "Cancel")) { showChange = false; token = "" }
                 }
             } header: { Text(String(localized: "License key")) }
             #endif
@@ -491,6 +499,12 @@ struct LicenseView: View {
         #else
         .task { giftLeft = await ProConfig.giftCampaignLeft() }
         .sheet(isPresented: $showReview) { GiftReviewSheet() }
+        .confirmationDialog(String(localized: "Remove the license from this Mac?"), isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button(String(localized: "Remove license"), role: .destructive) { license.deactivate(); showChange = false }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        } message: {
+            Text(String(localized: "Órbita goes back to the free version. You can activate your key again whenever you want."))
+        }
         .onAppear {
             if UserDefaults.standard.bool(forKey: ReviewReminder.openKey) {
                 UserDefaults.standard.removeObject(forKey: ReviewReminder.openKey)
