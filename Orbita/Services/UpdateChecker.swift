@@ -17,6 +17,10 @@ enum UpdateChecker {
 
     /// Al iniciar: como mucho una vez al día y sin repetir una versión que el usuario ha omitido.
     static func checkInBackground() {
+        #if !ORBITA_STORE
+        // Con Sparkle activo, él se ocupa de comprobar y de instalar.
+        if AppUpdater.isConfigured { _ = AppUpdater.shared; return }
+        #endif
         let last = UserDefaults.standard.double(forKey: lastCheckKey)
         guard Date().timeIntervalSince1970 - last > 86_400 else { return }
         Task {
@@ -27,6 +31,9 @@ enum UpdateChecker {
 
     /// Menú «Buscar actualizaciones…».
     static func checkManually() {
+        #if !ORBITA_STORE
+        if AppUpdater.shared.checkNow() { return }
+        #endif
         Task { await run(manual: true) }
     }
 
