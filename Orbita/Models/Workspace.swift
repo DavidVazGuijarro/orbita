@@ -54,7 +54,9 @@ final class Workspace {
     var licenseRequest = 0
     /// Archivo marcado en el árbol para compararlo con otro.
     var compareMark: URL?
-    let terminal = TerminalSession()
+    let terminals = TerminalTabs()
+    /// Terminal de la pestaña activa.
+    var terminal: TerminalSession { terminals.active }
     @ObservationIgnored var statusClearTask: Task<Void, Never>?
     @ObservationIgnored var gutterTasks: [EditorDocument.ID: Task<Void, Never>] = [:]
     var fontSize: CGFloat { AppSettings.shared.fontSize }

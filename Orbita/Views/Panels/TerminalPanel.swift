@@ -3,11 +3,24 @@ import AppKit
 import SwiftTerm
 
 /// Sesión de terminal que sobrevive a ocultar y mostrar el panel.
-@MainActor
+@MainActor @Observable
 final class TerminalSession: NSObject, LocalProcessTerminalViewDelegate {
-    private(set) var view: LocalProcessTerminalView?
-    private(set) var directory: URL?
-    private(set) var isRunning = false
+    @ObservationIgnored private(set) var view: LocalProcessTerminalView?
+    @ObservationIgnored private(set) var directory: URL?
+    @ObservationIgnored private(set) var isRunning = false
+    /// Número de la pestaña y título que pone el programa en ejecución (vacío = «Terminal N»).
+    let number: Int
+    var title = ""
+
+    init(number: Int = 1) {
+        self.number = number
+        super.init()
+    }
+
+    var tabTitle: String {
+        let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return clean.isEmpty ? "Terminal \(number)" : String(clean.suffix(26))
+    }
 
     func terminalView(for directory: URL?) -> LocalProcessTerminalView {
         if let view, isRunning { return view }
@@ -68,7 +81,9 @@ final class TerminalSession: NSObject, LocalProcessTerminalViewDelegate {
 
     nonisolated func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}
 
-    nonisolated func setTerminalTitle(source: LocalProcessTerminalView, title: String) {}
+    nonisolated func setTerminalTitle(source: LocalProcessTerminalView, title: String) {
+        Task { @MainActor in self.title = title }
+    }
 
     nonisolated func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
 
@@ -79,6 +94,40 @@ final class TerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     }
 }
 
+/// Varias terminales en pestañas dentro del mismo panel. Cada una conserva su proceso aunque se oculte el panel.
+@MainActor @Observable
+final class TerminalTabs {
+    private(set) var sessions: [TerminalSession] = [TerminalSession(number: 1)]
+    private var selected = 0
+    @ObservationIgnored private var counter = 1
+
+    var active: TerminalSession { sessions[min(selected, sessions.count - 1)] }
+    var activeIndex: Int { min(selected, sessions.count - 1) }
+
+    func select(_ session: TerminalSession) {
+        if let index = sessions.firstIndex(where: { $0 === session }) { selected = index }
+    }
+
+    func add() {
+        counter += 1
+        sessions.append(TerminalSession(number: counter))
+        selected = sessions.count - 1
+    }
+
+    /// Cierra una pestaña (termina su proceso). La última no se quita: se reinicia.
+    func close(_ session: TerminalSession, in directory: URL?) {
+        guard sessions.count > 1, let index = sessions.firstIndex(where: { $0 === session }) else {
+            session.restart(in: directory)
+            return
+        }
+        session.view?.terminate()
+        sessions.remove(at: index)
+        selected = min(selected > index ? selected - 1 : selected, sessions.count - 1)
+    }
+
+    func applyColors() { sessions.forEach { $0.applyColors() } }
+}
+
 struct TerminalPanel: View {
     @Bindable var workspace: Workspace
 
@@ -87,8 +136,43 @@ struct TerminalPanel: View {
             HStack(spacing: 8) {
                 Image(systemName: "terminal")
                     .foregroundStyle(.secondary)
-                Text("Terminal")
-                    .font(.caption.weight(.semibold))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 4) {
+                        ForEach(workspace.terminals.sessions, id: \.number) { session in
+                            let isActive = session === workspace.terminals.active
+                            HStack(spacing: 4) {
+                                Button {
+                                    workspace.terminals.select(session)
+                                } label: {
+                                    Text(session.tabTitle).font(.caption.weight(isActive ? .semibold : .regular)).lineLimit(1)
+                                }
+                                .buttonStyle(.plain)
+                                if workspace.terminals.sessions.count > 1 {
+                                    Button {
+                                        workspace.terminals.close(session, in: workspace.rootURL)
+                                        workspace.terminalGeneration += 1
+                                    } label: {
+                                        Image(systemName: "xmark").font(.system(size: 8, weight: .bold))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .help("Close this terminal")
+                                }
+                            }
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(RoundedRectangle(cornerRadius: 6).fill(isActive ? Color.accentColor.opacity(0.18) : Color.clear))
+                            .foregroundStyle(isActive ? Color.primary : Color.secondary)
+                        }
+                    }
+                }
+                .frame(maxWidth: 520)
+                Button {
+                    workspace.terminals.add()
+                    workspace.terminalGeneration += 1
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .buttonStyle(.borderless)
+                .help("New terminal")
                 if let root = workspace.rootURL {
                     Text(root.lastPathComponent)
                         .font(.caption)
@@ -118,7 +202,7 @@ struct TerminalPanel: View {
             TerminalHost(session: workspace.terminal, directory: workspace.rootURL, generation: workspace.terminalGeneration)
         }
         .onChange(of: AppSettings.shared.themeID) {
-            workspace.terminal.applyColors()
+            workspace.terminals.applyColors()
         }
     }
 }

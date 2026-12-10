@@ -230,6 +230,12 @@ struct OrbitaCommands: Commands {
                     set: { workspace.showTerminal = $0 }
                 ))
                 .keyboardShortcut("`", modifiers: .control)
+                Button("New Terminal") {
+                    if !workspace.showTerminal { workspace.showTerminal = true }
+                    workspace.terminals.add()
+                    workspace.terminalGeneration += 1
+                }
+                .keyboardShortcut("`", modifiers: [.control, .shift])
             }
             Toggle("Preview", isOn: Binding(
                 get: { workspace.showPreview },
