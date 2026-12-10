@@ -46,6 +46,17 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            Section("Mode") {
+                Picker("Mode", selection: $settings.expertMode) {
+                    Text("Basic").tag(false)
+                    Text("Expert").tag(true)
+                }
+                .pickerStyle(.segmented)
+                Text("Basic shows what you need to write code. Expert adds the terminal, git, deployment, multiple cursors, Emmet and more.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("At Launch") {
                 Toggle("Reopen the last folder", isOn: $settings.reopenLastFolder)
                 Toggle("Restore open tabs", isOn: $settings.restoreTabs)

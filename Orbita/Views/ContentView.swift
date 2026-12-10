@@ -17,6 +17,7 @@ struct ContentView: View {
                     OnboardingView(workspace: workspace, settings: AppSettings.shared)
                 }
         }
+        .onChange(of: Changelog.shared.autoShowRequest) { _, _ in openWindow(id: "whatsnew") }
         .navigationTitle(workspace.windowTitle)
         .navigationSubtitle(workspace.windowSubtitle)
         .toolbar {

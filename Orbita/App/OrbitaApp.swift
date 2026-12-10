@@ -21,6 +21,11 @@ struct OrbitaApp: App {
         }
         .defaultSize(width: 900, height: 620)
 
+        Window(String(localized: "What’s New"), id: "whatsnew") {
+            ChangelogView()
+        }
+        .defaultSize(width: 520, height: 560)
+
         Window("Compare", id: "compare") {
             CompareView(workspace: workspace)
         }
@@ -45,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWindow.allowsAutomaticWindowTabbing = false
         _ = OrbitaLicense.shared
         UpdateChecker.checkInBackground()
+        Changelog.shared.checkAfterUpdate()
         #if !ORBITA_STORE
         GiftNotice.checkInBackground()
         ReviewReminder.checkInBackground()

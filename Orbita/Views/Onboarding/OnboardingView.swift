@@ -119,6 +119,19 @@ struct OnboardingView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
+                Text("Mode").font(.headline)
+                Picker("Mode", selection: $settings.expertMode) {
+                    Text("Basic").tag(false)
+                    Text("Expert").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                Text("Basic shows what you need to write code. Expert adds the terminal, git, deployment, multiple cursors, Emmet and more.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Text Size").font(.headline)
                 HStack {
                     Image(systemName: "textformat.size.smaller")

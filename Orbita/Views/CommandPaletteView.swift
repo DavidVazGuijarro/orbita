@@ -20,6 +20,11 @@ struct CommandPaletteView: View {
     @State private var selectedIndex = 0
     @FocusState private var isSearchFocused: Bool
 
+    /// Comandos que solo aparecen en modo Experto.
+    private static let expertOnly: Set<String> = [
+        "terminal", "deploy", "deploySettings", "nextOccurrence", "allOccurrences", "foldAll", "unfoldAll", "compareGit", "cli"
+    ]
+
     private var commands: [PaletteCommand] {
         let hasEditor = workspace.activeEditor != nil
         let hasFolder = workspace.rootURL != nil
@@ -80,7 +85,8 @@ struct CommandPaletteView: View {
     }
 
     private var results: [PaletteCommand] {
-        let available = commands.filter(\.isEnabled)
+        let expert = AppSettings.shared.expertMode
+        let available = commands.filter { $0.isEnabled && (expert || !Self.expertOnly.contains($0.id)) }
         let normalized = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !normalized.isEmpty else { return available }
         let words = normalized.split(separator: " ").map(String.init)

@@ -31,6 +31,10 @@ struct OrbitaCommands: Commands {
 
         CommandGroup(replacing: .help) {
             Button("Órbita Help") { openHelp(.gettingStarted) }
+            Button("What’s New…") {
+                Task { await Changelog.shared.load() }
+                openWindow(id: "whatsnew")
+            }
                 .keyboardShortcut("?", modifiers: .command)
             Button("Keyboard Shortcuts") { openHelp(.shortcuts) }
             Divider()
@@ -65,9 +69,11 @@ struct OrbitaCommands: Commands {
                 .disabled(workspace.rootURL == nil)
             Button("Quick Open…") { workspace.showQuickOpen = true }
                 .keyboardShortcut("p")
-            Button("Go to Symbol…") { workspace.showSymbolSearch = true }
-                .keyboardShortcut("t")
-                .disabled(workspace.rootURL == nil)
+            if AppSettings.shared.expertMode {
+                Button("Go to Symbol…") { workspace.showSymbolSearch = true }
+                    .keyboardShortcut("t")
+                    .disabled(workspace.rootURL == nil)
+            }
             Button("Command Palette…") { workspace.showCommandPalette = true }
                 .keyboardShortcut("p", modifiers: [.command, .shift])
         }
@@ -77,33 +83,35 @@ struct OrbitaCommands: Commands {
                 .keyboardShortcut("s")
             Button("Save All") { workspace.saveAll() }
                 .keyboardShortcut("s", modifiers: [.command, .option])
-            Divider()
-            Button("Upload to Server") { workspace.deployCurrentFile() }
-                .keyboardShortcut("u", modifiers: [.command, .control])
-                .disabled(workspace.rootURL == nil)
-            if OrbitaLicense.shared.supporterUnlocked {
-                Button(UploadOnSave.shared.active ? String(localized: "Stop upload on save") : String(localized: "Upload this file on save…")) {
-                    UploadOnSave.shared.toggle(workspace)
+            if AppSettings.shared.expertMode {
+                Divider()
+                Button("Upload to Server") { workspace.deployCurrentFile() }
+                    .keyboardShortcut("u", modifiers: [.command, .control])
+                    .disabled(workspace.rootURL == nil)
+                if OrbitaLicense.shared.supporterUnlocked {
+                    Button(UploadOnSave.shared.active ? String(localized: "Stop upload on save") : String(localized: "Upload this file on save…")) {
+                        UploadOnSave.shared.toggle(workspace)
+                    }
+                } else {
+                    Button(String(localized: "Upload on save · Pro")) { openWindow(id: "license") }
                 }
-            } else {
-                Button(String(localized: "Upload on save · Pro")) { openWindow(id: "license") }
-            }
-            if OrbitaLicense.shared.supporterUnlocked {
-                Button("Upload Changed Files…") { workspace.showDeployChanges = true }
+                if OrbitaLicense.shared.supporterUnlocked {
+                    Button("Upload Changed Files…") { workspace.showDeployChanges = true }
+                        .disabled(workspace.rootURL == nil)
+                } else {
+                    Button(String(localized: "Upload changed files · Pro")) { openWindow(id: "license") }
+                }
+                if OrbitaLicense.shared.supporterUnlocked {
+                    Button("Open Remote File…") { workspace.showRemoteFiles = true }
+                        .disabled(workspace.rootURL == nil)
+                } else {
+                    Button(String(localized: "Open remote file · Pro")) { openWindow(id: "license") }
+                }
+                Button("Commit…") { workspace.showCommit = true }
                     .disabled(workspace.rootURL == nil)
-            } else {
-                Button(String(localized: "Upload changed files · Pro")) { openWindow(id: "license") }
-            }
-            if OrbitaLicense.shared.supporterUnlocked {
-                Button("Open Remote File…") { workspace.showRemoteFiles = true }
+                Button("Deployment Settings…") { workspace.showDeploySettings = true }
                     .disabled(workspace.rootURL == nil)
-            } else {
-                Button(String(localized: "Open remote file · Pro")) { openWindow(id: "license") }
             }
-            Button("Commit…") { workspace.showCommit = true }
-                .disabled(workspace.rootURL == nil)
-            Button("Deployment Settings…") { workspace.showDeploySettings = true }
-                .disabled(workspace.rootURL == nil)
             Divider()
             Button("Close Tab") { workspace.closeCurrent() }
                 .keyboardShortcut("w")
@@ -128,6 +136,9 @@ struct OrbitaCommands: Commands {
         }
 
         CommandMenu("Project tools") {
+            if !AppSettings.shared.expertMode {
+                Text("Available in Expert mode")
+            } else {
             Button("Save selected snippet…") { ProjectTools.saveSnippet(workspace) }
                 .disabled(!OrbitaLicense.shared.unlocked || workspace.activeEditor == nil)
             Button("Insert snippet…") { ProjectTools.insertSnippet(workspace) }
@@ -139,6 +150,7 @@ struct OrbitaCommands: Commands {
                 .disabled(!OrbitaLicense.shared.unlocked || workspace.selectedDocument?.url == nil)
             Button("Run project task…") { ProjectTools.task(workspace) }
                 .disabled(!OrbitaLicense.shared.unlocked || workspace.rootURL == nil)
+            }
         }
 
         CommandMenu("Editor") {
@@ -156,6 +168,7 @@ struct OrbitaCommands: Commands {
                 .keyboardShortcut(.upArrow, modifiers: [.command, .option])
             Button("Move Line Down") { workspace.activeEditor?.moveLines(up: false) }
                 .keyboardShortcut(.downArrow, modifiers: [.command, .option])
+            if AppSettings.shared.expertMode {
             Divider()
             Button("Select Next Occurrence") { workspace.activeEditor?.editingView.selectNextOccurrence() }
                 .keyboardShortcut("d")
@@ -174,6 +187,7 @@ struct OrbitaCommands: Commands {
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option, .shift])
             Button("Unfold All") { workspace.activeEditor?.editingView.unfoldAll() }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option, .shift])
+            }
             Divider()
             Button("Go to Line…") { workspace.goToLinePrompt() }
                 .keyboardShortcut("l")
@@ -206,11 +220,13 @@ struct OrbitaCommands: Commands {
             Button("Default Text Size") { workspace.resetFontSize() }
                 .keyboardShortcut("0")
             Divider()
-            Toggle("Terminal", isOn: Binding(
-                get: { workspace.showTerminal },
-                set: { workspace.showTerminal = $0 }
-            ))
-            .keyboardShortcut("`", modifiers: .control)
+            if AppSettings.shared.expertMode {
+                Toggle("Terminal", isOn: Binding(
+                    get: { workspace.showTerminal },
+                    set: { workspace.showTerminal = $0 }
+                ))
+                .keyboardShortcut("`", modifiers: .control)
+            }
             Toggle("Preview", isOn: Binding(
                 get: { workspace.showPreview },
                 set: { workspace.showPreview = $0 }

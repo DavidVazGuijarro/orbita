@@ -67,7 +67,7 @@ enum SnippetEngine {
 
     /// Devuelve true si Tab ya se ha tratado aquí; si no, el editor sangra como siempre.
     static func handleTab(_ view: CodeTextView, language: Language, unit: String) -> Bool {
-        guard !view.hasMarkedText(), view.selectedRanges.count == 1 else { return false }
+        guard AppSettings.shared.expertMode, !view.hasMarkedText(), view.selectedRanges.count == 1 else { return false }
 
         if let active = session, active.view === view {
             if advance(view, active) { return true }

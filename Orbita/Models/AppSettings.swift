@@ -44,6 +44,7 @@ final class AppSettings {
         static let reloadExternalChanges = "reloadExternalChanges"
         static let appearance = "appearance"
         static let hasCompletedOnboarding = "hasCompletedOnboarding"
+        static let expertMode = "orbita.expertMode"
         static let recentFolders = "recentFolders"
         static let themeID = "editorThemeID"
         static let showMinimap = "editorShowMinimap"
@@ -92,6 +93,10 @@ final class AppSettings {
             applyAppearance()
         }
     }
+
+    // MARK: Modo
+    /// Básico: lo esencial para escribir código. Experto: además terminal, git, despliegue, varios cursores, Emmet…
+    var expertMode: Bool { didSet { defaults.set(expertMode, forKey: Keys.expertMode) } }
 
     // MARK: Bienvenida y recientes
     var hasCompletedOnboarding: Bool { didSet { defaults.set(hasCompletedOnboarding, forKey: Keys.hasCompletedOnboarding) } }
@@ -147,6 +152,9 @@ final class AppSettings {
         appearance = Appearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
         let completed = defaults.bool(forKey: Keys.hasCompletedOnboarding)
         hasCompletedOnboarding = completed
+        // Quien ya usaba Órbita sigue con todo; quien la instala ahora empieza en Básico.
+        if defaults.object(forKey: Keys.expertMode) == nil { defaults.set(completed, forKey: Keys.expertMode) }
+        expertMode = defaults.bool(forKey: Keys.expertMode)
         recentFolders = defaults.stringArray(forKey: Keys.recentFolders) ?? []
         showOnboarding = !completed
     }
