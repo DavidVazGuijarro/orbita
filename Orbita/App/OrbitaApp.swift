@@ -89,5 +89,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         PHPServer.shared.stop()
+        MainActor.assumeIsolated { LSPClient.stopAll() }
     }
 }

@@ -51,6 +51,7 @@ extension Workspace {
         let text = document.currentText()
         let url = document.url
         let language = document.language
+        syncLSP(document)
         Task { @MainActor [weak document] in
             let issue = await Linter.check(text: text, url: url, language: language)
             guard let document else { return }

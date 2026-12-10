@@ -70,6 +70,7 @@ struct CommandPaletteView: View {
                 HelpCenter.shared.selectedTopic = .gettingStarted
                 openWindow(id: "help")
             },
+            PaletteCommand(id: "definition", title: String(localized: "Go to Definition (Language Server)"), symbol: "arrow.turn.down.right", shortcut: "", isEnabled: hasEditor) { workspace.goToDefinition() },
             PaletteCommand(id: "cli", title: String(localized: "Install the “orbita” Command in Terminal"), symbol: "apple.terminal", shortcut: "") { workspace.installCLI() }
         ]
         for palette in EditorPalette.all + UserExtensions.themes {
