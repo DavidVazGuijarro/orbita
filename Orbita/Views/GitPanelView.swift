@@ -17,6 +17,12 @@ final class GitPanelModel {
         var id: String { hash }
     }
 
+    struct Stash: Identifiable {
+        let ref: String, subject: String
+        var id: String { ref }
+    }
+
+    private(set) var stashes: [Stash] = []
     private(set) var staged: [Entry] = []
     private(set) var changes: [Entry] = []
     private(set) var branches: [String] = []
@@ -49,6 +55,7 @@ final class GitPanelModel {
         branches = snapshot.branches
         branch = snapshot.branch
         history = snapshot.history
+        stashes = snapshot.stashes
         ahead = snapshot.ahead
         behind = snapshot.behind
     }
@@ -79,6 +86,32 @@ final class GitPanelModel {
     func pull() async { await run([["pull", "--ff-only"]]) }
     func switchBranch(_ name: String) async { if name != branch { await run([["switch", name]]) } }
     func createBranch(_ name: String) async { await run([["switch", "-c", name]]) }
+    func merge(_ name: String) async { await run([["merge", "--no-edit", name]]) }
+    func deleteBranch(_ name: String) async { await run([["branch", "-d", name]]) }
+
+    func stashPush(_ message: String) async {
+        var args = ["stash", "push", "--include-untracked"]
+        if !message.isEmpty { args += ["-m", message] }
+        await run([args])
+    }
+    func stashApply(_ ref: String) async { await run([["stash", "pop", ref]]) }
+    func stashDrop(_ ref: String) async { await run([["stash", "drop", ref]]) }
+
+    /// Resuelve un conflicto quedándose con la versión propia («ours») o la ajena («theirs») y lo prepara.
+    func resolve(_ entry: Entry, keepMine: Bool) async {
+        await run([["checkout", keepMine ? "--ours" : "--theirs", "--", entry.path], ["add", "--", entry.path]])
+    }
+
+    /// Autor y fecha de cada línea del archivo (git blame).
+    func blame(_ entry: Entry) async -> String {
+        guard let git = gitPath, let top else { return "" }
+        let path = entry.path
+        return await Task.detached(priority: .userInitiated) { () -> String in
+            guard let result = Shell.runSync(git, ["blame", "--date=short", "-w", "--", path], cwd: top) else { return "" }
+            if !result.succeeded { return result.error.isEmpty ? result.output : result.error }
+            return String(result.output.prefix(300_000))
+        }.value
+    }
 
     /// Ejecuta una o varias órdenes de git; si una falla, prueba `fallback` y, si tampoco, muestra el error.
     @discardableResult
@@ -117,6 +150,7 @@ final class GitPanelModel {
         let staged: [Entry], changes: [Entry]
         let branches: [String], branch: String
         let history: [Commit]
+        let stashes: [Stash]
         let ahead: Int, behind: Int
     }
 
@@ -169,13 +203,21 @@ final class GitPanelModel {
             }
         }
 
+        var stashes: [Stash] = []
+        if let list = out(["stash", "list", "--format=%gd%x1f%s%x1e"]) {
+            for record in list.split(separator: "\u{1e}", omittingEmptySubsequences: true) {
+                let f = record.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: "\u{1f}")
+                if f.count == 2 { stashes.append(Stash(ref: f[0], subject: f[1])) }
+            }
+        }
+
         var behind = 0, ahead = 0
         if let counts = out(["rev-list", "--left-right", "--count", "@{u}...HEAD"]) {
             let n = counts.split(whereSeparator: { $0 == "\t" || $0 == " " || $0 == "\n" }).compactMap { Int($0) }
             if n.count == 2 { behind = n[0]; ahead = n[1] }
         }
         return Snapshot(git: git, top: top, staged: staged, changes: changes, branches: names,
-                        branch: current == "HEAD" ? "(HEAD)" : current, history: history, ahead: ahead, behind: behind)
+                        branch: current == "HEAD" ? "(HEAD)" : current, history: history, stashes: stashes, ahead: ahead, behind: behind)
     }
 }
 
@@ -184,6 +226,8 @@ struct GitPanelView: View {
     let workspace: Workspace
     @State private var model = GitPanelModel()
     @State private var showHistory = false
+    @State private var blameEntry: GitPanelModel.Entry?
+    @State private var blameText = ""
 
     var body: some View {
         VStack(spacing: 0) {
@@ -220,6 +264,24 @@ struct GitPanelView: View {
                             }
                         }
                     }
+                    if !model.stashes.isEmpty {
+                        Section {
+                            ForEach(model.stashes) { stash in
+                                HStack(spacing: 6) {
+                                    Image(systemName: "tray.full").foregroundStyle(.secondary)
+                                    Text(stash.subject).lineLimit(1)
+                                    Spacer(minLength: 2)
+                                    Button { Task { await model.stashApply(stash.ref) } } label: { Image(systemName: "arrow.uturn.up") }
+                                        .buttonStyle(.borderless).help("Apply and remove this stash")
+                                    Button { Task { await model.stashDrop(stash.ref) } } label: { Image(systemName: "trash") }
+                                        .buttonStyle(.borderless).help("Drop this stash")
+                                }
+                                .font(.system(size: 12))
+                            }
+                        } header: {
+                            Text("Stashes")
+                        }
+                    }
                     Section {
                         if showHistory {
                             ForEach(model.history) { commit in
@@ -249,6 +311,27 @@ struct GitPanelView: View {
                 commitBox
             }
         }
+        .sheet(item: $blameEntry) { entry in
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(entry.path).font(.headline).lineLimit(1).truncationMode(.head)
+                    Spacer()
+                    Button("Close") { blameEntry = nil }.keyboardShortcut(.cancelAction)
+                }
+                if blameText.isEmpty {
+                    ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollView([.vertical, .horizontal]) {
+                        Text(blameText)
+                            .font(.system(size: 11, design: .monospaced))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+            .padding(14)
+            .frame(minWidth: 760, minHeight: 460)
+        }
         .task(id: workspace.rootURL) { await model.refresh(root: workspace.rootURL) }
         .onChange(of: GitState.shared.changeCount) { _, _ in Task { await model.refresh(root: workspace.rootURL) } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -268,6 +351,22 @@ struct GitPanelView: View {
                 Button("New Branch…") {
                     if let name = Self.promptName(), !name.isEmpty { Task { await model.createBranch(name) } }
                 }
+                let others = model.branches.filter { $0 != model.branch }
+                if !others.isEmpty {
+                    Menu("Merge into Current Branch") {
+                        ForEach(others, id: \.self) { name in Button(name) { Task { await model.merge(name) } } }
+                    }
+                    Menu("Delete Branch") {
+                        ForEach(others, id: \.self) { name in Button(name) { confirmDeleteBranch(name) } }
+                    }
+                }
+                Divider()
+                Button("Stash Changes…") {
+                    if let text = Self.promptText(title: String(localized: "Stash Changes"), placeholder: String(localized: "Name (optional)"), action: String(localized: "Stash")) {
+                        Task { await model.stashPush(text) }
+                    }
+                }
+                .disabled(model.staged.isEmpty && model.changes.isEmpty)
             } label: {
                 Label(model.branch.isEmpty ? "—" : model.branch, systemImage: "arrow.triangle.branch")
                     .lineLimit(1)
@@ -320,6 +419,12 @@ struct GitPanelView: View {
                 Text(entry.folder).font(.caption).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.head)
             }
             Spacer(minLength: 2)
+            if entry.status == .conflicted {
+                Button("Mine") { Task { await model.resolve(entry, keepMine: true) } }
+                    .help("Resolve the conflict keeping your version")
+                Button("Theirs") { Task { await model.resolve(entry, keepMine: false) } }
+                    .help("Resolve the conflict keeping the incoming version")
+            }
             if !staged, entry.status != .untracked, entry.status != .added {
                 Button { confirmDiscard(entry) } label: { Image(systemName: "arrow.uturn.backward") }
                     .buttonStyle(.borderless)
@@ -334,6 +439,36 @@ struct GitPanelView: View {
         .font(.system(size: 12))
         .contentShape(Rectangle())
         .onTapGesture { open(entry) }
+        .contextMenu {
+            if entry.status != .untracked, entry.status != .added {
+                Button("Blame (Who Changed What)") {
+                    blameEntry = entry
+                    blameText = ""
+                    Task { blameText = await model.blame(entry) }
+                }
+            }
+        }
+    }
+
+    private func confirmDeleteBranch(_ name: String) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Delete the branch “\(name)”?")
+        alert.informativeText = String(localized: "Git only deletes it if it has already been merged.")
+        alert.addButton(withTitle: String(localized: "Delete Branch"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        if alert.runModal() == .alertFirstButtonReturn { Task { await model.deleteBranch(name) } }
+    }
+
+    private static func promptText(title: String, placeholder: String, action: String) -> String? {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.addButton(withTitle: action)
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        field.placeholderString = placeholder
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+        return alert.runModal() == .alertFirstButtonReturn ? field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines) : nil
     }
 
     private var commitBox: some View {
