@@ -18,6 +18,10 @@ final class AppUpdater {
     private init() {
         guard Self.isConfigured else { return }
         controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        // Sparkle por sí solo comprueba una vez al día; además se mira en cada arranque (en segundo plano: solo avisa si hay una versión nueva).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+            self?.controller?.updater.checkForUpdatesInBackground()
+        }
     }
 
     /// Comprobación manual. Devuelve false si Sparkle no está activo.
