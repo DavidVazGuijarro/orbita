@@ -10,6 +10,8 @@ struct DeployChangesView: View {
     @State private var results: [String: String?] = [:]
     @State private var isUploading = false
     @State private var finished = false
+    @State private var lastBackup: DeployBackup.Manifest?
+    @State private var restoreMessage: String?
 
     private struct Item: Identifiable {
         let url: URL
@@ -84,6 +86,13 @@ struct DeployChangesView: View {
                             .lineLimit(1)
                             .truncationMode(.head)
                         Spacer(minLength: 6)
+                        if item.status != .untracked, item.status != .added, !isUploading, !finished {
+                            Button {
+                                compareWithServer(item)
+                            } label: { Image(systemName: "arrow.left.arrow.right") }
+                                .buttonStyle(.borderless)
+                                .help("Compare with the server version")
+                        }
                         if let result = results[item.id] {
                             if let error = result {
                                 Image(systemName: "xmark.octagon.fill").foregroundStyle(.red).help(error)
@@ -96,14 +105,21 @@ struct DeployChangesView: View {
                 }
                 .frame(minHeight: 200, maxHeight: 340)
 
-                Text("Remote files with the same name will be overwritten. Files with unsaved changes are saved first.")
+                Text("Remote files with the same name will be overwritten (the server versions are saved first, so you can undo). Files with unsaved changes are saved first.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
             }
 
+            if let restoreMessage {
+                Text(restoreMessage).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 20)
+            }
             HStack {
+                if let backup = lastBackup, !isUploading {
+                    Button("Undo Last Upload") { undoLastUpload(backup) }
+                        .help("Put back the server versions saved before the last upload")
+                }
                 if isUploading {
                     ProgressView().controlSize(.small)
                 } else if finished {
@@ -125,7 +141,43 @@ struct DeployChangesView: View {
             .padding(20)
         }
         .frame(width: 520)
-        .onAppear { git.refresh(root: workspace.rootURL) }
+        .onAppear {
+            git.refresh(root: workspace.rootURL)
+            if let profile { lastBackup = DeployBackup.last(for: profile) }
+        }
+    }
+
+    /// Baja la versión del servidor y abre la comparación con la local.
+    private func compareWithServer(_ item: Item) {
+        guard let profile, profile.isComplete else { return }
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("orbita-server-\(UUID().uuidString.prefix(6))-\(item.url.lastPathComponent)")
+        Task { @MainActor in
+            if let error = await Deploy.downloadRemote(profile: profile, relativePath: item.relative, to: temp) {
+                workspace.showMessage(String(localized: "Couldn’t get the server version."), detail: error)
+                return
+            }
+            dismiss()
+            workspace.compare(item.url, with: temp)
+        }
+    }
+
+    private func undoLastUpload(_ backup: DeployBackup.Manifest) {
+        guard let profile, profile.isComplete else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Undo the last upload?")
+        alert.informativeText = String(localized: "The previous server versions of \(backup.restorable.count) files will be uploaded again. New files that were created are not deleted.")
+        alert.addButton(withTitle: String(localized: "Undo Upload"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        isUploading = true
+        Task { @MainActor in
+            let failed = await DeployBackup.restore(backup, profile: profile)
+            isUploading = false
+            lastBackup = failed.isEmpty ? nil : backup
+            restoreMessage = failed.isEmpty
+                ? String(localized: "Restored \(backup.restorable.count) files on the server.")
+                : String(localized: "Couldn’t restore: \(failed.joined(separator: ", ")).")
+        }
     }
 
     private func message(_ text: String) -> some View {
@@ -146,9 +198,20 @@ struct DeployChangesView: View {
         isUploading = true
         results = [:]
         Task { @MainActor in
+            // Antes de sobrescribir, se guarda la versión que hay en el servidor (si existe).
+            let folder = DeployBackup.newFolder()
+            var restorable: [String] = [], created: [String] = []
+            for item in chosen {
+                if await DeployBackup.backupRemote(profile: profile, relative: item.relative, into: folder) { restorable.append(item.relative) }
+                else { created.append(item.relative) }
+            }
             for item in chosen {
                 results[item.id] = .some(await Deploy.upload(file: item.url, root: root, profile: profile))
             }
+            let manifest = DeployBackup.Manifest(host: profile.host, remotePath: profile.remotePath, date: Date(),
+                                                 restorable: restorable, created: created, folder: folder.path(percentEncoded: false))
+            DeployBackup.save(manifest)
+            lastBackup = DeployBackup.last(for: profile)
             isUploading = false
             finished = true
             let failed = results.values.filter { $0 != nil }.count

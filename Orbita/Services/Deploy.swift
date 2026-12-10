@@ -270,3 +270,73 @@ enum Deploy {
         return String(message.prefix(200))
     }
 }
+
+// MARK: - Copia de las versiones del servidor antes de sobrescribirlas (para poder deshacer una subida)
+
+enum DeployBackup {
+    struct Manifest: Codable {
+        var host: String
+        var remotePath: String
+        var date: Date
+        /// Archivos que ya existían en el servidor y se han guardado antes de sobrescribirlos.
+        var restorable: [String]
+        /// Archivos nuevos (no existían): deshacer no los borra.
+        var created: [String]
+        var folder: String
+    }
+
+    private static var base: URL {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return support.appendingPathComponent("Orbita/DeployBackups", isDirectory: true)
+    }
+
+    private static var manifestURL: URL { base.appendingPathComponent("last.json") }
+
+    static func newFolder() -> URL {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let folder = base.appendingPathComponent(formatter.string(from: Date()), isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    /// Guarda la versión actual del servidor de un archivo. Devuelve false si no existe allí (archivo nuevo).
+    static func backupRemote(profile: DeployProfile, relative: String, into folder: URL) async -> Bool {
+        let target = folder.appendingPathComponent(relative)
+        try? FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let error = await Deploy.downloadRemote(profile: profile, relativePath: relative, to: target)
+        if error == nil, FileManager.default.fileExists(atPath: target.path(percentEncoded: false)) { return true }
+        try? FileManager.default.removeItem(at: target)
+        return false
+    }
+
+    static func save(_ manifest: Manifest) {
+        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        if let data = try? JSONEncoder().encode(manifest) { try? data.write(to: manifestURL, options: .atomic) }
+        // Solo se conservan las 5 copias más recientes.
+        let folders = ((try? FileManager.default.contentsOfDirectory(at: base, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.hasDirectoryPath }.sorted { $0.lastPathComponent > $1.lastPathComponent }
+        for old in folders.dropFirst(5) { try? FileManager.default.removeItem(at: old) }
+    }
+
+    /// Última subida guardada para este servidor y carpeta (si todavía hay algo que restaurar).
+    static func last(for profile: DeployProfile) -> Manifest? {
+        guard let data = try? Data(contentsOf: manifestURL), let manifest = try? JSONDecoder().decode(Manifest.self, from: data),
+              manifest.host == profile.host, manifest.remotePath == profile.remotePath, !manifest.restorable.isEmpty,
+              FileManager.default.fileExists(atPath: manifest.folder) else { return nil }
+        return manifest
+    }
+
+    /// Vuelve a subir las versiones guardadas. Devuelve los archivos que no se pudieron restaurar.
+    static func restore(_ manifest: Manifest, profile: DeployProfile) async -> [String] {
+        var failed: [String] = []
+        let folder = URL(fileURLWithPath: manifest.folder, isDirectory: true)
+        for relative in manifest.restorable {
+            let error = await Deploy.uploadRemote(profile: profile, local: folder.appendingPathComponent(relative), relativePath: relative)
+            if error != nil { failed.append(relative) }
+        }
+        if failed.isEmpty { try? FileManager.default.removeItem(at: manifestURL) }
+        return failed
+    }
+}
