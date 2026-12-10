@@ -287,6 +287,13 @@ struct FileRowView: View {
             } label: {
                 Label("Show in Finder", systemImage: "folder")
             }
+            if ZarpaFTPLink.isInstalled {
+                Button {
+                    ZarpaFTPLink.show(node.url)
+                } label: {
+                    Label("Show in ZarpaFTP", systemImage: "externaldrive.connected.to.line.below")
+                }
+            }
             Button {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(node.url.path(percentEncoded: false), forType: .string)
@@ -328,5 +335,21 @@ struct FileRowView: View {
                 }
             }
         }
+    }
+}
+
+/// Enlace con ZarpaFTP (mi cliente SFTP/FTP): si está instalado, abre una carpeta del proyecto en su panel local.
+enum ZarpaFTPLink {
+    static let bundleID = "es.davidvazguijarro.zarpaftp"
+
+    static var isInstalled: Bool { NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) != nil }
+
+    static func show(_ url: URL) {
+        var components = URLComponents()
+        components.scheme = "zarpaftp"
+        components.host = "local"
+        components.queryItems = [URLQueryItem(name: "path", value: url.path(percentEncoded: false))]
+        guard let link = components.url else { return }
+        NSWorkspace.shared.open(link)
     }
 }
