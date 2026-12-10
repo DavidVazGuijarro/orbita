@@ -54,6 +54,8 @@ final class Workspace {
     var licenseRequest = 0
     /// Archivo marcado en el árbol para compararlo con otro.
     var compareMark: URL?
+    /// Contenido original de los archivos tocados por el último «Replace All» del proyecto (para deshacerlo entero).
+    var lastProjectReplace: [URL: Data]?
     let terminals = TerminalTabs()
     /// Terminal de la pestaña activa.
     var terminal: TerminalSession { terminals.active }

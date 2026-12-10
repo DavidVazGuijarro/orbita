@@ -88,6 +88,12 @@ struct ProjectSearchView: View {
                     }
                     .disabled(search.includedResults.isEmpty || search.isSearching)
                     .help("Replace in all files found")
+                    if workspace.lastProjectReplace != nil {
+                        Button("Undo Replace") {
+                            workspace.undoProjectReplace()
+                        }
+                        .help("Undo the last Replace All in every file it changed")
+                    }
                 }
                 .controlSize(.small)
                 .padding(.horizontal, 10)

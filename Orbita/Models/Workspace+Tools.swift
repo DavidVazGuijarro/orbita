@@ -216,6 +216,7 @@ extension Workspace {
         var replacedCount = 0
         var failures: [String] = []
         var skipped: [String] = []
+        var originals: [URL: Data] = [:]
 
         for url in files {
             let path = url.standardizedFileURL.path(percentEncoded: false)
@@ -231,6 +232,7 @@ extension Workspace {
                 let range = NSRange(location: 0, length: (text as NSString).length)
                 let count = regex.numberOfMatches(in: text, range: range)
                 guard count > 0 else { continue }
+                originals[url] = Data(text.utf8)
                 let newText = regex.stringByReplacingMatches(in: text, range: range, withTemplate: template)
                 editor.replaceDocumentText(newText, actionName: String(localized: "Replace in Project"))
                 if save(document) {
@@ -261,6 +263,7 @@ extension Workspace {
             let range = NSRange(location: 0, length: (text as NSString).length)
             let count = regex.numberOfMatches(in: text, range: range)
             guard count > 0 else { continue }
+            originals[url] = data
             let newText = regex.stringByReplacingMatches(in: text, range: range, withTemplate: template)
             let permissions = try? FileManager.default.attributesOfItem(atPath: path)[.posixPermissions]
             do {
@@ -275,6 +278,7 @@ extension Workspace {
             }
         }
 
+        lastProjectReplace = originals.isEmpty ? nil : originals
         GitState.shared.refresh(root: rootURL)
         runProjectSearch()
 
@@ -285,6 +289,42 @@ extension Workspace {
             showStatus(String(localized: "\(replacedCount) replacements in \(changedFiles) files"))
         } else {
             showMessage(String(localized: "\(replacedCount) replacements in \(changedFiles) files"), detail: detail)
+        }
+    }
+
+    /// Devuelve los archivos al estado anterior al último «Replace All» (los abiertos con sus cambios sin guardar se saltan).
+    func undoProjectReplace() {
+        guard let originals = lastProjectReplace, !originals.isEmpty else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Undo the last Replace All?")
+        alert.informativeText = String(localized: "\(originals.count) files will go back to how they were before the replacement.")
+        alert.addButton(withTitle: String(localized: "Undo Replace"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        var restored = 0
+        var failures: [String] = []
+        for (url, data) in originals {
+            let path = url.standardizedFileURL.path(percentEncoded: false)
+            if let document = documents.first(where: { $0.url?.standardizedFileURL.path(percentEncoded: false) == path }),
+               document.unsupportedReason == nil {
+                if document.isDirty { failures.append(url.lastPathComponent); continue }
+                let editor = document.editorController(options: AppSettings.shared.editorOptions)
+                editor.replaceDocumentText(String(decoding: data, as: UTF8.self), actionName: String(localized: "Undo Replace"))
+                if save(document) { restored += 1 } else { failures.append(url.lastPathComponent) }
+            } else if (try? data.write(to: url, options: .atomic)) != nil {
+                restored += 1
+            } else {
+                failures.append(url.lastPathComponent)
+            }
+        }
+        lastProjectReplace = nil
+        if let rootURL { GitState.shared.refresh(root: rootURL) }
+        runProjectSearch()
+        if failures.isEmpty {
+            showStatus(String(localized: "\(restored) files restored"))
+        } else {
+            showMessage(String(localized: "\(restored) files restored"), detail: String(localized: "Couldn’t restore: \(failures.joined(separator: ", ")).") )
         }
     }
 
