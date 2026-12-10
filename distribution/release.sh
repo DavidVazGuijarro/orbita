@@ -40,7 +40,20 @@ if [ "$LOCAL" = "0" ] && [ -n "$TOKEN" ]; then
         exit 1
       fi
     fi
-    NEW_B=$((CUR_B + 1))
+    if [ "$NEW_V" = "$CUR_V" ]; then
+      read -r -p "Compilación [Intro = mantener la $CUR_B]: " ASK_B
+      NEW_B="${ASK_B:-$CUR_B}"
+      [[ "$NEW_B" =~ ^[0-9]{1,6}$ ]] && [ "$NEW_B" -ge 1 ] || { echo "La compilación debe ser un número."; exit 1; }
+      if [ "$NEW_B" -ne "$CUR_B" ]; then echo "Se cambiará la compilación de $CUR_B a $NEW_B."; fi
+    else
+      read -r -p "Compilación [Intro = $((CUR_B + 1))]: " ASK_B
+      NEW_B="${ASK_B:-$((CUR_B + 1))}"
+      [[ "$NEW_B" =~ ^[0-9]{1,6}$ ]] || { echo "La compilación debe ser un número."; exit 1; }
+      if [ "$NEW_B" -le "$CUR_B" ]; then
+        echo "Error: la compilación debe ser mayor que la $CUR_B de la versión publicada (Sparkle la usa para saber qué es más nuevo)."
+        exit 1
+      fi
+    fi
   fi
   [[ "$NEW_V" =~ ^[0-9]{1,3}\.[0-9]{1,3}(\.[0-9]{1,3})?$ ]] || { echo "Formato de versión no válido."; exit 1; }
   export ORBITA_VERSION="$NEW_V" ORBITA_BUILD="$NEW_B"
