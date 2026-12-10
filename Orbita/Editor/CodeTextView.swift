@@ -7,6 +7,10 @@ final class CodeTextView: NSTextView {
     var currentLineColor: NSColor = EditorPalette.xcode.currentLine
     /// Palabras extra para autocompletar (palabras clave y funciones del lenguaje).
     var extraCompletions: () -> [String] = { [] }
+    /// Nombres de funciones, clases y constantes del proyecto abierto.
+    var projectCompletions: () -> [String] = { [] }
+    /// Tab: expande snippets y abreviaturas Emmet. Devuelve true si lo ha tratado.
+    var onTab: ((CodeTextView) -> Bool)?
     private var matchedBracketRanges: [NSRange] = []
     /// Unidad de sangría del documento (la pone el controlador).
     var indentUnit: () -> String = { "    " }
@@ -143,6 +147,7 @@ final class CodeTextView: NSTextView {
             multiInsert(indentUnit())
             return
         }
+        if let onTab, selectedRanges.count == 1, onTab(self) { return }
         super.insertTab(sender)
     }
 
@@ -260,6 +265,7 @@ final class CodeTextView: NSTextView {
         let lowerPartial = partial.lowercased()
 
         var words = Set(extraCompletions())
+        words.formUnion(projectCompletions())
         let scanLength = min(text.length, 300_000)
         if let regex = try? NSRegularExpression(pattern: #"[A-Za-z_$][A-Za-z0-9_$]{2,}"#) {
             regex.enumerateMatches(in: string, range: NSRange(location: 0, length: scanLength)) { match, _, stop in

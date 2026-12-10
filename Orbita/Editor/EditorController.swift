@@ -95,6 +95,10 @@ final class EditorController: NSObject, NSTextViewDelegate {
         textView.extraCompletions = { [weak self] in
             Completions.words(for: self?.document?.language ?? .plain)
         }
+        textView.projectCompletions = { ProjectIndex.shared.names }
+        textView.onTab = { [weak self] view in
+            SnippetEngine.handleTab(view, language: self?.document?.language ?? .plain, unit: self?.indentString ?? "    ")
+        }
         textView.indentUnit = { [weak self] in self?.indentString ?? "    " }
         textView.layoutManager?.delegate = FoldingLayoutDelegate.shared
         applyFont()

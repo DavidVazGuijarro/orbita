@@ -55,6 +55,8 @@ final class MirrorEditor {
         textView.smartInsertDeleteEnabled = false
         textView.drawsBackground = true
         textView.extraCompletions = primary.extraCompletions
+        textView.projectCompletions = primary.projectCompletions
+        textView.onTab = primary.onTab
         textView.indentUnit = primary.indentUnit
         scrollView.documentView = textView
 

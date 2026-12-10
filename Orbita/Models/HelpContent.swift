@@ -249,6 +249,19 @@ enum HelpTopic: String, CaseIterable, Identifiable {
                     "The **Compare** window shows both versions side by side: additions in green, removals in red and modified lines in orange, with the exact part that changed highlighted.",
                     "The arrows jump from one change to the next, and **Changes Only** hides what’s unchanged (keeping three lines of context)."
                 ]),
+                HelpSection(heading: "Emmet and Snippets", paragraphs: [
+                    "Write an abbreviation and press **Tab** to expand it."
+                ], bullets: [
+                    "In HTML (and the HTML parts of PHP files), **ul>li.item*3** becomes a list and **!** creates a full page.",
+                    "In CSS, **m10-20** becomes **margin: 10px 20px;** and **df** becomes **display: flex;**.",
+                    "Your own snippets (**Project tools › Save selected snippet…**) expand when you type their name and press **Tab**. In them, **$1** and **$2** are places to jump to with **Tab**, **${1:text}** is a place with default text and **$0** is where the cursor ends.",
+                    "There are ready-made shortcuts for PHP, JavaScript, TypeScript, Swift and Python, such as **fore**, **fn** and **cl**."
+                ]),
+                HelpSection(heading: "Pinned and Closed Tabs", paragraphs: [], bullets: [
+                    "Right-click a tab and choose **Pin Tab** to keep it first, small and without a close button.",
+                    "Drag tabs to put them in the order you want.",
+                    "**⇧⌘T** reopens the last tab you closed."
+                ]),
                 HelpSection(heading: "Language and Encoding", paragraphs: [
                     "The status bar shows the line and column, indentation, encoding and language. Click the language to change the highlighting manually. Órbita keeps the original encoding when saving (UTF-8 or Windows-1252)."
                 ])
@@ -269,6 +282,12 @@ enum HelpTopic: String, CaseIterable, Identifiable {
                 HelpSection(heading: "Replace in Project", paragraphs: [
                     "Click the arrow to the left of the search field to show **Replace with**, then **Replace All**. Órbita asks for confirmation, skips open files with unsaved changes and keeps each file’s encoding. In regular expression mode you can use **$1**, **$2**… In open files you can undo it with **⌘Z**."
                 ]),
+                HelpSection(heading: "Go to Symbol", paragraphs: [
+                    "**⌘T** finds any function, class, constant or table in the whole project by name and takes you to its line. Those names also show up when you autocomplete with **Esc**."
+                ]),
+                HelpSection(heading: "Replace Preview", paragraphs: [
+                    "With the replace field open, each result shows how the line will look: what is removed in red and what is added in green. Untick a file to leave it out of the replacement."
+                ]),
                 HelpSection(heading: "Quick Open", paragraphs: [
                     "**⌘P** finds files by name. You don’t have to type it all: “wsp” finds “Workspace.swift”. Move with the arrow keys and open with Return."
                 ])
@@ -277,6 +296,19 @@ enum HelpTopic: String, CaseIterable, Identifiable {
             return [
                 HelpSection(heading: "Command Palette", paragraphs: [
                     "**⇧⌘P** opens a list of every action in Órbita. Type part of the name (“term”, “theme”, “format”…) and press Return. You can also use it to change the theme or language."
+                ]),
+                HelpSection(heading: "Commit and Push", paragraphs: [
+                    "**File › Commit…** lists the changed files. Choose which ones to include, write a message and press **Commit** or **Commit and Push**."
+                ]),
+                HelpSection(heading: "Upload Changed Files", paragraphs: [
+                    "**File › Upload Changed Files…** (Pro) uploads every file changed since the last commit, after you review the list. Hidden folders, keys and **.env** files are never included."
+                ]),
+                HelpSection(heading: "Edit Files on the Server", paragraphs: [
+                    "**File › Open Remote File…** (Pro) browses the server set up in Deployment Settings. A file opened there is uploaded again each time you save it."
+                ]),
+                HelpSection(heading: "Recovery and Feedback", paragraphs: [
+                    "If Órbita closes unexpectedly, the next time you open it offers to recover the documents that had unsaved changes.",
+                    "**Help › Send Feedback…** opens an email with your Órbita and macOS versions already filled in."
                 ]),
                 HelpSection(heading: "Built-in Terminal", paragraphs: [
                     "**⌃`** shows or hides a terminal at the bottom, already in the project folder. The session stays alive even when hidden. It uses your usual shell and PATH (Homebrew, nvm…)."

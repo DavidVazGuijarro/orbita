@@ -19,6 +19,8 @@ extension Workspace {
 
     func didSave(_ document: EditorDocument) {
         UploadOnSave.shared.saved(document, in: self)
+        uploadIfRemote(document)
+        ProjectIndex.shared.noteSaved(root: rootURL)
         previewReloadToken += 1
         GitState.shared.refresh(root: rootURL)
         refreshGutter(for: document)

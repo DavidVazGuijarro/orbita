@@ -41,6 +41,8 @@ struct OrbitaApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppSettings.shared.applyAppearance()
+        // Sin pestañas de ventana de macOS: así ⇧⌘T queda libre para «Reabrir pestaña cerrada».
+        NSWindow.allowsAutomaticWindowTabbing = false
         _ = OrbitaLicense.shared
         UpdateChecker.checkInBackground()
         #if !ORBITA_STORE

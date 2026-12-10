@@ -175,6 +175,79 @@ enum Deploy {
         return result.succeeded ? nil : cleanError(result.error)
     }
 
+    // MARK: - Archivos remotos (abrir y guardar directamente en el servidor)
+
+    struct RemoteEntry: Identifiable, Hashable {
+        let name: String
+        let isDirectory: Bool
+        var id: String { name + (isDirectory ? "/" : "") }
+    }
+
+    private static func noCurl(_ kind: DeployProfile.Kind) -> String {
+        kind == .sftp
+            ? String(localized: "The macOS curl doesn’t support SFTP. Install Homebrew’s with “brew install curl”.")
+            : String(localized: "curl can’t be found.")
+    }
+
+    /// Lista una carpeta del servidor (ruta relativa a la carpeta remota del perfil; "" es la raíz).
+    static func listRemote(profile: DeployProfile, directory: String) async -> (entries: [RemoteEntry], error: String?) {
+        guard let curl = curlPath(for: profile.kind) else { return ([], noCurl(profile.kind)) }
+        var relative = directory
+        if !relative.isEmpty, !relative.hasSuffix("/") { relative += "/" }
+        let config = baseConfig(profile, password: password(for: profile) ?? "", url: remoteURL(profile, relativePath: relative))
+        guard let result = await Shell.run(curl, ["-K", "-"], input: Data(config.utf8)) else {
+            return ([], String(localized: "Couldn’t run curl."))
+        }
+        guard result.succeeded else { return ([], cleanError(result.error)) }
+        var entries: [RemoteEntry] = []
+        for rawLine in result.output.split(whereSeparator: \.isNewline) {
+            let line = String(rawLine).trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty else { continue }
+            var name = line
+            var isDirectory = false
+            let columns = line.split(separator: " ", maxSplits: 8, omittingEmptySubsequences: true)
+            if columns.count == 9, let first = columns[0].first, "d-lcbps".contains(first) {
+                // Formato «ls -l»: permisos, enlaces, propietario, grupo, tamaño, mes, día, hora o año, nombre.
+                name = String(columns[8])
+                isDirectory = first == "d"
+                if first == "l", let arrow = name.range(of: " -> ") { name = String(name[..<arrow.lowerBound]) }
+            } else if line.contains("<DIR>"), let range = line.range(of: "<DIR>") {
+                // Servidores de Windows: «12-31-25 01:00PM <DIR> carpeta».
+                name = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
+                isDirectory = true
+            } else if line.hasSuffix("/") {
+                name.removeLast()
+                isDirectory = true
+            }
+            guard !name.isEmpty, name != ".", name != "..", !name.contains("/") else { continue }
+            entries.append(RemoteEntry(name: name, isDirectory: isDirectory))
+        }
+        entries.sort { $0.isDirectory != $1.isDirectory ? $0.isDirectory : $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return (entries, nil)
+    }
+
+    /// Descarga un archivo del servidor a un archivo local. Devuelve nil si va bien, o el error.
+    static func downloadRemote(profile: DeployProfile, relativePath: String, to local: URL) async -> String? {
+        guard let curl = curlPath(for: profile.kind) else { return noCurl(profile.kind) }
+        let config = baseConfig(profile, password: password(for: profile) ?? "", url: remoteURL(profile, relativePath: relativePath))
+        let target = local.path(percentEncoded: false)
+        guard let result = await Shell.run(curl, ["-K", "-", "--max-filesize", "20971520", "-o", target], input: Data(config.utf8)) else {
+            return String(localized: "Couldn’t run curl.")
+        }
+        return result.succeeded ? nil : cleanError(result.error)
+    }
+
+    /// Sube un archivo local a una ruta concreta del servidor (relativa a la carpeta remota del perfil).
+    static func uploadRemote(profile: DeployProfile, local: URL, relativePath: String) async -> String? {
+        guard profile.isComplete else { return String(localized: "Set up the server first (File › Deployment Settings…).") }
+        guard let curl = curlPath(for: profile.kind) else { return noCurl(profile.kind) }
+        let config = baseConfig(profile, password: password(for: profile) ?? "", url: remoteURL(profile, relativePath: relativePath))
+        guard let result = await Shell.run(curl, ["-K", "-", "-T", local.path(percentEncoded: false)], input: Data(config.utf8)) else {
+            return String(localized: "Couldn’t run curl.")
+        }
+        return result.succeeded ? nil : cleanError(result.error)
+    }
+
     /// Comprueba la conexión listando la carpeta remota.
     static func testConnection(profile: DeployProfile, password: String) async -> String? {
         guard let curl = curlPath(for: profile.kind) else {

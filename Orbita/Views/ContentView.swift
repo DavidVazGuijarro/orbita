@@ -78,6 +78,15 @@ struct ContentView: View {
         .sheet(isPresented: $workspace.showDeployChanges) {
             DeployChangesView(workspace: workspace)
         }
+        .sheet(isPresented: $workspace.showSymbolSearch) {
+            SymbolSearchView(workspace: workspace)
+        }
+        .sheet(isPresented: $workspace.showCommit) {
+            GitCommitView(workspace: workspace)
+        }
+        .sheet(isPresented: $workspace.showRemoteFiles) {
+            RemoteFilesView(workspace: workspace)
+        }
         .onChange(of: workspace.compareRequest) { _, _ in
             openWindow(id: "compare")
         }

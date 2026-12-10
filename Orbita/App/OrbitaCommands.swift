@@ -65,6 +65,9 @@ struct OrbitaCommands: Commands {
                 .disabled(workspace.rootURL == nil)
             Button("Quick Open…") { workspace.showQuickOpen = true }
                 .keyboardShortcut("p")
+            Button("Go to Symbol…") { workspace.showSymbolSearch = true }
+                .keyboardShortcut("t")
+                .disabled(workspace.rootURL == nil)
             Button("Command Palette…") { workspace.showCommandPalette = true }
                 .keyboardShortcut("p", modifiers: [.command, .shift])
         }
@@ -91,11 +94,21 @@ struct OrbitaCommands: Commands {
             } else {
                 Button(String(localized: "Upload changed files · Pro")) { openWindow(id: "license") }
             }
+            if OrbitaLicense.shared.supporterUnlocked {
+                Button("Open Remote File…") { workspace.showRemoteFiles = true }
+                    .disabled(workspace.rootURL == nil)
+            } else {
+                Button(String(localized: "Open remote file · Pro")) { openWindow(id: "license") }
+            }
+            Button("Commit…") { workspace.showCommit = true }
+                .disabled(workspace.rootURL == nil)
             Button("Deployment Settings…") { workspace.showDeploySettings = true }
                 .disabled(workspace.rootURL == nil)
             Divider()
             Button("Close Tab") { workspace.closeCurrent() }
                 .keyboardShortcut("w")
+            Button("Reopen Closed Tab") { workspace.reopenClosedTab() }
+                .keyboardShortcut("t", modifiers: [.command, .shift])
         }
 
         CommandGroup(after: .pasteboard) {

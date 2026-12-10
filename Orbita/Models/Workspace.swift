@@ -28,6 +28,15 @@ final class Workspace {
     var showCommandPalette = false
     var showDeploySettings = false
     var showDeployChanges = false
+    var showSymbolSearch = false
+    var showCommit = false
+    var showRemoteFiles = false
+    /// Archivos fijados (por ruta): se muestran primero, compactos y sin botón de cerrar.
+    var pinnedPaths: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "orbita.pinnedTabs") ?? [])
+    /// Últimas pestañas cerradas, para reabrirlas con ⇧⌘T.
+    @ObservationIgnored var closedTabs: [URL] = []
+    /// Documentos abiertos desde el servidor: al guardar se suben de nuevo a su ruta.
+    var remoteDocuments: [EditorDocument.ID: RemoteInfo] = [:]
     /// Mensaje temporal en la barra de estado (despliegue, formateo…).
     var statusMessage: String?
     /// Se incrementa al guardar para recargar la vista previa.
@@ -343,6 +352,7 @@ final class Workspace {
         UserDefaults.standard.set(url.path(percentEncoded: false), forKey: lastFolderKey)
         AppSettings.shared.noteRecentFolder(url)
         GitState.shared.refresh(root: url)
+        ProjectIndex.shared.rebuild(root: url)
         PHPServer.shared.stop()
         terminal.changeDirectory(to: url)
     }
@@ -548,6 +558,12 @@ final class Workspace {
         guard let index = documents.firstIndex(where: { $0.id == document.id }) else { return }
         if splitDocumentID == document.id { splitDocumentID = nil }
         documents.remove(at: index)
+        if let closedURL = document.url {
+            closedTabs.removeAll { $0 == closedURL }
+            closedTabs.append(closedURL)
+            if closedTabs.count > 20 { closedTabs.removeFirst() }
+        }
+        remoteDocuments.removeValue(forKey: document.id)
 
         if selectedDocumentID == document.id {
             if documents.isEmpty {
@@ -561,7 +577,7 @@ final class Workspace {
     }
 
     func closeOthers(than document: EditorDocument) {
-        for other in documents where other.id != document.id {
+        for other in documents where other.id != document.id && !isPinned(other) {
             close(other)
         }
         select(document)
