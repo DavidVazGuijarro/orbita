@@ -60,7 +60,7 @@ enum SnippetEngine {
     ]
 
     static func snippet(named name: String, language: Language) -> String? {
-        userSnippets[name] ?? builtIn[language]?[name]
+        userSnippets[name] ?? UserExtensions.snippet(named: name, language: language) ?? builtIn[language]?[name]
     }
 
     // MARK: - Tab

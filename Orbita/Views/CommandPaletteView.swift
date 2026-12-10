@@ -72,7 +72,7 @@ struct CommandPaletteView: View {
             },
             PaletteCommand(id: "cli", title: String(localized: "Install the “orbita” Command in Terminal"), symbol: "apple.terminal", shortcut: "") { workspace.installCLI() }
         ]
-        for palette in EditorPalette.all {
+        for palette in EditorPalette.all + UserExtensions.themes {
             list.append(PaletteCommand(id: "theme-\(palette.id)", title: String(localized: "Theme: \(palette.name)"), symbol: "paintpalette", shortcut: "") {
                 settings.themeID = palette.id
             })

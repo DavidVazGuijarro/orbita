@@ -192,6 +192,6 @@ extension EditorPalette {
     ]
 
     static func named(_ id: String) -> EditorPalette {
-        custom(id) ?? all.first { $0.id == id } ?? .xcode
+        custom(id) ?? all.first { $0.id == id } ?? UserExtensions.themes.first { $0.id == id } ?? .xcode
     }
 }

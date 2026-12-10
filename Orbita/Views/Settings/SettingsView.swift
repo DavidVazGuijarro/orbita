@@ -200,6 +200,7 @@ struct EditorSettingsView: View {
 
 struct AppearanceSettingsView: View {
     @Bindable var settings: AppSettings
+    @State private var extensionThemes = UserExtensions.themes
 
     var body: some View {
         Form {
@@ -220,7 +221,7 @@ struct AppearanceSettingsView: View {
 
             CustomThemeControls(settings: settings)
             Section("Editor Theme") {
-                ForEach(EditorPalette.all) { palette in
+                ForEach(EditorPalette.all + extensionThemes) { palette in
                     let supporterTheme = EditorPalette.supporterIDs.contains(palette.id)
                     HStack {
                         ThemeRow(palette: palette, isSelected: settings.themeID == palette.id) {
@@ -232,6 +233,15 @@ struct AppearanceSettingsView: View {
                         }
                         if supporterTheme && !OrbitaLicense.shared.supporterUnlocked { ProBadge() }
                     }
+                }
+            }
+
+            Section("Extensions") {
+                Text("Drop theme and snippet files (.theme.json, .snippets.json) in the extensions folder to add your own.")
+                    .font(.callout).foregroundStyle(.secondary)
+                HStack {
+                    Button("Open Extensions Folder") { UserExtensions.openFolder() }
+                    Button("Reload Extensions") { extensionThemes = { UserExtensions.reload(); return UserExtensions.themes }() }
                 }
             }
 

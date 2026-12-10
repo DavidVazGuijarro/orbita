@@ -95,7 +95,7 @@ private struct EditorSnapshot: Codable {
 
     @MainActor func apply(_ s: AppSettings) throws {
         guard version == 1, (9...32).contains(size), [2,3,4,8].contains(tabs), font.count < 256,
-              EditorPalette.all.contains(where: { $0.id == theme }) || EditorPalette.custom(theme) != nil
+              EditorPalette.all.contains(where: { $0.id == theme }) || EditorPalette.custom(theme) != nil || UserExtensions.themes.contains(where: { $0.id == theme })
               else { throw CocoaError(.fileReadCorruptFile) }
         s.fontSize = CGFloat(size); s.fontName = font; s.themeID = theme
         s.tabWidth = tabs; s.indentWithTabs = indent; s.wrapsLines = wrap
