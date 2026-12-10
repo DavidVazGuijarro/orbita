@@ -24,6 +24,10 @@ struct StatusBarView: View {
                 Label("Ln \(document.cursorLine), Col \(document.cursorColumn)", systemImage: "text.cursor")
                 Label(document.usesTabs ? String(localized: "Tabs") : String(localized: "Spaces: \(AppSettings.shared.tabWidth)"), systemImage: "increase.indent")
                 Text(document.encodingName)
+                if let length = document.existingController?.textView.textStorage?.length, length > SyntaxHighlighter.maxLength {
+                    Label(String(localized: "Large file: highlighting off"), systemImage: "bolt.horizontal")
+                        .help(String(localized: "The file is very large, so syntax highlighting and the minimap are turned off to keep typing smooth."))
+                }
                 if let issue = document.lintIssue {
                     Button {
                         if let line = issue.line { document.existingController?.goToLine(line) }

@@ -59,6 +59,8 @@ final class MinimapNSView: NSView {
     }
 
     private func rebuildLines() {
+        // En archivos enormes recorrer todo el texto bloquearía la interfaz: no se dibuja el minimapa.
+        if (controller?.textView.textStorage?.length ?? 0) > 3_000_000 { lines = []; needsDisplay = true; return }
         guard let text = controller?.textView.string else { return }
         var result: [(indent: Int, length: Int)] = []
         result.reserveCapacity(1024)
