@@ -79,7 +79,7 @@ struct FileTreeView: View {
                         Label("Add Project…", systemImage: "plus")
                             .foregroundStyle(.secondary)
                         if !OrbitaLicense.shared.canAddProject {
-                            UpgradeBadge(tier: .pro)
+                            UpgradeBadge(tier: OrbitaLicense.shared.tier == .free ? .supporter : .pro)
                         }
                     }
                 }

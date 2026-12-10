@@ -10,7 +10,7 @@ Usa como máximo una condición en `Swift Active Compilation Conditions`:
 - `ORBITA_DIRECT`: distribución directa. La compra Pro en `web/cafe.php` entrega una clave Ed25519 `ORB1` que se verifica sin conexión.
 - `ORBITA_STORE`: Mac App Store con StoreKit 2. Pro y los packs Colaborador son no consumibles.
 
-Free incluye editor dividido, Git, terminal, SQLite, un proyecto y un perfil guardado. Colaborador amplía a tres proyectos y tres perfiles, añade cuatro temas exclusivos, creador de temas, transferencia de preferencias, subida al guardar e insignia. Pro incluye todo lo anterior sin límites de proyectos ni perfiles.
+Free incluye editor dividido, Git, terminal, SQLite, dos proyectos y un perfil guardado. Colaborador amplía a tres proyectos y tres perfiles, añade cuatro temas exclusivos, creador de temas, transferencia de preferencias, subida al guardar e insignia. Pro incluye todo lo anterior sin límites de proyectos ni perfiles.
 
 ## StoreKit
 

@@ -156,7 +156,7 @@ final class OrbitaLicense {
         switch tier {
         case .free:
             #if ORBITA_STORE || ORBITA_DIRECT
-            return 1
+            return 2
             #else
             return .max
             #endif
@@ -419,7 +419,7 @@ struct LicenseView: View {
                 .font(.title2.bold())
                 NoAdsBanner()
                 if license.tier == .free {
-                    Text(String(localized: "Free forever: editor, split editor, Git, terminal, SQLite and one project with one server."))
+                    Text(String(localized: "Free forever: editor, split editor, Git, terminal, SQLite and two projects with one server."))
                 }
             }
 

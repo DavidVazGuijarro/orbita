@@ -51669,85 +51669,85 @@
         }
       }
     },
-    "Free forever: editor, split editor, Git, terminal, SQLite and one project with one server." : {
+    "Free forever: editor, split editor, Git, terminal, SQLite and two projects with one server." : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis para siempre: editor, editor dividido, Git, terminal, SQLite y un proyecto con un servidor."
+            "value" : "Gratis para siempre: editor, editor dividido, Git, terminal, SQLite y dos proyectos con un servidor."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis per sempre: editor, editor dividit, Git, terminal, SQLite i un projecte amb un servidor."
+            "value" : "Gratis per sempre: editor, editor dividit, Git, terminal, SQLite i dos projectes amb un servidor."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für immer kostenlos: Editor, geteilter Editor, Git, Terminal, SQLite und ein Projekt mit einem Server."
+            "value" : "Für immer kostenlos: Editor, geteilter Editor, Git, Terminal, SQLite und zwei Projekte mit einem Server."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuit pour toujours : éditeur, éditeur scindé, Git, terminal, SQLite et un projet avec un serveur."
+            "value" : "Gratuit pour toujours : éditeur, éditeur scindé, Git, terminal, SQLite et deux projets avec un serveur."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis per sempre: editor, editor diviso, Git, terminale, SQLite e un progetto con un server."
+            "value" : "Gratis per sempre: editor, editor diviso, Git, terminale, SQLite e due progetti con un server."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis para sempre: editor, editor dividido, Git, terminal, SQLite e un proxecto cun servidor."
+            "value" : "Gratis para sempre: editor, editor dividido, Git, terminal, SQLite e dous proxectos cun servidor."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuito para sempre: editor, editor dividido, Git, terminal, SQLite e um projeto com um servidor."
+            "value" : "Gratuito para sempre: editor, editor dividido, Git, terminal, SQLite e dois projetos com um servidor."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor altijd gratis: editor, gesplitste editor, Git, terminal, SQLite en één project met één server."
+            "value" : "Voor altijd gratis: editor, gesplitste editor, Git, terminal, SQLite en twee projecten met één server."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za darmo na zawsze: edytor, podzielony edytor, Git, terminal, SQLite i jeden projekt z jednym serwerem."
+            "value" : "Za darmo na zawsze: edytor, podzielony edytor, Git, terminal, SQLite i dwa projekty z jednym serwerem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бесплатно навсегда: редактор, разделённый редактор, Git, терминал, SQLite и один проект с одним сервером."
+            "value" : "Бесплатно навсегда: редактор, разделённый редактор, Git, терминал, SQLite и два проекта с одним сервером."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonsuza dek ücretsiz: düzenleyici, bölünmüş düzenleyici, Git, terminal, SQLite ve bir sunuculu bir proje."
+            "value" : "Sonsuza dek ücretsiz: düzenleyici, bölünmüş düzenleyici, Git, terminal, SQLite ve birer sunuculu iki proje."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ずっと無料：エディタ、分割エディタ、Git、ターミナル、SQLite、サーバ1台つきのプロジェクト1つ。"
+            "value" : "ずっと無料：エディタ、分割エディタ、Git、ターミナル、SQLite、サーバ1台つきのプロジェクト2つ。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "永久免费：编辑器、拆分编辑器、Git、终端、SQLite，以及一个带一台服务器的项目。"
+            "value" : "永久免费：编辑器、拆分编辑器、Git、终端、SQLite，以及两个各带一台服务器的项目。"
           }
         }
       }
